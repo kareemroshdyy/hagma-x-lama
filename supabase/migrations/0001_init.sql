@@ -234,3 +234,13 @@ create policy "own profile update" on profiles for update using (auth.uid() = id
 create policy "own predictions read"   on predictions for select using (auth.uid() = user_id);
 create policy "own predictions write"  on predictions for insert with check (auth.uid() = user_id);
 create policy "own predictions update" on predictions for update using (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
+-- Role grants. RLS policies filter rows, but the anon/authenticated roles
+-- still need table-level privileges to reach them at all.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;
+-- authenticated fans manage their own profile and predictions (RLS enforces which rows)
+grant insert, update on public.profiles    to authenticated;
+grant insert, update on public.predictions to authenticated;
