@@ -111,7 +111,7 @@ function FilterRow({
             href={href(f.key)}
             className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
               active
-                ? "bg-accent text-black"
+                ? "bg-accent text-accent-ink"
                 : "bg-surface-2 text-text-muted hover:text-text"
             }`}
           >

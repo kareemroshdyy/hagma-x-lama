@@ -33,7 +33,7 @@ export function SectionTitle({
         {children}
       </h2>
       {href && (
-        <Link href={href} className="text-xs font-medium text-accent">
+        <Link href={href} className="text-xs font-medium text-accent-text">
           {action ?? "See all"}
         </Link>
       )}

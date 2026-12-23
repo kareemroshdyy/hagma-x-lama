@@ -46,7 +46,7 @@ export default async function StatsPage({
               key={m.key}
               href={`/stats?metric=${m.key}`}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                on ? "bg-accent text-black" : "bg-surface-2 text-text-muted hover:text-text"
+                on ? "bg-accent text-accent-ink" : "bg-surface-2 text-text-muted hover:text-text"
               }`}
             >
               {m.label}
