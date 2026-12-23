@@ -1,26 +1,103 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Hagma x Lama — neutral placeholder identity (branding lands in phase 2).
+   Dark is the default (night matches); a light option is available via the
+   data-theme="light" attribute on <html>.
+--------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0b1016;
+  --bg-elevated: #121a24;
+  --surface: #161f2b;
+  --surface-2: #1d2937;
+  --border: #243143;
+  --text: #eef3f8;
+  --text-muted: #93a4b8;
+  --text-faint: #64748b;
+
+  --accent: #22c55e;         /* pitch green */
+  --accent-strong: #16a34a;
+  --live: #ef4444;
+  --win: #22c55e;
+  --draw: #94a3b8;
+  --loss: #ef4444;
+  --warn: #f59e0b;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="light"] {
+  --bg: #f2f5f9;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #94a3b8;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-live: var(--live);
+  --color-win: var(--win);
+  --color-draw: var(--draw);
+  --color-loss: var(--loss);
+  --color-warn: var(--warn);
+  --radius: var(--radius);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, -apple-system, Segoe UI, Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Arabic / RTL */
+html[dir="rtl"] body {
+  font-family: var(--font-ar), var(--font-sans), system-ui, sans-serif;
+}
+
+/* Tabular numerals for scores, clocks and tables */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Live pulse */
+@keyframes livepulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--live);
+  animation: livepulse 1.4s ease-in-out infinite;
+}
+
+/* Hide scrollbars on horizontal chip rows */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Safe-area padding for the fixed bottom nav on phones */
+.pb-nav { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }

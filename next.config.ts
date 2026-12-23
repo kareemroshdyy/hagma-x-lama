@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Live tournament data is fetched per request; pages opt into dynamic
+  // rendering with `export const dynamic = "force-dynamic"`.
   turbopack: {
     rules: {
       "*.css": {
