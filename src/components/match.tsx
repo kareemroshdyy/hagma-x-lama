@@ -90,7 +90,7 @@ export function FeaturedMatch({ view }: { view: MatchView }) {
   return (
     <Link
       href={`/match/${match.id}`}
-      className="block rounded-[var(--radius)] border border-border bg-gradient-to-b from-surface to-surface-2 p-4 shadow-[var(--shadow)]"
+      className="brand-step block rounded-[var(--radius)] bg-gradient-to-br from-surface to-bg-elevated p-4 shadow-[var(--shadow)] ring-1 ring-border"
     >
       <div className="mb-3 flex items-center justify-between">
         <span className="text-[11px] font-semibold uppercase tracking-wide text-text-faint">

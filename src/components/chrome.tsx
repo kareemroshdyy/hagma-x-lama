@@ -53,18 +53,19 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg-elevated/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2">
-          <span
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-sm font-black text-white"
-            style={{
-              background: "linear-gradient(135deg, var(--accent), var(--accent-strong))",
-            }}
-          >
-            H
-          </span>
-          <span className="text-[15px] font-bold tracking-tight">
-            Hagma <span className="text-text-faint">x</span> Lama
-          </span>
+        <Link href="/" className="flex items-center" aria-label="Hagma x Lama — home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logos/lockup-on-dark.svg"
+            alt="Hagma x Lama"
+            className="logo-dark h-8 w-auto"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logos/lockup-on-light.svg"
+            alt="Hagma x Lama"
+            className="logo-light h-8 w-auto"
+          />
         </Link>
         <div className="flex items-center gap-1">
           <Link

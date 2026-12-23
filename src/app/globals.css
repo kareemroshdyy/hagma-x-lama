@@ -1,43 +1,65 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Hagma x Lama — neutral placeholder identity (branding lands in phase 2).
-   Dark is the default (night matches); a light option is available via the
-   data-theme="light" attribute on <html>.
+   Hagma x Lama — brand identity (Volume 2).
+   "A neighbourhood street, lit for Ramadan, with a match going on."
+   Night-first: navy ground, one orange action, bulb colours carry results.
+   Palette sampled from the official brand kit.
 --------------------------------------------------------------------------- */
+
 :root {
-  --bg: #0b1016;
-  --bg-elevated: #121a24;
-  --surface: #161f2b;
-  --surface-2: #1d2937;
-  --border: #243143;
-  --text: #eef3f8;
-  --text-muted: #93a4b8;
-  --text-faint: #64748b;
+  /* raw brand palette */
+  --brand-navy: #073f5e;
+  --brand-navy-dark: #04202f;
+  --brand-orange: #f59c24;
+  --brand-orange-deep: #e06f2c;
+  --brand-red: #a81f27;      /* Hagma red */
+  --brand-brick: #8c2a1d;
+  --brand-cream: #f5edaa;    /* Lama cream */
+  --brand-mustard: #edce51;
+  --brand-sky: #99bfe0;
+  --brand-paper: #fffef2;
+  --brand-ink: #0d1214;
+  --bulb-green: #0a9a48;
+  --bulb-yellow: #f9ed32;
+  --bulb-red: #e0392b;
 
-  --accent: #22c55e;         /* pitch green */
-  --accent-strong: #16a34a;
-  --live: #ef4444;
-  --win: #22c55e;
-  --draw: #94a3b8;
-  --loss: #ef4444;
-  --warn: #f59e0b;
+  /* night theme (default) */
+  --bg: #04202f;
+  --bg-elevated: #062f45;
+  --surface: #073f5e;
+  --surface-2: #0b4d70;
+  --border: rgba(153, 191, 224, 0.16);
+  --text: #fffef2;
+  --text-muted: #9fc0d6;
+  --text-faint: #6b93ab;
 
-  --radius: 14px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --accent: #f59c24;
+  --accent-strong: #e06f2c;
+  --accent-ink: #0d1214;      /* text on orange */
+  --live: #a81f27;
+  --win: #0a9a48;
+  --draw: #edce51;
+  --loss: #e0392b;
+  --warn: #edce51;
+
+  /* interface uses a small radius so data stays calm; print is square */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 html[data-theme="light"] {
-  --bg: #f2f5f9;
-  --bg-elevated: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --text-faint: #94a3b8;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+  /* day (optional): paper grounds, ink text */
+  --bg: #f6efd8;
+  --bg-elevated: #fffef2;
+  --surface: #fffef2;
+  --surface-2: #f1e7c6;
+  --border: rgba(13, 18, 20, 0.12);
+  --text: #0d1214;
+  --text-muted: #4a5a63;
+  --text-faint: #8a7f66;
+  --shadow: 0 1px 2px rgba(13, 18, 20, 0.08), 0 10px 28px rgba(13, 18, 20, 0.08);
 }
 
 @theme inline {
@@ -51,11 +73,15 @@ html[data-theme="light"] {
   --color-text-faint: var(--text-faint);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
   --color-live: var(--live);
   --color-win: var(--win);
   --color-draw: var(--draw);
   --color-loss: var(--loss);
   --color-warn: var(--warn);
+  --color-brand-cream: var(--brand-cream);
+  --color-brand-mustard: var(--brand-mustard);
+  --color-brand-navy: var(--brand-navy);
   --radius: var(--radius);
 }
 
@@ -71,15 +97,33 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Arabic / RTL */
+/* Arabic / RTL — Alexandria, with more line height, no letter spacing */
 html[dir="rtl"] body {
   font-family: var(--font-ar), var(--font-sans), system-ui, sans-serif;
+}
+html[dir="rtl"] * {
+  letter-spacing: 0 !important;
 }
 
 /* Tabular numerals for scores, clocks and tables */
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+}
+
+/* The step: a square notch top-left and bottom-right, from the logo outline. */
+.brand-step {
+  --n: 16px;
+  clip-path: polygon(
+    0 var(--n),
+    var(--n) var(--n),
+    var(--n) 0,
+    100% 0,
+    100% calc(100% - var(--n)),
+    calc(100% - var(--n)) calc(100% - var(--n)),
+    calc(100% - var(--n)) 100%,
+    0 100%
+  );
 }
 
 /* Live pulse */
@@ -94,6 +138,11 @@ html[dir="rtl"] body {
   background: var(--live);
   animation: livepulse 1.4s ease-in-out infinite;
 }
+
+/* Brand logo swap by theme */
+.logo-light { display: none; }
+html[data-theme="light"] .logo-dark { display: none; }
+html[data-theme="light"] .logo-light { display: inline-block; }
 
 /* Hide scrollbars on horizontal chip rows */
 .no-scrollbar::-webkit-scrollbar { display: none; }
