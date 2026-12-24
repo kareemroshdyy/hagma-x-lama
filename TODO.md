@@ -40,8 +40,13 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
    submit, keep-awake, clock that survives lock/restart, edit (not just delete)
    events, substitutions. Console i18n only partial (a few English fallbacks in
    Arabic mode).
-5. **Shoot-out match view** (depends on #4 producing kick data): ET score,
-   shoot-out score, kick-by-kick, "keep out of score/scorers", next match.
+5. ~~**Shoot-out match view**~~ ✅ done — compute helpers (`shootoutKicks`,
+   `shootoutScore`, `shootoutWinner`); public/app Match gains a Shoot-out tab
+   (winner banner + kick-by-kick grid + "doesn't count in score/scorers" note)
+   and an "after extra time · won X-Y on penalties" header line; the Bracket
+   advances the shoot-out winner; the console records kicks in a Penalties mode
+   (running tally, next-kick taker, Scored/Missed, Undo, Submit).
+   Later: ET vs 90-min distinction, "sudden death" past 5, per-kick edit.
 6. **Organizer dashboard** — reskinned to `organizer-dashboard/` designs: orange
    bar (+ "See the site"), left sidebar with the full section list, flat tables.
    Today (needs-attention counts + quick actions), Fixtures (assign officials +

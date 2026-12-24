@@ -6,19 +6,19 @@ import { CardMark } from "@/components/ui";
 import { WebPage, Panel, Tabs } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
-import { matchScore, playerMatchRating, standings } from "@/lib/compute";
+import { matchScore, playerMatchRating, shootoutKicks, shootoutScore, shootoutWinner, standings } from "@/lib/compute";
 import { eventsForMatch, lineupsForMatch, matchById, playerById, teamById, type Dataset } from "@/lib/dataset";
 import { goalKindLabel, kickoffDay, kickoffTime } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import type { Lineup, MatchEvent, Match as MatchT, Team } from "@/lib/types";
 
-type Tab = "facts" | "lineup" | "stats" | "table";
+type Tab = "shootout" | "facts" | "lineup" | "stats" | "table";
 
 export default function Match() {
   const { id = "" } = useParams();
   const { dataset: d } = useData();
   const { t } = useLang();
-  const [tab, setTab] = useState<Tab>("facts");
+  const [tab, setTab] = useState<Tab | null>(null);
   const match = d ? matchById(d, id) : undefined;
 
   const events = useMemo(() => (d && match ? eventsForMatch(d, match.id) : []), [d, match]);
@@ -36,6 +36,13 @@ export default function Match() {
   const headerScore = score ?? (match.status === "abandoned" ? eg : null);
   const nameOf = (pid: string | null) => (pid ? playerById(d, pid)?.displayName ?? "" : "");
   const slugOf = (pid: string | null) => (pid ? playerById(d, pid)?.slug ?? "" : "");
+
+  const soKicks = shootoutKicks(match.id, d.events);
+  const hasSO = soKicks.length > 0;
+  const soScore = hasSO ? shootoutScore(match, d.events) : null;
+  const soWinnerId = hasSO ? shootoutWinner(match, d.events) : null;
+  const soWinner = soWinnerId ? teamById(d, soWinnerId) : null;
+  const activeTab: Tab = tab ?? (hasSO ? "shootout" : "facts");
 
   return (
     <WebPage>
@@ -64,21 +71,28 @@ export default function Match() {
           </div>
           <TeamCol team={away} />
         </div>
+        {hasSO && soScore && (
+          <div className="mt-2 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
+            {t("After extra time")}{soWinner ? <> · <span style={{ color: "var(--text)", fontWeight: 700 }}>{soWinner.name} {t("won")} {Math.max(soScore.home, soScore.away)}-{Math.min(soScore.home, soScore.away)} {t("on penalties")}</span></> : <> · {t("Shoot-out")} {soScore.home}-{soScore.away}</>}
+          </div>
+        )}
       </Panel>
 
       {special ? (
         <SpecialView d={d} match={match} home={home} away={away} />
       ) : (
         <>
-          <Tabs<Tab> active={tab} onPick={setTab} tabs={[
+          <Tabs<Tab> active={activeTab} onPick={setTab} tabs={[
+            ...(hasSO ? [{ key: "shootout" as Tab, label: "Shoot-out" }] : []),
             { key: "facts", label: "Facts" }, { key: "lineup", label: "Lineup" },
             { key: "stats", label: "Stats" }, { key: "table", label: "Table" },
           ]} />
 
-          {tab === "facts" && <Facts d={d} match={match} home={home} away={away} events={events} nameOf={nameOf} slugOf={slugOf} />}
-          {tab === "lineup" && <LineupTab d={d} home={home} away={away} lineups={lineups} nameOf={nameOf} slugOf={slugOf} />}
-          {tab === "stats" && <StatsTab d={d} match={match} home={home} away={away} events={events} score={score} />}
-          {tab === "table" && <TableTab d={d} match={match} home={home} away={away} />}
+          {activeTab === "shootout" && <ShootoutView d={d} match={match} home={home} away={away} />}
+          {activeTab === "facts" && <Facts d={d} match={match} home={home} away={away} events={events} nameOf={nameOf} slugOf={slugOf} />}
+          {activeTab === "lineup" && <LineupTab d={d} home={home} away={away} lineups={lineups} nameOf={nameOf} slugOf={slugOf} />}
+          {activeTab === "stats" && <StatsTab d={d} match={match} home={home} away={away} events={events} score={score} />}
+          {activeTab === "table" && <TableTab d={d} match={match} home={home} away={away} />}
         </>
       )}
     </WebPage>
@@ -323,6 +337,55 @@ function BeforeKickoff({ d, match, home, away }: { d: Dataset; match: MatchT; ho
         <InfoRow label={t("Stage")} value={`${match.label}${match.group ? `, ${t("Group")} ${match.group}` : ""}`} />
       </Panel>
     </>
+  );
+}
+
+/* ---- Shoot-out ---- */
+function ShootoutView({ d, match, home, away }: { d: Dataset; match: MatchT; home: Team; away: Team }) {
+  const { t } = useLang();
+  const kicks = shootoutKicks(match.id, d.events);
+  const s = shootoutScore(match, d.events);
+  const winnerId = shootoutWinner(match, d.events);
+  const winner = winnerId ? teamById(d, winnerId) : null;
+  const homeKicks = kicks.filter((k) => k.teamId === home.id);
+  const awayKicks = kicks.filter((k) => k.teamId === away.id);
+  const rows = Math.max(homeKicks.length, awayKicks.length);
+  const nameOf = (pid: string | null) => (pid ? playerById(d, pid)?.displayName ?? "" : "");
+
+  return (
+    <>
+      {winner && (
+        <Panel>
+          <div className="text-base font-black">{winner.name} {t("win the shoot-out")}</div>
+          <div dir="ltr" className="tnum mt-1 text-2xl font-black" style={{ color: "var(--orange)" }}>{Math.max(s.home, s.away)}<span style={{ color: "var(--muted-on-navy)", margin: "0 6px" }}>-</span>{Math.min(s.home, s.away)}</div>
+        </Panel>
+      )}
+      <Panel pad={false}>
+        <div className="grid items-center px-4 py-3 text-center text-sm font-black" style={{ gridTemplateColumns: "1fr auto 1fr", borderBottom: "1px solid var(--navy-line)" }}>
+          <div className="flex items-center justify-center gap-2"><Kit team={home} size={22} /><span className="truncate">{home.shortName}</span></div>
+          <span className="tnum px-3" style={{ color: "var(--orange)" }}>{s.home}-{s.away}</span>
+          <div className="flex items-center justify-center gap-2"><Kit team={away} size={22} /><span className="truncate">{away.shortName}</span></div>
+        </div>
+        {Array.from({ length: rows }).map((_, i) => (
+          <div key={i} className="grid items-center px-4 py-2" style={{ gridTemplateColumns: "1fr auto 1fr", borderTop: i ? "1px solid var(--navy-line)" : undefined }}>
+            <KickCell kick={homeKicks[i]} name={nameOf(homeKicks[i]?.playerId)} align="end" t={t} />
+            <span className="tnum px-3 text-xs font-bold" style={{ color: "var(--muted-on-navy)" }}>{i + 1}</span>
+            <KickCell kick={awayKicks[i]} name={nameOf(awayKicks[i]?.playerId)} align="start" t={t} />
+          </div>
+        ))}
+      </Panel>
+      <p className="m-0 px-1 text-[12px]" style={{ color: "var(--muted-on-navy)" }}>{t("Shoot-out goals decide the winner. They do not count in the match score or the scorer lists.")}</p>
+    </>
+  );
+}
+function KickCell({ kick, name, align, t }: { kick: MatchEvent | undefined; name: string; align: "start" | "end"; t: (s: string) => string }) {
+  if (!kick) return <span />;
+  const scored = kick.type === "penalty_shootout_goal";
+  return (
+    <span className={`flex items-center gap-2 ${align === "end" ? "flex-row-reverse text-end" : "text-start"}`}>
+      <span aria-hidden style={{ width: 18, height: 18, borderRadius: "50%", flex: "none", display: "grid", placeItems: "center", background: scored ? "rgba(31,122,61,.3)" : "var(--raised)", color: scored ? "#6fd79a" : "var(--muted-on-navy)", fontSize: 11, fontWeight: 900 }}>{scored ? "✓" : "✕"}</span>
+      <span className="min-w-0 truncate text-sm">{name || (scored ? t("Scored") : t("Missed"))}</span>
+    </span>
   );
 }
 

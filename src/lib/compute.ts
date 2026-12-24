@@ -83,6 +83,32 @@ function cardPointsFor(
 /** Group standings with the full tie-breaker chain:
  *  points → head-to-head points → goal difference → goals for →
  *  fewest card points → (drawing of lots, left as insertion order). */
+/** Shoot-out kicks for a match, in the order they were taken. */
+export function shootoutKicks(matchId: string, events: MatchEvent[]): MatchEvent[] {
+  return events
+    .filter((e) => e.matchId === matchId && !e.cancelled && (e.type === "penalty_shootout_goal" || e.type === "penalty_shootout_miss"))
+    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+}
+
+/** Shoot-out tally per team (does not affect the match score). */
+export function shootoutScore(match: Match, events: MatchEvent[]): Score {
+  let home = 0, away = 0;
+  for (const e of shootoutKicks(match.id, events)) {
+    if (e.type !== "penalty_shootout_goal") continue;
+    if (e.teamId === match.homeTeamId) home++;
+    else if (e.teamId === match.awayTeamId) away++;
+  }
+  return { home, away };
+}
+
+/** Winner decided by a shoot-out, or null if there is none / it is level. */
+export function shootoutWinner(match: Match, events: MatchEvent[]): string | null {
+  if (shootoutKicks(match.id, events).length === 0) return null;
+  const s = shootoutScore(match, events);
+  if (s.home === s.away) return null;
+  return s.home > s.away ? match.homeTeamId : match.awayTeamId;
+}
+
 export function standings(
   group: Group,
   teams: Team[],

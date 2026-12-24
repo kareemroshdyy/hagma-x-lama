@@ -49,6 +49,17 @@ export async function recordCard(
   return out;
 }
 
+/** Record a shoot-out kick (does not change the match score). */
+export async function recordShootoutKick(
+  input: { matchId: string; teamId: string; playerId: string | null; scored: boolean },
+  recordedBy: string | null,
+): Promise<MatchEvent[]> {
+  const ev = newEvent({ matchId: input.matchId, teamId: input.teamId, playerId: input.playerId, type: input.scored ? "penalty_shootout_goal" : "penalty_shootout_miss", recordedBy });
+  await enqueue({ matchId: input.matchId, action: "insert", row: eventRow(ev, recordedBy) });
+  void flush();
+  return [ev];
+}
+
 export async function deleteEventOp(matchId: string, eventId: string): Promise<void> {
   await enqueue({ matchId, action: "delete", eventId });
   void flush();

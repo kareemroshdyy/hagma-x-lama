@@ -7,7 +7,7 @@ import type { ConsoleMatchData } from "@/lib/console-queries";
 import type { GoalKind, MatchEvent, Player } from "@/lib/types";
 import { flush, pendingForMatch } from "@/lib/offline";
 import {
-  deleteEventOp, markSpecial, recordCard, recordGoal, setPeriod, startMatch, submitMatch,
+  deleteEventOp, markSpecial, recordCard, recordGoal, recordShootoutKick, setPeriod, startMatch, submitMatch,
 } from "@/lib/console-actions";
 
 export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onReload: () => void }) {
@@ -70,6 +70,18 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
   const [goalFor, setGoalFor] = useState<"home" | "away" | null>(null);
   const [cardFor, setCardFor] = useState<"home" | "away" | null>(null);
   const [statusSheet, setStatusSheet] = useState(false);
+  const [soTaker, setSoTaker] = useState<string | null>(null);
+
+  const soEvents = events.filter((e) => e.type === "penalty_shootout_goal" || e.type === "penalty_shootout_miss");
+  const soHome = soEvents.filter((e) => e.type === "penalty_shootout_goal" && e.teamId === home.id).length;
+  const soAway = soEvents.filter((e) => e.type === "penalty_shootout_goal" && e.teamId === away.id).length;
+  const soNext = soEvents.length % 2 === 0 ? home : away;
+  const soNextSquad = soNext.id === home.id ? homeSquad : awaySquad;
+  const recordKick = async (scored: boolean) => {
+    const taker = soTaker;
+    setSoTaker(null);
+    addEvents(await recordShootoutKick({ matchId: match.id, teamId: soNext.id, playerId: taker, scored }, user?.id ?? null));
+  };
 
   const finished = match.status === "finished";
   const scheduled = match.status === "scheduled";
@@ -113,7 +125,7 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
         </>
       )}
 
-      {live && (
+      {live && match.period !== "penalties" && (
         <>
           <div className="grid grid-cols-2 gap-2.5">
             <BigButton onClick={() => setGoalFor("home")}>{t("Goal")} · {home.shortName}</BigButton>
@@ -125,6 +137,7 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
             {match.period === "first_half" && <Chip onClick={() => control(() => setPeriod(match.id, "half_time"))}>{t("Half-time")}</Chip>}
             {match.period === "half_time" && <Chip onClick={() => control(() => setPeriod(match.id, "second_half"))}>{t("Start 2nd half")}</Chip>}
             {match.period !== "full_time" && <Chip onClick={() => control(() => setPeriod(match.id, "full_time"))}>{t("Full-time")}</Chip>}
+            <Chip onClick={() => control(() => setPeriod(match.id, "penalties"))}>{t("To penalties")}</Chip>
             <Chip onClick={() => setStatusSheet(true)}>{t("Abandon")}</Chip>
           </div>
           {lastEvent && (
@@ -137,6 +150,33 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
               {t("Submit result")}
             </button>
           )}
+        </>
+      )}
+
+      {live && match.period === "penalties" && (
+        <>
+          <div className="rounded-[20px] p-4 text-center" style={{ background: "var(--panel)" }}>
+            <div className="text-[11px] font-bold" style={{ color: "var(--muted-on-navy)" }}>{t("Shoot-out")} — {t("Final score")} {homeGoals}-{awayGoals}, {t("kicks do not change it")}</div>
+            <div className="mt-2 grid items-center" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
+              <span className="truncate text-sm font-bold">{home.shortName}</span>
+              <span className="tnum px-3 text-3xl font-black" style={{ color: "var(--orange)" }}>{soHome}-{soAway}</span>
+              <span className="truncate text-sm font-bold">{away.shortName}</span>
+            </div>
+          </div>
+          <div className="text-sm font-black">{t("Next kick")}: {soNext.name} · {t("Kick")} {soEvents.length + 1}</div>
+          <PlayerGrid players={soNextSquad} selected={soTaker} onSelect={(id) => setSoTaker(id === soTaker ? null : id)} />
+          <div className="grid grid-cols-2 gap-2.5">
+            <BigButton onClick={() => recordKick(true)}>{t("Scored")}</BigButton>
+            <SmallButton onClick={() => recordKick(false)}>{t("Missed")}</SmallButton>
+          </div>
+          {lastEvent && (lastEvent.type === "penalty_shootout_goal" || lastEvent.type === "penalty_shootout_miss") && (
+            <button onClick={() => removeEvent(lastEvent.id)} className="self-start rounded-full px-3.5 py-1.5 text-xs font-bold" style={{ background: "var(--raised)", color: "var(--muted-on-navy)" }}>
+              {t("Undo")}: {lastEvent.teamId === home.id ? home.shortName : away.shortName}, {t(lastEvent.type === "penalty_shootout_goal" ? "Scored" : "Missed")}
+            </button>
+          )}
+          <button onClick={() => control(() => submitMatch(match.id))} disabled={busy} className="w-full rounded-full py-4 text-base font-black disabled:opacity-60" style={{ background: "#1f7a3d", color: "var(--text)" }}>
+            {t("Submit result")}
+          </button>
         </>
       )}
 

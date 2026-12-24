@@ -4,7 +4,7 @@ import { TeamCrest } from "@/components/crest";
 import { Card } from "@/components/ui";
 import { WebPage } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
-import { matchScore } from "@/lib/compute";
+import { matchScore, shootoutWinner } from "@/lib/compute";
 import { teamById, type Dataset } from "@/lib/dataset";
 import { kickoffDay, kickoffTime } from "@/lib/format";
 import type { Match } from "@/lib/types";
@@ -51,8 +51,9 @@ function BracketMatch({ match, d, highlight }: { match: Match; d: Dataset; highl
   const away = teamById(d, match.awayTeamId);
   const played = match.status === "finished" || match.status === "live";
   const score = played ? matchScore(match, d.events, d.tournament.rules) : null;
-  const homeWon = score && score.home > score.away;
-  const awayWon = score && score.away > score.home;
+  const soWin = played ? shootoutWinner(match, d.events) : null;
+  const homeWon = score && (score.home > score.away || soWin === match.homeTeamId);
+  const awayWon = score && (score.away > score.home || soWin === match.awayTeamId);
 
   return (
     <Link to={`/match/${match.id}`}>
