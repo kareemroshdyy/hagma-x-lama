@@ -17,3 +17,10 @@ export const ROLE_LABEL: Record<AppRole, string> = {
 
 export const isStaff = (r: AppRole) => r !== "fan";
 export const isOrganizer = (r: AppRole) => r === "organizer" || r === "owner";
+
+/** Where a role lands after signing in. */
+export function homeForRole(role: AppRole): string {
+  if (role === "owner" || role === "organizer" || role === "news_editor") return "/dashboard";
+  if (role === "match_official" || role === "stats_tracker") return "/console";
+  return "/";
+}
