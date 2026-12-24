@@ -57,7 +57,12 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
    invite/revoke, Settings (lock rules at first kick-off), immutable Audit log,
    results-correct reason, article second-language + preview. Dashboard i18n not
    wired yet (English only).
-7. **Staff sign-in** screen to match; 2-step sign-in for owner/organizers.
+7. ~~**Staff sign-in** screen to match~~ ✅ done — reskinned to the flat
+   `ConsoleSignIn` design: magic-link ("Send me a sign-in link", via
+   signInWithOtp) as the primary flow with a "check your email" state, a
+   password fallback (keeps the demo/dev accounts working), role-based redirect
+   once a session loads, and the "never share a login" note.
+   Later: 2-step sign-in (MFA) for owner/organizers; sign-in i18n (English now).
 8. **Fan auth + fan games (R1)**: Fan sign-in (Google / email link), Score
    predictions (functional, server-side lock), Leaderboard, Player-of-the-match
    vote. (Currently "coming soon".)
