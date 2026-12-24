@@ -30,8 +30,9 @@ export function matchScore(
 ): Score {
   if (match.status === "walkover" && rules) {
     const [w, l] = rules.walkoverScore;
-    // statusReason encodes the winner side if present; default home wins.
-    const awayWins = match.statusReason?.toLowerCase().includes("away");
+    // statusReason carries a [home]/[away] winner marker; default home wins.
+    const r = match.statusReason ?? "";
+    const awayWins = /^\[away\]/i.test(r) || (!/^\[home\]/i.test(r) && r.toLowerCase().includes("away"));
     return awayWins ? { home: l, away: w } : { home: w, away: l };
   }
   let home = 0;

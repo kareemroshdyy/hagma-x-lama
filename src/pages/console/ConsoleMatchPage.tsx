@@ -21,7 +21,7 @@ export function ConsoleMatchPage() {
 
   return (
     <div>
-      <Link to="/console" className="mb-3 inline-block text-xs font-medium text-accent-text">← All matches</Link>
+      <Link to="/console" className="mb-3 inline-block text-xs font-bold" style={{ color: "var(--orange)" }}>← All matches</Link>
       <ConsoleMatch data={data} onReload={load} />
     </div>
   );

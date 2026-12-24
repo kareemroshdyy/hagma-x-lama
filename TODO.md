@@ -30,10 +30,16 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
    picker, My team screen, Alerts (toggles + tonight feed). Chosen team +
    app flag persist in localStorage. Still to wire: real web-push, PWA
    manifest/install prompt, "Your team is playing" hero label.
-4. **Referee console** — match `referee-console/` designs AND add missing R1:
-   lineup check (block suspended, >6 starters, <4), **shoot-out recording (R6)**,
-   **hand-over (R8)**, check-with-referee before submit, keep-awake, clock that
-   survives lock/restart, abandoned status, edit (not just delete) events.
+4. **Referee console** — reskinned to the `referee-console/` designs (flat dark
+   shell, "My matches" list, live control with kit scoreboard, big Goal/Card
+   buttons, period chips, Undo, All events; scorer + card sheets; status sheet
+   with **abandoned** + walkover-winner picker). Existing recording, offline
+   queue and submit kept. ✅ core done.
+   Still to add later: lineup check (block suspended, >6 starters, <4),
+   **shoot-out recording (R6)**, **hand-over (R8)**, check-with-referee before
+   submit, keep-awake, clock that survives lock/restart, edit (not just delete)
+   events, substitutions. Console i18n only partial (a few English fallbacks in
+   Arabic mode).
 5. **Shoot-out match view** (depends on #4 producing kick data): ET score,
    shoot-out score, kick-by-kick, "keep out of score/scorers", next match.
 6. **Organizer dashboard** — match `organizer-dashboard/` designs AND add R1:

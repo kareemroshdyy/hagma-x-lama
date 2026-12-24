@@ -342,7 +342,7 @@ function SpecialView({ d, match, home, away }: { d: Dataset; match: MatchT; home
     <>
       <Panel>
         <h3 className="m-0 font-black" style={{ fontSize: 20 }}>{headline}</h3>
-        {match.statusReason && <p className="m-0 mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>{match.statusReason}</p>}
+        {match.statusReason && <p className="m-0 mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>{match.statusReason.replace(/^\[(home|away)\]\s*/i, "")}</p>}
       </Panel>
       {blocks.map((b) => (
         <Panel key={b.title}>

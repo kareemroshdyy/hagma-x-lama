@@ -86,7 +86,15 @@ export async function submitMatch(matchId: string): Promise<Result> {
   const { error } = await supabase.from("matches").update({ status: "finished", period: "full_time" }).eq("id", matchId);
   return error ? { ok: false, error: error.message } : { ok: true };
 }
-export async function markSpecial(matchId: string, status: "postponed" | "walkover", reason: string): Promise<Result> {
-  const { error } = await supabase.from("matches").update({ status, status_reason: reason }).eq("id", matchId);
+export async function markSpecial(
+  matchId: string,
+  status: "postponed" | "abandoned" | "walkover",
+  reason: string,
+  winnerSide?: "home" | "away",
+): Promise<Result> {
+  // For a walkover the winning side is encoded as a [home]/[away] marker that
+  // compute() reads and the public views strip before display.
+  const statusReason = status === "walkover" ? `[${winnerSide ?? "home"}] ${reason}`.trim() : reason;
+  const { error } = await supabase.from("matches").update({ status, status_reason: statusReason }).eq("id", matchId);
   return error ? { ok: false, error: error.message } : { ok: true };
 }
