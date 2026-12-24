@@ -5,6 +5,7 @@ const NAV = [
   { to: "/matches", label: "Matches", icon: IconBall },
   { to: "/table", label: "Table", icon: IconTable },
   { to: "/stats", label: "Stats", icon: IconStats },
+  { to: "/news", label: "News", icon: IconNews },
   { to: "/play", label: "Play", icon: IconPlay },
 ];
 
@@ -54,6 +55,13 @@ function IconStats() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
       <path d="M5 21V11M12 21V4M19 21v-7" />
+    </svg>
+  );
+}
+function IconNews() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+      <path d="M4 5h13v14H4zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 17h4" />
     </svg>
   );
 }

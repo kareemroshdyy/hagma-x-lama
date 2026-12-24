@@ -54,27 +54,29 @@ export function PageShell({
             className="relative flex items-center gap-2"
             style={{ padding: lights ? "60px 0 0" : "16px 0 0" }}
           >
-            <Link to="/" aria-label="Hagma x Lama home" className="me-auto flex">
+            <Link to="/" aria-label="Hagma x Lama home" className="flex">
               <img src={asset("brand/logos/full-badge.svg")} alt="Hagma x Lama" width={92} height={82}
                 style={{ height: 82, width: "auto", display: "block" }} />
             </Link>
-            <nav className="hx-topnav" aria-label="Main">
+            <nav className="hx-topnav" aria-label="Main" style={{ marginInlineStart: 20 }}>
               {NAV.map((n) => (
                 <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>
               ))}
             </nav>
-            <ThemeToggle className="hx-icon-btn" />
-            <Link to="/sign-in" aria-label="Staff sign in" className="hx-icon-btn">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
-                <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-              </svg>
-            </Link>
+            <div className="ms-auto flex items-center gap-2">
+              <ThemeToggle className="hx-icon-btn" />
+              <Link to="/sign-in" aria-label="Staff sign in" className="hx-icon-btn">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+                  <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+                </svg>
+              </Link>
+            </div>
           </header>
 
           {cover}
 
           {title && (
-            <div style={{ padding: "18px 0 40px" }}>
+            <div style={{ padding: "6px 0 30px" }}>
               {eyebrow && <div className="u-label" style={{ fontSize: 13, opacity: 0.85 }}>{eyebrow}</div>}
               <h1 className="display hx-title" style={{ margin: 0, textTransform: "uppercase" }}>
                 {title}

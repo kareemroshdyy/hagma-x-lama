@@ -136,11 +136,11 @@ function Hero({ view }: { view: ReturnType<typeof buildMatchView> }) {
         {match.label}
         {match.group ? `, Group ${match.group}` : ""}
       </div>
-      <div dir="ltr" className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 14 }}>
+      <div dir="ltr" className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 14, maxWidth: 440, marginInline: "auto" }}>
         <TeamColumn team={home} />
         <TeamColumn team={away} />
       </div>
-      <div className="flex justify-center" style={{ gap: 16, marginBottom: -22, fontWeight: 900, letterSpacing: "-0.04em", fontSize: "clamp(96px, 44vw, 184px)", lineHeight: 0.97 }}>
+      <div className="flex justify-center" style={{ gap: 16, paddingBottom: 34, fontWeight: 900, letterSpacing: "-0.04em", fontSize: "clamp(84px, 40vw, 156px)", lineHeight: 0.97 }}>
         {showScore && score ? (
           <><span>{score.home}</span><span>-</span><span>{score.away}</span></>
         ) : (

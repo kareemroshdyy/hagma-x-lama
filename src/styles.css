@@ -180,20 +180,20 @@ html[data-theme="light"] .hx-sheet {
   background-image: none;
 }
 
-/* Big cover title, larger on desktop */
-.hx-title { font-size: 64px; line-height: 0.9; }
+/* Inner-page cover title (compact). Home uses its own hero, not this. */
+.hx-title { font-size: 40px; line-height: 0.95; }
 
 /* Desktop top-nav links that live in the cover header */
 .hx-topnav { display: none; }
-.hx-topnav a { font-weight: 700; font-size: 15px; padding: 6px 10px; border-radius: 999px; color: var(--cover-ink); text-decoration: none; opacity: 0.72; }
+.hx-topnav a { font-weight: 700; font-size: 15px; padding: 8px 14px; border-radius: 999px; color: var(--cover-ink); text-decoration: none; opacity: 0.66; }
 .hx-topnav a:hover { opacity: 1; }
-.hx-topnav a[aria-current="page"] { opacity: 1; background: color-mix(in srgb, var(--cover-ink) 14%, transparent); }
+.hx-topnav a[aria-current="page"] { opacity: 1; font-weight: 800; background: color-mix(in srgb, var(--cover-ink) 16%, transparent); }
 
 @media (min-width: 1024px) {
   .hx-inner--wide { max-width: 1120px; }
   .hx-inner--read { max-width: 780px; }
-  .hx-title { font-size: 96px; }
-  .hx-topnav { display: flex; align-items: center; gap: 2px; }
+  .hx-title { font-size: 60px; }
+  .hx-topnav { display: flex; align-items: center; gap: 4px; }
 }
 
 /* Section heading: uppercase Poppins Black, orange */
