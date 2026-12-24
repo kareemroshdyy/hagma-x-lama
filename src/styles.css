@@ -183,6 +183,10 @@ html[data-theme="light"] .hx-sheet {
 /* Inner-page cover title (compact). Home uses its own hero, not this. */
 .hx-title { font-size: 40px; line-height: 0.95; }
 
+/* New-look big inner-page title: huge, centred, the sheet slides over it. */
+.hx-title-big { font-size: clamp(46px, 18vw, 74px); line-height: 0.86; letter-spacing: -0.02em; }
+@media (min-width: 1024px) { .hx-title-big { font-size: 92px; } }
+
 /* Desktop top-nav links that live in the cover header */
 .hx-topnav { display: none; }
 .hx-topnav a { font-weight: 700; font-size: 15px; padding: 8px 14px; border-radius: 999px; color: var(--cover-ink); text-decoration: none; opacity: 0.66; }

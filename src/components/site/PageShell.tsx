@@ -51,6 +51,7 @@ export function PageShell({
   children,
   footer,
   width = "wide",
+  titleBig = false,
 }: {
   color?: CoverColor;
   lights?: boolean;
@@ -60,6 +61,7 @@ export function PageShell({
   children: ReactNode;
   footer?: ReactNode;
   width?: "wide" | "reading";
+  titleBig?: boolean;
 }) {
   const { t } = useLang();
   const style = { "--cover": HEX[color], "--cover-ink": INK[color] } as CSSProperties;
@@ -95,7 +97,12 @@ export function PageShell({
 
           {cover}
 
-          {title && (
+          {title && titleBig && (
+            <h1 className="display hx-title-big" style={{ margin: "14px 0 18px", textAlign: "center", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden" }}>
+              {t(title)}
+            </h1>
+          )}
+          {title && !titleBig && (
             <div style={{ padding: "6px 0 30px" }}>
               {eyebrow && <div className="u-label" style={{ fontSize: 13, opacity: 0.85 }}>{typeof eyebrow === "string" ? t(eyebrow) : eyebrow}</div>}
               <h1 className="display hx-title" style={{ margin: 0, textTransform: "uppercase" }}>

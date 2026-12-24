@@ -30,8 +30,12 @@ const EXTRA: Record<string, string> = {
   "goals": "أهداف",
   // matches
   "Upcoming": "لسه هتلعب",
+  "Round": "الجولة",
+  "All teams": "كل الفرق",
+  "All rounds": "كل الجولات",
   "No matches match this filter": "مفيش ماتشات بالفلتر ده",
   "Try a different group or status.": "جرّب مجموعة أو حالة تانية.",
+  "Try a different team or round.": "جرّب فريق أو جولة تانية.",
   // table
   "GF": "له",
   "GA": "عليه",
