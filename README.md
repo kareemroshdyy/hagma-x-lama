@@ -1,66 +1,58 @@
 # Hagma x Lama — football platform
 
 Live scores, tables, player stats, insights, news and fan games for the
-Hagma x Lama tournament. One TypeScript codebase (Next.js) for the public
-site, with a match console and organizer dashboard to follow.
+Hagma x Lama Ramadan six-a-side tournament. A **static single-page app**
+(Vite + React + TypeScript) that talks to **Supabase** directly from the
+browser, styled in the Hagma x Lama brand with a TEDxGUC-style editorial layout.
 
-> **Design note:** the current look is a neutral placeholder. Branding
-> (logos, colours, type, team crests) lands in the next phase.
+Deployed on **GitHub Pages**: https://kareemroshdyy.github.io/hagma-x-lama/
 
-## Status — Release 1, public site vertical slice
+## How it works
 
-Working now, served from a deterministic seed dataset so it runs with no
-backend:
+- **Public site** reads live data with the Supabase anon key; Row Level Security
+  keeps it read-only. Falls back to a deterministic seed if the backend is down.
+- **Match console** (`/console`) and **organizer dashboard** (`/dashboard`) sign
+  in with Supabase auth; every write is RLS-enforced as the signed-in user.
+- **Offline-first console**: match events queue in IndexedDB and sync to Supabase
+  when back online (PWA service worker caches the app shell).
+- **Principle:** match events are the single source of truth — scores, tables,
+  rankings and ratings are all derived (`src/lib/compute.ts`), never stored by hand.
 
-- **Home** — live match, today's fixtures, latest results, top of the table,
-  top scorers, news.
-- **Matches** — every fixture by day, filtered by group and status.
-- **Match page** — score, clock, scorers, event timeline, lineups,
-  head-to-head, player of the match.
-- **Table** — full standings with the complete tie-breaker chain and
-  qualification places.
-- **Knockout bracket**, **Stats** (goals / assists / G+A / clean sheets /
-  cards), **Team** and **Player** pages, **News** + article, **Play** (score
-  predictions).
-
-**Principle:** match events are the single source of truth. Scores, tables,
-rankings and player ratings are all derived from events — never stored by hand.
-See `src/lib/compute.ts`.
-
-## Architecture
-
-- `src/lib/types.ts` — domain model.
-- `src/lib/seed.ts` — deterministic demo dataset (teams, players, matches,
-  events), anchored around "now" so there is always a live match.
-- `src/lib/compute.ts` — standings, rankings, player ratings (all derived).
-- `src/lib/data.ts` — repository: reads from Supabase when configured, else the
-  seed. Pages only ever call this.
-- `supabase/migrations/0001_init.sql` — Postgres schema + row-level security.
-- `scripts/seed-supabase.ts` — populates a Supabase project from the seed.
-
-## Run locally
+## Develop
 
 ```bash
-npm run dev        # http://localhost:3000  (serves seed data)
-npm run build      # type-check + production build
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # static output in dist/
+npm run preview    # serve the built app
 ```
 
-## Go live with Supabase
+Create `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+(see `.env.example`). The anon key is public-safe.
 
-1. Create a Supabase project.
-2. Apply the schema: paste `supabase/migrations/0001_init.sql` into the
-   Supabase SQL editor and run it (or `supabase db push`).
-3. Copy `.env.example` to `.env.local` and fill in the project URL, anon key
-   and service-role key (service-role is only used by the seed script).
-4. Seed the demo data, then restart dev:
-   ```bash
-   npm run db:seed
-   npm run dev
-   ```
-   The "Preview data" banner disappears and the site serves live data.
+## Deploy
 
-## Next
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds with the
+Supabase env and publishes `dist/` to GitHub Pages (base path `/hagma-x-lama/`,
+with `404.html` for SPA deep links). Pages source must be set to **GitHub Actions**.
 
-- Supabase auth (fan sign-in, roles) and realtime (<5s live updates).
-- Match console (offline-capable scoring) and organizer dashboard.
-- Branding pass.
+## Backend
+
+Supabase project `bnkfkxiayrotiugfpcte`. Schema and RLS live in
+`supabase/migrations/`. Helper scripts (run with the service key in `.env.local`):
+
+```bash
+npm run db:setup   # apply schema + seed the demo tournament
+npm run db:staff   # create staff accounts + match assignments
+```
+
+Demo staff (password `Hagma2027!`): `organizer@hagmalama.app` (owner),
+`ref1@hagmalama.app` / `ref2@hagmalama.app` (officials).
+
+## Structure
+
+- `src/pages/**` — routes (public, `console/`, `dashboard/`)
+- `src/components/**` — UI (`site/` chrome, `crest`, `ui`, console)
+- `src/lib/**` — `supabase` client, `queries`/`*-queries` (reads),
+  `*-actions` (writes), `offline` (queue), `compute`, `seed`, `types`
+- `public/brand/**` — logos, patterns, string-lights, ball, cannon
