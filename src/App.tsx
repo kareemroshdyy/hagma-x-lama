@@ -19,6 +19,14 @@ import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
 import { ConsoleHome } from "@/pages/console/ConsoleHome";
 import { ConsoleMatchPage } from "@/pages/console/ConsoleMatchPage";
+import { DashLayout } from "@/pages/dashboard/DashLayout";
+import { Overview } from "@/pages/dashboard/Overview";
+import { Fixtures } from "@/pages/dashboard/Fixtures";
+import { Results } from "@/pages/dashboard/Results";
+import { Teams } from "@/pages/dashboard/Teams";
+import { Discipline } from "@/pages/dashboard/Discipline";
+import { DashNews } from "@/pages/dashboard/DashNews";
+import { ArticleEdit } from "@/pages/dashboard/ArticleEdit";
 
 export default function App() {
   return (
@@ -52,6 +60,24 @@ export default function App() {
         >
           <Route index element={<ConsoleHome />} />
           <Route path="match/:id" element={<ConsoleMatchPage />} />
+        </Route>
+
+        <Route
+          path="/dashboard"
+          element={
+            <RequireRole roles={["organizer", "owner", "news_editor"]}>
+              <DashLayout />
+            </RequireRole>
+          }
+        >
+          <Route index element={<Overview />} />
+          <Route path="fixtures" element={<Fixtures />} />
+          <Route path="results" element={<Results />} />
+          <Route path="teams" element={<Teams />} />
+          <Route path="discipline" element={<Discipline />} />
+          <Route path="news" element={<DashNews />} />
+          <Route path="news/new" element={<ArticleEdit />} />
+          <Route path="news/:id" element={<ArticleEdit />} />
         </Route>
       </Routes>
     </AuthProvider>
