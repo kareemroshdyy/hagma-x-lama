@@ -32,11 +32,13 @@ export default function Stats() {
   return (
     <WebPage title="Player stats" subtitle="Updated live.">
       {star && <MostGoals d={d} line={star.s} value={star.v} />}
-      <RankPanel d={d} title="Goals" rows={goals} />
-      <RankPanel d={d} title="Assists" rows={rank((s) => s.assists)} />
-      <RankPanel d={d} title="Goals + assists" rows={rank((s) => s.goalsPlusAssists)} />
-      <RankPanel d={d} title="Clean sheets" rows={rank((s) => s.cleanSheets)} />
-      <CardsPanel d={d} lines={lines} />
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+        <RankPanel d={d} title="Goals" rows={goals} />
+        <RankPanel d={d} title="Assists" rows={rank((s) => s.assists)} />
+        <RankPanel d={d} title="Goals + assists" rows={rank((s) => s.goalsPlusAssists)} />
+        <RankPanel d={d} title="Clean sheets" rows={rank((s) => s.cleanSheets)} />
+        <CardsPanel d={d} lines={lines} />
+      </div>
     </WebPage>
   );
 }

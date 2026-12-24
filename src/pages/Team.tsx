@@ -50,6 +50,7 @@ export default function Team() {
         )}
       </Panel>
 
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
       {(played.length > 0 || upcoming.length > 0) && (
         <Panel pad={false}>
           <h3 className="m-0 font-bold" style={{ padding: "14px 16px", fontSize: 16 }}>{t("Matches")}</h3>
@@ -67,6 +68,7 @@ export default function Team() {
           </Link>
         ))}
       </Panel>
+      </div>
 
       <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 96, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
     </WebPage>
