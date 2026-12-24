@@ -50,11 +50,17 @@ const EXTRA: Record<string, string> = {
   "Form": "آخر 5",
   "Qualifies for the knockouts": "يتأهّل للإقصائيات",
   "Top 8 go through": "أول 8 يتأهّلوا",
+  "Top 8 go to the round of 16": "أول 8 يروحوا دور الـ16",
+  "table": "ترتيب",
   "Level on points?": "متساويين في النقاط؟",
   "Goal difference, then goals scored, most wins, fewest cards, and last a draw.":
     "فرق الأهداف، بعدها الأهداف المسجّلة، أكتر انتصارات، أقل كروت، وآخر حاجة القرعة.",
   // stats
   "Assists": "صناعة",
+  "Player stats": "أرقام اللاعيبة",
+  "Updated live.": "بيتحدّث مباشر.",
+  "Most goals": "أكتر أهداف",
+  "number": "رقم",
   "Goals + assists": "أهداف وصناعة",
   "Clean sheets": "شباك نظيفة",
   "Cards": "كروت",
