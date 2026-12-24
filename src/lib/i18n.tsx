@@ -65,6 +65,17 @@ const EXTRA: Record<string, string> = {
   "Knockouts": "الإقصائيات",
   "FT": "خلص",
   "vs": "ضد",
+  // footer / legal / help
+  "Privacy": "الخصوصية",
+  "Game rules": "قواعد الألعاب",
+  "Contact": "تواصل معنا",
+  "Page not found": "الصفحة مش موجودة",
+  "Go to the home page": "روح للرئيسية",
+  "See the matches": "شوف الماتشات",
+  "Volume 2": "النسخة التانية",
+  "Draft — pending the owner's approval before launch.": "مسودّة — في انتظار موافقة المالك قبل الإطلاق.",
+  "The page you were looking for isn't here. It may have moved, or the link was mistyped.":
+    "الصفحة اللي بتدوّر عليها مش هنا. يمكن اتنقلت، أو الرابط فيه غلطة.",
 };
 
 function translate(lang: Lang, en: string): string {

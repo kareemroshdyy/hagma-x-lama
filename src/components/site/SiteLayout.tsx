@@ -3,6 +3,7 @@ import { DataProvider } from "@/components/DataProvider";
 import { dataSource } from "@/lib/queries";
 import { ScrollProgress } from "./ScrollProgress";
 import { BottomNav } from "./BottomNav";
+import { SiteFooter } from "./SiteFooter";
 
 export function SiteLayout() {
   return (
@@ -16,6 +17,7 @@ export function SiteLayout() {
         </div>
       )}
       <Outlet />
+      <SiteFooter />
       <BottomNav />
     </DataProvider>
   );

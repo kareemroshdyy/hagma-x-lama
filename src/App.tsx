@@ -2,7 +2,6 @@ import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth";
 import { RequireRole } from "@/components/RequireRole";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { Placeholder } from "@/components/site/Placeholder";
 import Home from "@/pages/Home";
 import Matches from "@/pages/Matches";
 import Match from "@/pages/Match";
@@ -15,6 +14,9 @@ import News from "@/pages/News";
 import Article from "@/pages/Article";
 import Play from "@/pages/Play";
 import Account from "@/pages/Account";
+import Privacy from "@/pages/Privacy";
+import GameRules from "@/pages/GameRules";
+import NotFound from "@/pages/NotFound";
 import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
 import { ConsoleHome } from "@/pages/console/ConsoleHome";
@@ -45,7 +47,9 @@ export default function App() {
           <Route path="/news/:slug" element={<Article />} />
           <Route path="/play" element={<Play />} />
           <Route path="/account" element={<Account />} />
-          <Route path="*" element={<Placeholder title="Page not found" />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/rules" element={<GameRules />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
 
         <Route path="/sign-in" element={<SignIn />} />
