@@ -53,10 +53,15 @@ function StandingsTable({ rows, d }: { rows: StandingRow[]; d: Dataset }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {rows.map((r, i) => {
               const team = teamById(d, r.teamId)!;
+              const lastQualifier = r.qualifies && !rows[i + 1]?.qualifies;
               return (
-                <tr key={r.teamId} className="border-b border-border last:border-0">
+                <tr
+                  key={r.teamId}
+                  className="border-b border-border last:border-0"
+                  style={lastQualifier ? { boxShadow: "inset 0 -3px 0 var(--orange)" } : undefined}
+                >
                   <td className="tnum relative py-2.5 pl-3 pr-1 text-xs text-text-faint">
                     {r.qualifies && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r bg-accent" />}
                     {r.rank}
