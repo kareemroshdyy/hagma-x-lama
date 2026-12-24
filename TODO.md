@@ -1,0 +1,76 @@
+# Hagma x Lama — remaining work (in order)
+
+Working to the **final kit** in the updated zip (`design/screens/{phone-website,
+laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
+`styles/tokens.css`). The screen-requirements doc is the newest authority.
+
+## Done so far
+- Full re-skin to the final branding: dark navy ground (#04202f), orange top bar
+  with menu drawer + search (phone) / horizontal nav + search + Sign in (laptop),
+  real kit SVGs via `Kit`, flat 20/16px panels, footer with text links.
+- Phone-website: Home, Matches, Table, Stats, Match (Facts/Lineup/Stats/Table
+  tabs + before-kickoff / postponed / abandoned / walkover views), Team, Player,
+  News, Article, Play, Bracket, Account, Privacy, Game rules, 404.
+- Laptop layouts: Home (3-col), Table (both groups, full columns), Match
+  (side-by-side lineup + 2-col Facts), Stats/Team/Player (2-col); other pages
+  widen responsively.
+- Arabic/RTL: provider, toggle, dictionary (`ar.json` + supplement), chrome +
+  most labels translated.
+- Deployed to GitHub Pages (kareemroshdyy.github.io/hagma-x-lama).
+
+## Remaining — do in this order
+
+1. **Champion / Home-after-the-final** page (replaces Home when the Final is
+   approved: final score, winners' path, awards, best predictor, photos).
+2. **Bespoke laptop layouts** for the pages that currently only widen: News,
+   Article, Play, Bracket, Account, legal, and special/insight screens
+   (match `Lap*` designs).
+3. **Web-app interface** (installed PWA): First-open team picker, bottom bar
+   (Matches/Table/My team/Play/Alerts), My team, Alerts, app versions of
+   screens, standalone-mode detection.
+4. **Referee console** — match `referee-console/` designs AND add missing R1:
+   lineup check (block suspended, >6 starters, <4), **shoot-out recording (R6)**,
+   **hand-over (R8)**, check-with-referee before submit, keep-awake, clock that
+   survives lock/restart, abandoned status, edit (not just delete) events.
+5. **Shoot-out match view** (depends on #4 producing kick data): ET score,
+   shoot-out score, kick-by-kick, "keep out of score/scorers", next match.
+6. **Organizer dashboard** — match `organizer-dashboard/` designs AND add R1:
+   Today, Fixtures create, Group draw, Schedule, Results correct w/ reason +
+   recalc, Discipline + override, Teams add, Squad, Import (template), News list
+   + Article editor (both languages), Accounts invite/revoke (never remove last
+   owner), Settings (owner-only, lock rules at first kick-off), **immutable
+   Audit log**.
+7. **Staff sign-in** screen to match; 2-step sign-in for owner/organizers.
+8. **Fan auth + fan games (R1)**: Fan sign-in (Google / email link), Score
+   predictions (functional, server-side lock), Leaderboard, Player-of-the-match
+   vote. (Currently "coming soon".)
+9. **Realtime live updates**: goal/card/correction on open pages within 5s with
+   no refresh (Supabase realtime subscriptions on public pages).
+10. **Insight screens**: match facts ("unbeaten in 4" etc.), goal timing, goal
+    involvement, Awards race, What-teams-need/Scenarios (route the built page),
+    Insights, Compare, Team of the round, How-ratings-work, player ratings on
+    the lineup.
+11. **Account/help screens**: Fan account (name/team/language/sign-out/delete),
+    Search (players/teams/news, ≥2 letters, AR+EN), Following, Media, History.
+    Fill Privacy + Game-rules with real (owner-approved) text + contact.
+12. **Share image** per match (1080×1920, both languages, auto at full time).
+13. **Finish Arabic**: Account/SignIn + any remaining labels; Egyptian-Arabic
+    review of every screen; Arabic article fields in the editor.
+14. **Real content/data**: 40 teams (EN+AR names, short names, kits, captains),
+    8 players each (+ photos + consent), fixtures/schedule/pitches/officials,
+    ≥5 news articles (covers), sponsors. Assign real kit numbers per team.
+15. **Settings-driven config** (no hard-coding): dates (8–20 Feb 2027), pitches
+    & kick-off times, schedule, rules/tie-breakers/bans/rating values.
+16. **Bracket format** to the decided shape: 40 teams, Round of 16 → QF → SF →
+    Final (no third place); A1 v B8 pairings.
+17. **Quality / launch**: loading skeletons everywhere; per-screen states
+    (empty / no-internet / failed-action / saving / success / not-allowed /
+    delete-confirm); accessibility pass (contrast, focus, labels); no sample
+    content or placeholder boxes on launch; backups + tested restore; 1,000-user
+    live-match load test; run the launch checklist in the screen-requirements doc.
+
+## Loose polish (any time)
+- Play page headings → match `Play.html`.
+- Hero cloth banner fidelity (currently a two-tone strip).
+- Remove the old `TeamCrest`/`Jersey` once every usage is on `Kit`.
+- Route the already-built `Scenarios.tsx` ("What teams need").
