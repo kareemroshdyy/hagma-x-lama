@@ -41,6 +41,10 @@ const EXTRA: Record<string, string> = {
   "GA": "عليه",
   "Form": "آخر 5",
   "Qualifies for the knockouts": "يتأهّل للإقصائيات",
+  "Top 8 go through": "أول 8 يتأهّلوا",
+  "Level on points?": "متساويين في النقاط؟",
+  "Goal difference, then goals scored, most wins, fewest cards, and last a draw.":
+    "فرق الأهداف، بعدها الأهداف المسجّلة، أكتر انتصارات، أقل كروت، وآخر حاجة القرعة.",
   // stats
   "Assists": "صناعة",
   "Goals + assists": "أهداف وصناعة",
