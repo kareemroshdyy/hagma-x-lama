@@ -100,7 +100,7 @@ function Facts({ d, match, home, events, nameOf, slugOf }: {
   const potm = playerOfTheMatch(d, match);
 
   return (
-    <>
+    <div className="lg:grid lg:items-start lg:gap-4" style={{ gridTemplateColumns: "1fr 320px" }}>
       <Panel pad={false}>
         <h3 className="m-0 font-bold" style={{ padding: "14px 16px 8px", fontSize: 16 }}>{t("Events")}</h3>
         {events.length === 0 ? (
@@ -119,6 +119,7 @@ function Facts({ d, match, home, events, nameOf, slugOf }: {
         ))}
       </Panel>
 
+      <div className="mt-4 flex flex-col gap-4 lg:mt-0">
       <Panel>
         <h3 className="m-0 mb-2 font-bold" style={{ fontSize: 16 }}>{t("Match info")}</h3>
         <InfoRow label={t("Kick-off")} value={`${kickoffDay(match.kickoff)}, ${kickoffTime(match.kickoff)}`} />
@@ -137,7 +138,8 @@ function Facts({ d, match, home, events, nameOf, slugOf }: {
           <p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Voting opens at full time and stays open for 30 minutes.")}</p>
         )}
       </Panel>
-    </>
+      </div>
+    </div>
   );
 }
 function InfoRow({ label, value }: { label: string; value: string }) {
@@ -157,11 +159,11 @@ function LineupTab({ d, home, away, lineups, nameOf, slugOf }: {
   const { t } = useLang();
   if (lineups.length === 0) return <Panel><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Lineups appear once the official confirms them.")}</p></Panel>;
   return (
-    <>
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
       {[home, away].map((team) => (
         <Panel key={team.id} pad={false}>
           <div className="flex items-center gap-2 px-4 py-3"><Kit team={team} size={22} /><b>{team.name}</b></div>
-          <div className="grid grid-cols-3 gap-3 px-4 pb-4 pt-2 sm:grid-cols-4 lg:grid-cols-6" style={{ background: `linear-gradient(var(--pitch),var(--pitch-stripe))` }}>
+          <div className="grid grid-cols-3 gap-2 px-3 pb-4 pt-2" style={{ background: `linear-gradient(var(--pitch),var(--pitch-stripe))` }}>
             {lineups.filter((l) => l.teamId === team.id && l.role === "starter").map((l) => (
               <Link key={l.playerId} to={`/player/${slugOf(l.playerId)}`} className="flex flex-col items-center gap-1 pt-2 text-center" style={{ color: "var(--text)" }}>
                 <Kit team={team} size={40} />
@@ -172,7 +174,7 @@ function LineupTab({ d, home, away, lineups, nameOf, slugOf }: {
           </div>
         </Panel>
       ))}
-    </>
+    </div>
   );
 }
 
