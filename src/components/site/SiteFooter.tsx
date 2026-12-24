@@ -1,29 +1,21 @@
 import { Link } from "react-router-dom";
+import { asset } from "@/lib/asset";
 import { useLang } from "@/lib/i18n";
 
-/** Slim legal footer shown under every public page: links to Privacy, Game
- *  rules and Contact (reachable from every page), plus the campaign line. */
+/** Final footer: a pattern band, the campaign line, text links (reachable from
+ *  every page) and the volume tag. No bottom nav — navigation is the menu. */
 export function SiteFooter() {
   const { t } = useLang();
   return (
-    <footer
-      className="hx-col"
-      style={{ background: "var(--navy)", color: "var(--muted-on-navy)", borderTop: "3px solid var(--ink)", paddingBottom: "calc(96px + env(safe-area-inset-bottom))" }}
-    >
-      <div className="hx-inner hx-inner--wide flex flex-col items-center gap-3 py-7 text-center">
-        <div lang="ar" dir="rtl" style={{ font: "900 22px/1.3 var(--font-ar)", color: "var(--paper)" }}>
-          لمتنا بتكبر
-        </div>
-        <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-bold">
-          <Link to="/privacy" className="hover:text-paper" style={{ color: "var(--cream)" }}>{t("Privacy")}</Link>
-          <span aria-hidden>·</span>
-          <Link to="/rules" className="hover:text-paper" style={{ color: "var(--cream)" }}>{t("Game rules")}</Link>
-          <span aria-hidden>·</span>
-          <a href="https://instagram.com/hagmaxlama" target="_blank" rel="noreferrer noopener" style={{ color: "var(--cream)" }}>@hagmaxlama</a>
-        </nav>
-        <p className="text-xs">
-          Hagma x Lama · هجمة و لمة · {t("Volume 2")}
-        </p>
+    <footer style={{ background: "var(--ground)" }}>
+      <div aria-hidden style={{ height: 64, background: `url(${asset("brand/graphics/pattern-navy.svg")}) center / 112px 112px` }} />
+      <div className="mx-auto flex w-full max-w-[1000px] flex-wrap px-4 pb-8 pt-5" style={{ gap: "4px 20px", color: "var(--muted-on-navy)", fontSize: 14 }}>
+        <b lang="ar" dir="rtl" style={{ flex: "1 1 100%", textAlign: "start", fontSize: 26, lineHeight: "44px", color: "var(--text)" }}>لمتنا بتكبر</b>
+        <Link to="/play" className="py-2.5">{t("Captains")}</Link>
+        <Link to="/privacy" className="py-2.5">{t("Privacy")}</Link>
+        <Link to="/rules" className="py-2.5">{t("Game rules")}</Link>
+        <a href="https://instagram.com/hagmaxlama" target="_blank" rel="noreferrer noopener" className="py-2.5">@hagmaxlama</a>
+        <span style={{ flex: "1 1 100%" }}>Hagma x Lama, {t("Volume 2")}</span>
       </div>
     </footer>
   );

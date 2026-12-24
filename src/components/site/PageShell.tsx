@@ -1,26 +1,7 @@
 import type { ReactNode, CSSProperties } from "react";
-import { Link, NavLink } from "react-router-dom";
 import { asset } from "@/lib/asset";
 import { useLang } from "@/lib/i18n";
 import { StringLights } from "./StringLights";
-import { ThemeToggle } from "./ThemeToggle";
-
-function LangToggle() {
-  const { lang, setLang } = useLang();
-  const next = lang === "en" ? "ar" : "en";
-  return (
-    <button
-      onClick={() => setLang(next)}
-      aria-label={lang === "en" ? "التبديل إلى العربية" : "Switch to English"}
-      className="hx-icon-btn"
-      style={{ width: "auto", minWidth: 44, padding: "0 12px", borderRadius: 22, fontWeight: 800, fontSize: 14 }}
-    >
-      <span style={{ fontFamily: lang === "en" ? "var(--font-ar)" : "var(--font-sans)" }}>
-        {lang === "en" ? "عربي" : "EN"}
-      </span>
-    </button>
-  );
-}
 
 export type CoverColor = "orange" | "sky" | "mustard" | "cream" | "brick" | "navy" | "red";
 
@@ -32,15 +13,6 @@ const INK: Record<CoverColor, string> = {
   orange: "var(--ink)", sky: "var(--ink)", mustard: "var(--ink)",
   cream: "var(--ink)", brick: "var(--cream)", navy: "var(--paper)", red: "var(--paper)",
 };
-
-const NAV = [
-  { to: "/", label: "Home", end: true },
-  { to: "/matches", label: "Matches" },
-  { to: "/table", label: "Table" },
-  { to: "/stats", label: "Stats" },
-  { to: "/news", label: "News" },
-  { to: "/play", label: "Play" },
-];
 
 export function PageShell({
   color = "orange",
@@ -75,30 +47,7 @@ export function PageShell({
       <div className="hx-cover" style={style}>
         {lights && <StringLights />}
         <div className={inner}>
-          <header
-            className="relative flex items-center gap-2"
-            style={{ padding: lights ? "60px 0 0" : "16px 0 0" }}
-          >
-            <Link to="/" aria-label="Hagma x Lama home" className="flex">
-              <img src={asset("brand/logos/full-badge.svg")} alt="Hagma x Lama" width={92} height={82}
-                style={{ height: 82, width: "auto", display: "block" }} />
-            </Link>
-            <nav className="hx-topnav" aria-label="Main" style={{ marginInlineStart: 20 }}>
-              {NAV.map((n) => (
-                <NavLink key={n.to} to={n.to} end={n.end}>{t(n.label)}</NavLink>
-              ))}
-            </nav>
-            <div className="ms-auto flex items-center gap-2">
-              <LangToggle />
-              <ThemeToggle className="hx-icon-btn" />
-              <Link to="/sign-in" aria-label="Staff sign in" className="hx-icon-btn">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
-                  <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-                </svg>
-              </Link>
-            </div>
-          </header>
-
+          <div style={{ height: lights ? 60 : 16 }} />
           {cover}
 
           {title && titleBig && (

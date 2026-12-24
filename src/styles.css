@@ -22,9 +22,12 @@
   --font-sans: "Poppins", "Alexandria", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-ar: "Alexandria", "Poppins", system-ui, sans-serif;
 
-  /* brand palette (new look) */
-  --navy: #073f5e;        /* reading sheet */
-  --navy-line: #1c5878;   /* lines on navy */
+  /* brand palette (final — matches styles/tokens.css) */
+  --ground: #04202f;      /* page */
+  --panel: #0a3247;       /* cards */
+  --raised: #124660;      /* tiles, inactive pills, fields */
+  --navy: #0a3247;        /* panels */
+  --navy-line: #1d526d;   /* lines */
   --ink: #1c3447;         /* text on light, 3px outlines */
   --orange: #f59c24;
   --mustard: #edce51;
@@ -33,20 +36,22 @@
   --paper: #fffef2;
   --brick: #8c2a1d;
   --red: #a81f27;         /* live only */
-  --muted-on-navy: #b3cfe2;
+  --muted-on-navy: #a9c6d8;
+  --pitch: #0b4a33;  --pitch-stripe: #0d5239;
 
   --win: #0a9a48;  --draw: #f9ed32;  --loss: #ef5a49;  --result-letter: #0d1214;
 
   --radius-sheet: 44px;
-  --radius-panel: 30px;
+  --radius-panel: 20px;
+  --radius-tile: 16px;
   --radius-pill: 999px;
   --page-pad: 16px;
 
   /* --- legacy semantic names kept so existing utilities still compile --- */
-  --bg: var(--navy);
-  --bg-elevated: #0a4a6c;
-  --surface: #0a4a6c;
-  --surface-2: #0e5278;
+  --bg: var(--ground);
+  --bg-elevated: var(--panel);
+  --surface: var(--panel);
+  --surface-2: var(--raised);
   --border: var(--navy-line);
   --line-strong: #7fa9c4;
   --text: var(--paper);
@@ -100,6 +105,10 @@ html[data-theme="light"] {
   --color-draw: var(--draw);
   --color-loss: var(--loss);
   --color-warn: var(--warn);
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-muted: var(--muted-on-navy);
   --color-navy: var(--navy);
   --color-navy-line: var(--navy-line);
   --color-ink: var(--ink);
@@ -129,7 +138,7 @@ html[data-theme="light"] {
 html { scroll-behavior: smooth; }
 
 body {
-  background: var(--navy);
+  background: var(--ground);
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

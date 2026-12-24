@@ -1,212 +1,198 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import type { Team } from "@/lib/types";
 import { useData } from "@/components/DataProvider";
-import { MatchCard } from "@/components/site/MatchCard";
-import { PageShell, Section } from "@/components/site/PageShell";
-import { VolumeFooter } from "@/components/site/VolumeFooter";
-import { TeamCrest } from "@/components/crest";
+import { Kit } from "@/components/site/Kit";
 import { PageLoader } from "@/components/site/PageLoader";
 import { asset } from "@/lib/asset";
-import { useLang } from "@/lib/i18n";
-import { playerStats, standings, topScorers, type StandingRow } from "@/lib/compute";
+import { playerStats, topScorers } from "@/lib/compute";
 import { lineupIndex, teamById, type Dataset } from "@/lib/dataset";
-import { isSameDay, kickoffTime } from "@/lib/format";
-import { buildMatchView, buildMatchViews, byKickoff } from "@/lib/views";
+import { kickoffTime } from "@/lib/format";
+
+const isoDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
+import { buildMatchView, byKickoff } from "@/lib/views";
+import { useLang } from "@/lib/i18n";
+import type { MatchView } from "@/lib/views";
 
 export default function Home() {
   const { dataset: d } = useData();
   const { t } = useLang();
+  const [day, setDay] = useState<string | null>(null);
   if (!d) return <PageLoader />;
-  const rules = d.tournament.rules;
 
-  const live = d.matches.filter((m) => m.status === "live").sort(byKickoff);
-  const todayFixtures = d.matches
-    .filter((m) => m.status === "scheduled" && isSameDay(m.kickoff))
-    .sort(byKickoff);
-  const upcoming = d.matches.filter((m) => m.status === "scheduled").sort(byKickoff);
-  const results = d.matches
-    .filter((m) => m.status === "finished")
-    .sort((a, b) => new Date(b.kickoff).getTime() - new Date(a.kickoff).getTime())
-    .slice(0, 4);
+  const all = [...d.matches].sort(byKickoff);
 
-  const heroMatch = live[0] ?? todayFixtures[0] ?? upcoming[0] ?? results[0] ?? null;
+  const days = [...new Set(all.map((m) => isoDay(m.kickoff)))];
+  const liveDay = all.find((m) => m.status === "live");
+  const focusKey = day ?? (liveDay ? isoDay(liveDay.kickoff) : days[0]);
+  const focusIdx = Math.max(0, days.indexOf(focusKey ?? ""));
+  const windowDays = days.slice(Math.max(0, focusIdx - 2), Math.max(0, focusIdx - 2) + 5);
+
+  const dayMatches = all.filter((m) => isoDay(m.kickoff) === focusKey);
+  const live = dayMatches.filter((m) => m.status === "live");
+  const later = dayMatches.filter((m) => m.status === "scheduled");
+  const done = dayMatches.filter((m) => ["finished", "walkover"].includes(m.status));
+
+  const heroMatch = live[0] ?? later[0] ?? done[0] ?? all.find((m) => m.status === "live") ?? all[0];
   const heroView = heroMatch ? buildMatchView(d, heroMatch) : null;
 
-  const laterTonight = (todayFixtures.length ? todayFixtures : upcoming).slice(0, 3);
-  const tableA = standings("A", d.teams, d.matches, d.events, rules).slice(0, 5);
   const stats = playerStats(d.players, d.matches, d.events, lineupIndex(d));
-  const scorers = topScorers(stats, d.players, d.teams, 1);
-  const star = scorers[0];
+  const scorers = topScorers(stats, d.players, d.teams, 4);
   const news = [...d.articles].sort(
     (a, b) => Number(b.pinned) - Number(a.pinned) || new Date(b.publishTime).getTime() - new Date(a.publishTime).getTime(),
-  );
-  const lead = news[0];
+  )[0];
 
   return (
-    <PageShell color="orange" lights cover={<Hero view={heroView} />} footer={<VolumeFooter />}>
-      {laterTonight.length > 0 && (
-        <Section title={todayFixtures.length ? "Later tonight" : "Up next"}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {buildMatchViews(d, laterTonight).map((v) => <MatchCard key={v.match.id} view={v} />)}
-          </div>
-        </Section>
+    <div className="mx-auto flex w-full max-w-[440px] flex-col gap-4" style={{ padding: "16px 12px 28px" }}>
+      {heroView && <Hero view={heroView} />}
+
+      {windowDays.length > 1 && (
+        <div role="group" className="flex gap-1.5">
+          {windowDays.map((k) => {
+            const on = k === focusKey;
+            const [wd, dd] = dayLabel(k);
+            return (
+              <button key={k} aria-pressed={on} onClick={() => setDay(k)}
+                className="flex-1 rounded-[16px]" style={{ minHeight: 58, background: on ? "var(--orange)" : "var(--raised)", color: on ? "var(--ink)" : "var(--text)", fontWeight: 600, fontSize: 13 }}>
+                {wd}<br /><b style={{ fontSize: 19, fontWeight: 900 }}>{dd}</b>
+              </button>
+            );
+          })}
+        </div>
       )}
 
-      <section>
-        <Link to="/play" className="hx-panel hx-panel-mustard block" style={{ textDecoration: "none" }}>
-          <div className="flex items-center gap-2" style={{ marginBottom: 4 }}>
-            <h2 style={{ margin: 0, font: "900 32px/38px var(--font-sans)", color: "var(--brick)" }}>
-              {t("Call the score")}
-            </h2>
-            <span className="rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide"
-              style={{ background: "var(--paper)", color: "var(--ink)", border: "2px solid var(--ink)" }}>
-              {t("Coming soon")}
-            </span>
-          </div>
-          <div style={{ fontWeight: 600, marginBottom: 14 }}>
-            {t("Predict every scoreline and climb the fan leaderboard — opening this Ramadan.")}
-          </div>
-          <span className="hx-btn hx-btn-brick" style={{ width: "100%" }}>{t("See what's coming")}</span>
-        </Link>
-      </section>
+      {live.length > 0 && <MatchPanel d={d} title={t("Live now")} matches={live} />}
+      {later.length > 0 && <MatchPanel d={d} title={t("Later tonight")} matches={later} />}
+      {live.length === 0 && later.length === 0 && done.length > 0 && <MatchPanel d={d} title={t("Results")} matches={done} />}
 
-      {results.length > 0 && (
-        <Section title="Latest results" action={<Link to="/matches" className="font-bold" style={{ color: "var(--cream)" }}>{t("All")}</Link>}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {buildMatchViews(d, results).map((v) => <MatchCard key={v.match.id} view={v} />)}
-          </div>
-        </Section>
+      <Link to="/account" className="flex items-center gap-3 rounded-[20px] p-4" style={{ background: "var(--cream)", color: "var(--ink)", textDecoration: "none" }}>
+        <img src={asset("brand/logos/full-badge.svg")} alt="" style={{ width: 62, height: 56 }} />
+        <div className="flex-1 text-sm font-semibold">{t("Get goal alerts for your team.")}</div>
+        <span className="rounded-full px-4 py-2.5 text-sm font-bold" style={{ background: "var(--ink)", color: "var(--text)" }}>{t("Add the app")}</span>
+      </Link>
+
+      {scorers.length > 0 && (
+        <section className="rounded-[20px] p-4" style={{ background: "var(--panel)" }}>
+          <Head title={t("Top scorers")} to="/stats" label={t("All")} />
+          {scorers.map((s) => {
+            const team = teamById(d, s.player.teamId)!;
+            return (
+              <Link key={s.playerId} to={`/player/${s.player.slug}`} className="flex items-center gap-2.5" style={{ minHeight: 52, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
+                <Kit team={team} size={30} />
+                <span className="flex-1 font-semibold leading-tight">{s.player.displayName}
+                  <span className="block text-[13px] font-normal" style={{ color: "var(--muted-on-navy)" }}>{s.teamName}</span>
+                </span>
+                <b className="text-xl font-black">{s.goals}</b>
+              </Link>
+            );
+          })}
+        </section>
       )}
 
-      <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
-      <Section title="Group A" action={<Link to="/table" className="font-bold" style={{ color: "var(--cream)" }}>{t("Full table")}</Link>}>
-        <GroupTable rows={tableA} d={d} />
-      </Section>
-
-      {star && (
-        <Section title="Star of the night">
-          <Link to={`/player/${star.player.slug}`} className="hx-panel hx-panel-brick block"
-            style={{ textDecoration: "none", padding: "20px 20px 0", overflow: "hidden" }}>
-            <div className="flex items-end gap-4">
-              <div style={{ width: 118, height: 160, flex: "none", border: "3px solid var(--ink)", borderBottom: 0, borderRadius: "60px 60px 0 0", background: "var(--orange)", color: "var(--ink)", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 600, textAlign: "center" }}>
-                {t("Player photo")}
-              </div>
-              <div style={{ paddingBottom: 18 }}>
-                <div style={{ fontWeight: 700, color: "var(--mustard)" }}>
-                  {star.teamName}, {t("scorer")}
-                </div>
-                <div style={{ font: "900 32px/36px var(--font-sans)", color: "var(--paper)" }}>
-                  {star.player.displayName}
-                </div>
-                <div className="flex items-center gap-2" style={{ fontWeight: 700 }}>
-                  <b style={{ font: "900 64px/64px var(--font-sans)", color: "var(--orange)" }}>{star.goals}</b>
-                  {t("goals")}
-                </div>
-              </div>
-            </div>
+      {news && (
+        <section className="rounded-[20px] p-4" style={{ background: "var(--panel)" }}>
+          <Head title={t("News")} to="/news" label={t("More")} />
+          <Link to={`/news/${news.slug}`} style={{ color: "var(--text)" }}>
+            <span aria-hidden style={{ display: "block", height: 104, borderRadius: 14, background: `url(${asset("brand/graphics/pattern-navy.svg")}) center / 130px 130px`, marginBottom: 10 }} />
+            <b className="block text-base font-bold leading-snug">{news.title}</b>
           </Link>
-        </Section>
+        </section>
       )}
 
-      {lead && (
-        <Section title="News" action={<Link to="/news" className="font-bold" style={{ color: "var(--cream)" }}>{t("All")}</Link>}>
-          <Link to={`/news/${lead.slug}`} className="block"
-            style={{ border: "3px solid var(--ink)", borderRadius: "var(--radius-panel)", overflow: "hidden", color: "var(--ink)", textDecoration: "none", background: `url(${asset("brand/graphics/pattern-cream.svg")}) center / 150px 150px`, paddingTop: 92 }}>
-            <div style={{ background: "var(--paper)", borderTop: "3px solid var(--ink)", borderRadius: "30px 30px 0 0", padding: "18px 20px 20px" }}>
-              <div style={{ font: "900 22px/28px var(--font-sans)", color: "var(--brick)" }}>{lead.title}</div>
-              <div style={{ fontWeight: 600, marginTop: 4, textTransform: "capitalize" }}>{lead.category}</div>
-            </div>
-          </Link>
-        </Section>
-      )}
-      </div>
-
-      <div style={{ border: "3px dashed var(--ink)", borderRadius: 32, minHeight: 64, display: "grid", placeItems: "center", fontWeight: 700, background: "var(--paper)", color: "var(--ink)" }}>
+      <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 96, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>
         {t("MAIN SPONSOR")}
       </div>
-    </PageShell>
-  );
-}
-
-function Hero({ view }: { view: ReturnType<typeof buildMatchView> }) {
-  if (!view) {
-    return (
-      <div style={{ padding: "28px 0 48px", textAlign: "center" }}>
-        <div className="u-label" style={{ fontSize: 13 }}>Ramadan six-a-side</div>
-        <div className="display" style={{ fontSize: 72, lineHeight: 0.9, textTransform: "uppercase", marginTop: 6 }}>Volume 2</div>
-      </div>
-    );
-  }
-  const { t } = useLang();
-  const { match, home, away, score, statusLabel, isLive, showScore } = view;
-  return (
-    <Link to={`/match/${match.id}`} style={{ display: "block", color: "var(--ink)", textDecoration: "none", padding: "16px 0 0" }}>
-      <div className="flex items-center justify-center gap-2.5" style={{ fontWeight: 700 }}>
-        {isLive && <span className="live-badge">{t("Live")} {statusLabel}</span>}
-        {match.label}
-        {match.group ? `, ${t("Group")} ${match.group}` : ""}
-      </div>
-      <div dir="ltr" className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 14, maxWidth: 440, marginInline: "auto" }}>
-        <TeamColumn team={home} />
-        <TeamColumn team={away} />
-      </div>
-      <div dir="ltr" className="flex justify-center" style={{ gap: 16, paddingBottom: 34, fontWeight: 900, letterSpacing: "-0.04em", fontSize: "clamp(84px, 40vw, 156px)", lineHeight: 0.97 }}>
-        {showScore && score ? (
-          <><span>{score.home}</span><span>-</span><span>{score.away}</span></>
-        ) : (
-          <span style={{ fontSize: "clamp(40px, 16vw, 72px)", padding: "28px 0" }}>{kickoffTime(match.kickoff)}</span>
-        )}
-      </div>
-    </Link>
-  );
-}
-
-function TeamColumn({ team }: { team: { name: string } & Parameters<typeof TeamCrest>[0]["team"] }) {
-  return (
-    <div className="flex flex-col items-center gap-1.5" style={{ fontWeight: 900, fontSize: 20 }}>
-      <TeamCrest team={team} size={64} />
-      {team.name}
     </div>
   );
 }
 
-function GroupTable({ rows, d }: { rows: StandingRow[]; d: Dataset }) {
+function Hero({ view }: { view: MatchView }) {
   const { t } = useLang();
+  const { match, home, away, score, statusLabel, isLive, showScore } = view;
   return (
-    <table className="w-full" style={{ borderCollapse: "separate", borderSpacing: 0 }}>
-      <thead>
-        <tr style={{ color: "var(--muted-on-navy)", fontSize: 13 }}>
-          <th style={{ width: "12%", padding: "6px 4px", textAlign: "center" }}>#</th>
-          <th style={{ width: "48%", padding: "6px 4px", textAlign: "start" }}>{t("Team")}</th>
-          <th style={{ width: "10%", padding: "6px 4px" }}>{t("P")}</th>
-          <th style={{ width: "14%", padding: "6px 4px" }}>{t("GD")}</th>
-          <th style={{ width: "16%", padding: "6px 4px" }}>{t("Pts")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => {
-          const team = teamById(d, r.teamId)!;
-          const leader = i === 0;
-          const cell = leader
-            ? { background: "var(--orange)", color: "var(--ink)" }
-            : { color: "var(--paper)", borderBottom: "2px solid var(--navy-line)" };
-          return (
-            <tr key={r.teamId}>
-              <td style={{ ...cell, padding: "10px 4px", textAlign: "center", fontWeight: 900, fontSize: leader ? 24 : 16, borderRadius: leader ? "26px 0 0 26px" : undefined }}>{r.rank}</td>
-              <th scope="row" style={{ ...cell, padding: "10px 4px", textAlign: "start", fontWeight: 700 }}>
-                <Link to={`/team/${team.slug}`} className="flex items-center gap-2.5" style={{ color: "inherit" }}>
-                  <TeamCrest team={team} size={leader ? 40 : 32} />
-                  <span className="truncate" style={{ fontSize: leader ? 18 : 15 }}>{team.name}</span>
-                </Link>
-              </th>
-              <td style={{ ...cell, padding: "10px 4px", textAlign: "center", fontSize: 15 }}>{r.played}</td>
-              <td style={{ ...cell, padding: "10px 4px", textAlign: "center", fontSize: 15 }}>
-                <bdi dir="ltr">{r.goalDifference >= 0 ? `+${r.goalDifference}` : r.goalDifference}</bdi>
-              </td>
-              <td style={{ ...cell, padding: "10px 4px", textAlign: "center", fontWeight: 900, fontSize: leader ? 28 : 20, borderRadius: leader ? "0 26px 26px 0" : undefined }}>{r.points}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <Link to={`/match/${match.id}`} className="block overflow-hidden rounded-[20px]" style={{ color: "var(--text)" }}>
+      <section style={{ background: "var(--panel)" }}>
+        <div aria-hidden style={{ height: 36, background: `linear-gradient(90deg, ${home.colors.primary} 0 50%, ${away.colors.primary} 50% 100%)`, opacity: 0.5 }} />
+        <div className="flex items-end justify-between" style={{ padding: "0 16px 14px", marginTop: -14 }}>
+          <KitCircle team={home} name={home.shortName} />
+          <div className="flex-1 pt-8 text-center">
+            <span dir="ltr" className="flex justify-center gap-2.5" style={{ fontWeight: 900, fontSize: 56, lineHeight: 1, letterSpacing: "-0.03em" }}>
+              {showScore && score ? <><span>{score.home}</span><span>-</span><span>{score.away}</span></> : <span style={{ fontSize: 30 }}>{kickoffTime(match.kickoff)}</span>}
+            </span>
+            {isLive && (
+              <div className="mt-2 flex justify-center">
+                <span style={{ background: "var(--live)", color: "var(--text)", borderRadius: 13, padding: "3px 10px", fontWeight: 700, fontSize: 13 }}>{t("Live")} {statusLabel}</span>
+              </div>
+            )}
+          </div>
+          <KitCircle team={away} name={away.shortName} />
+        </div>
+      </section>
+      <span className="block text-center font-bold" style={{ background: "var(--raised)", padding: 13 }}>{t("See the lineup and events")}</span>
+    </Link>
   );
+}
+
+function KitCircle({ team, name }: { team: Team; name: string }) {
+  return (
+    <div className="flex flex-col items-center gap-2" style={{ width: 96, fontWeight: 700, fontSize: 16 }}>
+      <span className="grid place-items-center" style={{ width: 72, height: 72, borderRadius: "50%", background: "var(--paper)", flex: "none" }}>
+        <Kit team={team} size={52} />
+      </span>
+      {name}
+    </div>
+  );
+}
+
+function MatchPanel({ d, title, matches }: { d: Dataset; title: string; matches: Dataset["matches"] }) {
+  return (
+    <section className="overflow-hidden rounded-[20px]" style={{ background: "var(--panel)" }}>
+      <h3 className="m-0 font-bold" style={{ padding: "14px 16px", fontSize: 16 }}>{title}</h3>
+      {matches.map((m) => {
+        const v = buildMatchView(d, m);
+        return v ? <MatchRow key={m.id} view={v} /> : null;
+      })}
+    </section>
+  );
+}
+
+function MatchRow({ view }: { view: MatchView }) {
+  const { t } = useLang();
+  const { match, home, away, score, statusLabel, isLive, showScore } = view;
+  return (
+    <Link to={`/match/${match.id}`} className="flex items-center gap-3" style={{ padding: "8px 14px", borderTop: "1px solid var(--navy-line)", color: "var(--text)", fontWeight: 600 }}>
+      <span style={{ width: 58, flex: "none", fontSize: 13, fontWeight: 700 }}>
+        {isLive ? <span style={{ background: "var(--live)", color: "var(--text)", borderRadius: 13, padding: "3px 8px", fontSize: 12, whiteSpace: "nowrap" }}>{t("Live")} {statusLabel}</span> : statusLabel}
+      </span>
+      <span className="min-w-0 flex-1">
+        <TeamLine team={home} score={score?.home} show={showScore} />
+        <TeamLine team={away} score={score?.away} show={showScore} />
+      </span>
+    </Link>
+  );
+}
+
+function TeamLine({ team, score, show }: { team: Team; score?: number; show: boolean }) {
+  return (
+    <span className="flex items-center gap-2.5" style={{ minHeight: 34 }}>
+      <Kit team={team} size={26} />
+      <span className="truncate">{team.name}</span>
+      {show && score != null && <b className="ms-auto text-lg font-black" style={{ color: "var(--orange)" }}>{score}</b>}
+    </span>
+  );
+}
+
+function Head({ title, to, label }: { title: string; to: string; label: string }) {
+  return (
+    <div className="mb-3 flex items-center gap-2">
+      <h2 className="m-0 text-lg font-black">{title}</h2>
+      <Link to={to} className="ms-auto text-sm font-bold" style={{ color: "var(--orange)" }}>{label}</Link>
+    </div>
+  );
+}
+
+function dayLabel(key: string): [string, string] {
+  const dt = new Date(key);
+  if (isNaN(dt.getTime())) return ["", key];
+  return [dt.toLocaleDateString("en-US", { weekday: "short" }), String(dt.getDate())];
 }

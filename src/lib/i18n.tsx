@@ -14,6 +14,14 @@ const EXTRA: Record<string, string> = {
   "Switch to Arabic": "بالعربي",
   "Switch to English": "English",
   "Preview data": "بيانات تجريبية",
+  // shell / home (final design)
+  "Open menu": "افتح القائمة",
+  "Live now": "مباشر دلوقتي",
+  "See the lineup and events": "شوف التشكيل والأحداث",
+  "Get goal alerts for your team.": "وصّلك إشعار بالأهداف لفريقك.",
+  "Add the app": "نزّل التطبيق",
+  "Captains": "الكباتن",
+  "More": "المزيد",
   // home
   "Later tonight": "الليلة كمان",
   "Up next": "اللي جاي",

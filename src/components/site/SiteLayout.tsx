@@ -1,24 +1,22 @@
 import { Outlet } from "react-router-dom";
 import { DataProvider } from "@/components/DataProvider";
 import { dataSource } from "@/lib/queries";
-import { ScrollProgress } from "./ScrollProgress";
-import { BottomNav } from "./BottomNav";
+import { TopBar } from "./TopBar";
 import { SiteFooter } from "./SiteFooter";
 
 export function SiteLayout() {
   return (
     <DataProvider>
-      <ScrollProgress />
+      <TopBar />
       {dataSource === "seed" && (
-        <div className="fixed left-1/2 top-2 z-50 -translate-x-1/2">
-          <span className="live-badge" style={{ background: "var(--ink)", fontSize: 11, padding: "3px 12px" }}>
-            Preview data
-          </span>
+        <div className="px-3 py-1 text-center text-[11px] font-bold" style={{ background: "var(--raised)", color: "var(--muted-on-navy)" }}>
+          Preview data — connect Supabase to go live
         </div>
       )}
-      <Outlet />
+      <main>
+        <Outlet />
+      </main>
       <SiteFooter />
-      <BottomNav />
     </DataProvider>
   );
 }
