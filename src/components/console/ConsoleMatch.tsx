@@ -1,0 +1,402 @@
+"use client";
+
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { TeamCrest } from "@/components/crest";
+import { CardMark } from "@/components/ui";
+import type { ConsoleMatch as Data } from "@/lib/console-data";
+import type { Player } from "@/lib/types";
+import {
+  deleteEvent,
+  markSpecial,
+  recordCard,
+  recordGoal,
+  setPeriod,
+  startMatch,
+  submitMatch,
+  undoLast,
+} from "@/app/console/actions";
+
+type GoalKind = "open_play" | "penalty" | "free_kick" | "own_goal";
+
+export function ConsoleMatch({ data }: { data: Data }) {
+  const router = useRouter();
+  const { match, home, away, homeSquad, awaySquad } = data;
+  const [pending, start] = useTransition();
+  const [err, setErr] = useState<string | null>(null);
+
+  const events = data.events.filter((e) => !e.cancelled);
+  const homeGoals = events.filter((e) => e.type === "goal" && e.teamId === home.id).length;
+  const awayGoals = events.filter((e) => e.type === "goal" && e.teamId === away.id).length;
+
+  // live clock
+  const [now, setNow] = useState(() => Date.now());
+  const running = match.status === "live" && (match.period === "first_half" || match.period === "second_half");
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [running]);
+  const minute = running
+    ? Math.max(0, Math.floor((now - new Date(match.kickoff).getTime()) / 60000))
+    : match.clockMinute ?? 0;
+
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
+    start(async () => {
+      setErr(null);
+      const r = await fn();
+      if (!r.ok) setErr(r.error ?? "Something went wrong");
+      router.refresh();
+    });
+
+  // modals
+  const [goalFor, setGoalFor] = useState<"home" | "away" | null>(null);
+  const [cardFor, setCardFor] = useState<"home" | "away" | null>(null);
+
+  const nameOf = (id: string | null) => {
+    if (!id) return "";
+    return [...homeSquad, ...awaySquad].find((p) => p.id === id)?.displayName ?? "";
+  };
+
+  const finished = match.status === "finished";
+  const scheduled = match.status === "scheduled";
+  const live = match.status === "live";
+
+  return (
+    <div className="space-y-4">
+      {err && (
+        <div className="rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{err}</div>
+      )}
+
+      {/* Scoreboard */}
+      <div className="rounded-[var(--radius)] border border-border bg-gradient-to-br from-surface to-bg-elevated p-4">
+        <div className="mb-3 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-text-faint">
+          <span>{match.label}{match.group ? ` · Group ${match.group}` : ""}</span>
+          <span>
+            {live ? (
+              <span className="inline-flex items-center gap-1 text-live">
+                <span className="live-dot" /> {periodLabel(match.period)} {minute}&apos;
+              </span>
+            ) : finished ? "Full time" : scheduled ? "Not started" : match.status}
+          </span>
+        </div>
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <ScoreTeam team={home} />
+          <div className="text-center text-4xl font-extrabold tnum leading-none">
+            {homeGoals}<span className="mx-1 text-text-faint">-</span>{awayGoals}
+          </div>
+          <ScoreTeam team={away} />
+        </div>
+      </div>
+
+      {/* Controls */}
+      {scheduled && (
+        <button
+          onClick={() => run(() => startMatch(match.id))}
+          disabled={pending}
+          className="w-full rounded-md bg-accent py-3.5 text-base font-bold text-accent-ink disabled:opacity-60"
+        >
+          Kick off
+        </button>
+      )}
+
+      {live && (
+        <>
+          {/* record buttons */}
+          <div className="grid grid-cols-2 gap-2">
+            <BigButton label={`Goal · ${home.shortName}`} onClick={() => setGoalFor("home")} />
+            <BigButton label={`Goal · ${away.shortName}`} onClick={() => setGoalFor("away")} />
+            <SmallButton label={`Card · ${home.shortName}`} onClick={() => setCardFor("home")} />
+            <SmallButton label={`Card · ${away.shortName}`} onClick={() => setCardFor("away")} />
+          </div>
+
+          {/* period + undo */}
+          <div className="flex flex-wrap gap-2">
+            {match.period === "first_half" && (
+              <Chip onClick={() => run(() => setPeriod(match.id, "half_time"))}>Half-time</Chip>
+            )}
+            {match.period === "half_time" && (
+              <Chip onClick={() => run(() => setPeriod(match.id, "second_half"))}>Start 2nd half</Chip>
+            )}
+            {(match.period === "second_half" || match.period === "half_time" || match.period === "first_half") && (
+              <Chip onClick={() => run(() => setPeriod(match.id, "full_time"))}>Full-time</Chip>
+            )}
+            <Chip onClick={() => run(() => undoLast(match.id))}>Undo last</Chip>
+          </div>
+
+          {match.period === "full_time" && (
+            <button
+              onClick={() => run(() => submitMatch(match.id))}
+              disabled={pending}
+              className="w-full rounded-md bg-win py-3.5 text-base font-bold text-white disabled:opacity-60"
+            >
+              Submit result
+            </button>
+          )}
+        </>
+      )}
+
+      {finished && (
+        <div className="rounded-md bg-surface-2/60 px-3 py-2 text-xs text-text-muted">
+          Result submitted. Only an organizer can correct it now.
+        </div>
+      )}
+
+      {/* Timeline */}
+      <section>
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-faint">
+          Events
+        </h2>
+        {events.length === 0 ? (
+          <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-xs text-text-faint">
+            No events yet.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border rounded-[var(--radius)] border border-border bg-surface">
+            {[...events].reverse().map((e) => (
+              <li key={e.id} className="flex items-center gap-2 px-3 py-2 text-sm">
+                <span className="w-8 shrink-0 text-xs font-semibold text-text-faint tnum">{e.minute}&apos;</span>
+                <span className="w-6 shrink-0 text-center">{eventIcon(e.type)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="truncate font-medium">{nameOf(e.playerId)}</span>
+                  {e.type === "goal" && e.assistPlayerId && (
+                    <span className="text-text-faint"> (assist {nameOf(e.assistPlayerId)})</span>
+                  )}
+                  {e.teamId === home.id ? (
+                    <span className="ml-1 text-[11px] text-text-faint">{home.shortName}</span>
+                  ) : (
+                    <span className="ml-1 text-[11px] text-text-faint">{away.shortName}</span>
+                  )}
+                </span>
+                {!finished && (
+                  <button
+                    onClick={() => run(() => deleteEvent(match.id, e.id))}
+                    className="rounded px-2 py-1 text-[11px] text-loss hover:bg-loss/10"
+                  >
+                    Delete
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* special status for scheduled matches */}
+      {scheduled && (
+        <details className="rounded-[var(--radius)] border border-border bg-surface px-3 py-2 text-sm">
+          <summary className="cursor-pointer text-xs font-semibold text-text-muted">
+            Match can&apos;t be played?
+          </summary>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Chip onClick={() => run(() => markSpecial(match.id, "postponed", "Postponed by official"))}>Postpone</Chip>
+            <Chip onClick={() => run(() => markSpecial(match.id, "walkover", "Walkover"))}>Walkover</Chip>
+          </div>
+        </details>
+      )}
+
+      {/* Goal modal */}
+      {goalFor && (
+        <GoalModal
+          team={goalFor === "home" ? home : away}
+          squad={goalFor === "home" ? homeSquad : awaySquad}
+          oppSquad={goalFor === "home" ? awaySquad : homeSquad}
+          defaultMinute={minute}
+          onClose={() => setGoalFor(null)}
+          onConfirm={(playerId, assistId, kind, min) => {
+            const teamId = goalFor === "home" ? home.id : away.id;
+            setGoalFor(null);
+            run(() => recordGoal({ matchId: match.id, teamId, playerId, assistPlayerId: assistId, goalKind: kind, minute: min }));
+          }}
+        />
+      )}
+
+      {/* Card modal */}
+      {cardFor && (
+        <CardModal
+          team={cardFor === "home" ? home : away}
+          squad={cardFor === "home" ? homeSquad : awaySquad}
+          defaultMinute={minute}
+          onClose={() => setCardFor(null)}
+          onConfirm={(playerId, card, min) => {
+            const teamId = cardFor === "home" ? home.id : away.id;
+            setCardFor(null);
+            run(() => recordCard({ matchId: match.id, teamId, playerId, card, minute: min }));
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+function ScoreTeam({ team }: { team: Data["home"] }) {
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <TeamCrest team={team} size={48} />
+      <span className="text-center text-sm font-semibold leading-tight">{team.name}</span>
+    </div>
+  );
+}
+function BigButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="rounded-md bg-accent py-4 text-sm font-bold text-accent-ink">
+      {label}
+    </button>
+  );
+}
+function SmallButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="rounded-md border border-line-strong bg-surface-2 py-2.5 text-xs font-semibold">
+      {label}
+    </button>
+  );
+}
+function Chip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="rounded-full border border-line-strong bg-surface-2 px-3 py-1.5 text-xs font-semibold">
+      {children}
+    </button>
+  );
+}
+
+function GoalModal({
+  team, squad, oppSquad, defaultMinute, onClose, onConfirm,
+}: {
+  team: Data["home"];
+  squad: Player[];
+  oppSquad: Player[];
+  defaultMinute: number;
+  onClose: () => void;
+  onConfirm: (playerId: string | null, assistId: string | null, kind: GoalKind, minute: number) => void;
+}) {
+  const [kind, setKind] = useState<GoalKind>("open_play");
+  const [scorer, setScorer] = useState<string | null>(null);
+  const [assist, setAssist] = useState<string | null>(null);
+  const [min, setMin] = useState(defaultMinute);
+  const pickFrom = kind === "own_goal" ? oppSquad : squad;
+
+  return (
+    <Modal title={`Goal · ${team.name}`} onClose={onClose}>
+      <Field label="Type">
+        <div className="flex flex-wrap gap-1.5">
+          {(["open_play", "penalty", "free_kick", "own_goal"] as GoalKind[]).map((k) => (
+            <Toggle key={k} on={kind === k} onClick={() => { setKind(k); setScorer(null); setAssist(null); }}>
+              {k === "open_play" ? "Open play" : k === "free_kick" ? "Free kick" : k === "own_goal" ? "Own goal" : "Penalty"}
+            </Toggle>
+          ))}
+        </div>
+      </Field>
+      <Field label={kind === "own_goal" ? "Scored by (opponent)" : "Scorer"}>
+        <PlayerGrid players={pickFrom} selected={scorer} onSelect={setScorer} />
+      </Field>
+      {kind !== "own_goal" && kind !== "penalty" && (
+        <Field label="Assist (optional)">
+          <PlayerGrid players={squad.filter((p) => p.id !== scorer)} selected={assist} onSelect={(id) => setAssist(id === assist ? null : id)} />
+        </Field>
+      )}
+      <MinuteField min={min} setMin={setMin} />
+      <ConfirmRow disabled={!scorer} onConfirm={() => onConfirm(scorer, assist, kind, min)} onClose={onClose} />
+    </Modal>
+  );
+}
+
+function CardModal({
+  team, squad, defaultMinute, onClose, onConfirm,
+}: {
+  team: Data["home"];
+  squad: Player[];
+  defaultMinute: number;
+  onClose: () => void;
+  onConfirm: (playerId: string, card: "yellow_card" | "red_card", minute: number) => void;
+}) {
+  const [card, setCard] = useState<"yellow_card" | "red_card">("yellow_card");
+  const [player, setPlayer] = useState<string | null>(null);
+  const [min, setMin] = useState(defaultMinute);
+  return (
+    <Modal title={`Card · ${team.name}`} onClose={onClose}>
+      <Field label="Card">
+        <div className="flex gap-1.5">
+          <Toggle on={card === "yellow_card"} onClick={() => setCard("yellow_card")}><CardMark type="yellow" /> Yellow</Toggle>
+          <Toggle on={card === "red_card"} onClick={() => setCard("red_card")}><CardMark type="red" /> Red</Toggle>
+        </div>
+      </Field>
+      <Field label="Player">
+        <PlayerGrid players={squad} selected={player} onSelect={setPlayer} />
+      </Field>
+      <MinuteField min={min} setMin={setMin} />
+      <ConfirmRow disabled={!player} onConfirm={() => player && onConfirm(player, card, min)} onClose={onClose} />
+    </Modal>
+  );
+}
+
+function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" onClick={onClose}>
+      <div className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-border bg-bg-elevated p-4 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <h3 className="mb-3 text-base font-bold">{title}</h3>
+        <div className="space-y-3">{children}</div>
+      </div>
+    </div>
+  );
+}
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-faint">{label}</div>
+      {children}
+    </div>
+  );
+}
+function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${on ? "bg-accent text-accent-ink" : "bg-surface-2 text-text-muted"}`}>
+      {children}
+    </button>
+  );
+}
+function PlayerGrid({ players, selected, onSelect }: { players: Player[]; selected: string | null; onSelect: (id: string) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-1.5">
+      {players.map((p) => (
+        <button
+          key={p.id}
+          onClick={() => onSelect(p.id)}
+          className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm ${selected === p.id ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}
+        >
+          <span className="w-5 text-center text-xs font-bold opacity-70 tnum">{p.shirtNumber}</span>
+          <span className="truncate">{p.displayName}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+function MinuteField({ min, setMin }: { min: number; setMin: (n: number) => void }) {
+  return (
+    <Field label="Minute">
+      <div className="flex items-center gap-2">
+        <button onClick={() => setMin(Math.max(0, min - 1))} className="h-9 w-9 rounded-md bg-surface-2 text-lg font-bold">−</button>
+        <input type="number" value={min} onChange={(e) => setMin(Math.max(0, Number(e.target.value)))} className="h-9 w-16 rounded-md border border-line-strong bg-surface-2 text-center text-sm tnum" />
+        <button onClick={() => setMin(min + 1)} className="h-9 w-9 rounded-md bg-surface-2 text-lg font-bold">+</button>
+      </div>
+    </Field>
+  );
+}
+function ConfirmRow({ disabled, onConfirm, onClose }: { disabled: boolean; onConfirm: () => void; onClose: () => void }) {
+  return (
+    <div className="flex gap-2 pt-1">
+      <button onClick={onClose} className="flex-1 rounded-md bg-surface-2 py-2.5 text-sm font-semibold text-text-muted">Cancel</button>
+      <button onClick={onConfirm} disabled={disabled} className="flex-1 rounded-md bg-accent py-2.5 text-sm font-bold text-accent-ink disabled:opacity-50">Record</button>
+    </div>
+  );
+}
+
+function periodLabel(p: string): string {
+  return { first_half: "1st", half_time: "HT", second_half: "2nd", extra_time: "ET", penalties: "PENS", full_time: "FT", pre: "" }[p] ?? "";
+}
+function eventIcon(type: string) {
+  if (type === "goal") return <span title="Goal">⚽</span>;
+  if (type === "yellow_card" || type === "second_yellow") return <CardMark type="yellow" />;
+  if (type === "red_card") return <CardMark type="red" />;
+  return <span className="text-text-faint">•</span>;
+}

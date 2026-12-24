@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "tsx scripts/seed-supabase.ts",
-    "db:setup": "tsx scripts/setup-db.ts"
+    "db:setup": "tsx scripts/setup-db.ts",
+    "db:staff": "tsx scripts/setup-staff.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
