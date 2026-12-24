@@ -43,7 +43,8 @@ export default function Home() {
   )[0];
 
   return (
-    <div className="mx-auto flex w-full max-w-[440px] flex-col gap-4" style={{ padding: "16px 12px 28px" }}>
+    <>
+    <div className="mx-auto flex w-full max-w-[440px] flex-col gap-4 lg:hidden" style={{ padding: "16px 12px 28px" }}>
       {heroView && <Hero view={heroView} />}
 
       {windowDays.length > 1 && (
@@ -103,7 +104,70 @@ export default function Home() {
         {t("MAIN SPONSOR")}
       </div>
     </div>
+
+    {/* Desktop (laptop) layout */}
+    <div className="mx-auto hidden w-full lg:block" style={{ maxWidth: 1280, padding: "24px 16px 8px" }}>
+      <div className="grid gap-5" style={{ gridTemplateColumns: "260px minmax(0,1fr) 320px" }}>
+        <aside className="flex flex-col gap-4">
+          <section className="rounded-[20px] p-4" style={{ background: "var(--panel)" }}>
+            <h2 className="m-0 mb-2 text-base font-black">{t("Tournament")}</h2>
+            <SideLink to="/table" label={t("Groups A and B")} />
+            <SideLink to="/bracket" label={t("Round of 16")} />
+            <SideLink to="/stats" label={t("Player stats")} />
+            <SideLink to="/news" label={t("News")} />
+          </section>
+          <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 120, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
+        </aside>
+
+        <div className="flex flex-col gap-4">
+          <div className="flex items-baseline justify-between">
+            <h1 className="m-0 font-black" style={{ fontSize: 32 }}>{t("Matches")}</h1>
+            <span className="text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Cairo time")}</span>
+          </div>
+          {windowDays.length > 1 && (
+            <div className="flex gap-2">
+              {windowDays.map((k) => {
+                const on = k === focusKey; const [wd, dd] = dayLabel(k);
+                return <button key={k} onClick={() => setDay(k)} className="flex-1 rounded-[16px]" style={{ minHeight: 56, background: on ? "var(--orange)" : "var(--raised)", color: on ? "var(--ink)" : "var(--text)", fontWeight: 600, fontSize: 13 }}>{wd}<br /><b style={{ fontSize: 19, fontWeight: 900 }}>{dd}</b></button>;
+              })}
+            </div>
+          )}
+          {live.length > 0 && <MatchPanel d={d} title={t("Live now")} matches={live} />}
+          {later.length > 0 && <MatchPanel d={d} title={t("Later tonight")} matches={later} />}
+          {live.length === 0 && later.length === 0 && done.length > 0 && <MatchPanel d={d} title={t("Results")} matches={done} />}
+        </div>
+
+        <aside className="flex flex-col gap-4">
+          {scorers.length > 0 && (
+            <section className="rounded-[20px] p-4" style={{ background: "var(--panel)" }}>
+              <Head title={t("Top scorers")} to="/stats" label={t("All")} />
+              {scorers.map((s) => { const team = teamById(d, s.player.teamId)!; return (
+                <Link key={s.playerId} to={`/player/${s.player.slug}`} className="flex items-center gap-2.5" style={{ minHeight: 52, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
+                  <Kit team={team} size={30} />
+                  <span className="flex-1 font-semibold leading-tight">{s.player.displayName}<span className="block text-[13px] font-normal" style={{ color: "var(--muted-on-navy)" }}>{s.teamName}</span></span>
+                  <b className="text-xl font-black">{s.goals}</b>
+                </Link>
+              ); })}
+            </section>
+          )}
+          {news && (
+            <section className="rounded-[20px] p-4" style={{ background: "var(--panel)" }}>
+              <Head title={t("News")} to="/news" label={t("More")} />
+              <Link to={`/news/${news.slug}`} style={{ color: "var(--text)" }}>
+                <span aria-hidden style={{ display: "block", height: 104, borderRadius: 14, background: `url(${asset("brand/graphics/pattern-navy.svg")}) center / 130px 130px`, marginBottom: 10 }} />
+                <b className="block text-base font-bold leading-snug">{news.title}</b>
+              </Link>
+            </section>
+          )}
+        </aside>
+      </div>
+    </div>
+    </>
   );
+}
+
+function SideLink({ to, label }: { to: string; label: string }) {
+  return <Link to={to} className="block rounded-[12px] px-2 py-2 text-sm font-bold hover:bg-[var(--raised)]" style={{ color: "var(--text)" }}>{label}</Link>;
 }
 
 function Hero({ view }: { view: MatchView }) {

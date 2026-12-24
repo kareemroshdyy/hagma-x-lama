@@ -161,7 +161,7 @@ function LineupTab({ d, home, away, lineups, nameOf, slugOf }: {
       {[home, away].map((team) => (
         <Panel key={team.id} pad={false}>
           <div className="flex items-center gap-2 px-4 py-3"><Kit team={team} size={22} /><b>{team.name}</b></div>
-          <div className="grid grid-cols-3 gap-3 px-4 pb-4 pt-2" style={{ background: `linear-gradient(var(--pitch),var(--pitch-stripe))` }}>
+          <div className="grid grid-cols-3 gap-3 px-4 pb-4 pt-2 sm:grid-cols-4 lg:grid-cols-6" style={{ background: `linear-gradient(var(--pitch),var(--pitch-stripe))` }}>
             {lineups.filter((l) => l.teamId === team.id && l.role === "starter").map((l) => (
               <Link key={l.playerId} to={`/player/${slugOf(l.playerId)}`} className="flex flex-col items-center gap-1 pt-2 text-center" style={{ color: "var(--text)" }}>
                 <Kit team={team} size={40} />
