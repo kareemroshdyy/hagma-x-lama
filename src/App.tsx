@@ -18,6 +18,8 @@ import Privacy from "@/pages/Privacy";
 import GameRules from "@/pages/GameRules";
 import Champion from "@/pages/Champion";
 import Scenarios from "@/pages/Scenarios";
+import MyTeam from "@/pages/MyTeam";
+import Alerts from "@/pages/Alerts";
 import NotFound from "@/pages/NotFound";
 import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
@@ -53,6 +55,8 @@ export default function App() {
           <Route path="/rules" element={<GameRules />} />
           <Route path="/champion" element={<Champion />} />
           <Route path="/scenarios" element={<Scenarios />} />
+          <Route path="/my-team" element={<MyTeam />} />
+          <Route path="/alerts" element={<Alerts />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 

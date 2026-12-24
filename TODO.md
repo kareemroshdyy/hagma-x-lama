@@ -25,9 +25,11 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
 2. **Bespoke laptop layouts** for the pages that currently only widen: News,
    Article, Play, Bracket, Account, legal, and special/insight screens
    (match `Lap*` designs).
-3. **Web-app interface** (installed PWA): First-open team picker, bottom bar
-   (Matches/Table/My team/Play/Alerts), My team, Alerts, app versions of
-   screens, standalone-mode detection.
+3. ~~**Web-app interface** (installed PWA)~~ ✅ done — standalone (or `?app=1`)
+   shell: bottom bar (Matches/Table/My team/Play/Alerts), first-open team
+   picker, My team screen, Alerts (toggles + tonight feed). Chosen team +
+   app flag persist in localStorage. Still to wire: real web-push, PWA
+   manifest/install prompt, "Your team is playing" hero label.
 4. **Referee console** — match `referee-console/` designs AND add missing R1:
    lineup check (block suspended, >6 starters, <4), **shoot-out recording (R6)**,
    **hand-over (R8)**, check-with-referee before submit, keep-awake, clock that

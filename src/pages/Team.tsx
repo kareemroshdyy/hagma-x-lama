@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { Kit } from "@/components/site/Kit";
@@ -11,14 +12,20 @@ import { kickoffTime } from "@/lib/format";
 import { buildMatchView, byKickoff } from "@/lib/views";
 import { useLang } from "@/lib/i18n";
 import type { MatchView } from "@/lib/views";
+import type { Team as TeamType } from "@/lib/types";
+import type { Dataset } from "@/lib/dataset";
 
 export default function Team() {
   const { slug = "" } = useParams();
   const { dataset: d } = useData();
-  const { t } = useLang();
   if (!d) return <PageLoader />;
   const team = teamBySlug(d, slug);
   if (!team) return <Placeholder title="Team not found" />;
+  return <WebPage><TeamView d={d} team={team} /></WebPage>;
+}
+
+export function TeamView({ d, team, headerActions }: { d: Dataset; team: TeamType; headerActions?: ReactNode }) {
+  const { t } = useLang();
   const rules = d.tournament.rules;
 
   const squad = d.players.filter((p) => p.teamId === team.id).sort((a, b) => (a.shirtNumber ?? 99) - (b.shirtNumber ?? 99));
@@ -30,7 +37,7 @@ export default function Team() {
   for (const m of played) { if (m.status !== "finished") continue; const s = matchScore(m, d.events, rules); if ((m.homeTeamId === team.id ? s.away : s.home) === 0) cleanSheets++; }
 
   return (
-    <WebPage>
+    <>
       <Panel>
         <div className="flex items-center gap-3">
           <span className="grid place-items-center" style={{ width: 56, height: 56, borderRadius: "50%", background: "var(--paper)", flex: "none" }}><Kit team={team} size={40} /></span>
@@ -38,7 +45,7 @@ export default function Team() {
             <div className="truncate text-xl font-black">{team.name}</div>
             <div className="text-sm" style={{ color: "var(--muted-on-navy)" }}>{team.group ? `#${row?.rank ?? "-"} · ${t("Group")} ${team.group}` : t("Knockouts")}</div>
           </div>
-          <Link to="/account" className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Follow")}</Link>
+          {headerActions ?? <Link to="/account" className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Follow")}</Link>}
         </div>
         {row && (
           <>
@@ -71,7 +78,7 @@ export default function Team() {
       </div>
 
       <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 96, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
-    </WebPage>
+    </>
   );
 }
 

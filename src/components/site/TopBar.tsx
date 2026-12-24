@@ -14,7 +14,7 @@ const NAV = [
 
 const DRAWER = [{ to: "/", label: "Home", end: true }, ...NAV, { to: "/account", label: "Account" }];
 
-export function TopBar() {
+export function TopBar({ app = false }: { app?: boolean }) {
   const { lang, setLang, t } = useLang();
   const [open, setOpen] = useState(false);
 
@@ -51,9 +51,11 @@ export function TopBar() {
           <Link to="/search" aria-label={t("Search")} className="grid h-11 w-11 place-items-center lg:hidden" style={{ color: "var(--ink)" }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
           </Link>
-          <button onClick={() => setOpen(true)} aria-label={t("Open menu")} className="grid h-11 w-11 place-items-center lg:hidden" style={{ color: "var(--ink)" }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-          </button>
+          {!app && (
+            <button onClick={() => setOpen(true)} aria-label={t("Open menu")} className="grid h-11 w-11 place-items-center lg:hidden" style={{ color: "var(--ink)" }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+          )}
         </div>
       </header>
 

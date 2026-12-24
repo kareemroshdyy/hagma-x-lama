@@ -6,15 +6,18 @@ import "./styles.css";
 
 import App from "./App";
 import { LangProvider } from "./lib/i18n";
+import { AppProvider } from "./lib/appmode";
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <LangProvider>
-      <BrowserRouter basename={basename}>
-        <App />
-      </BrowserRouter>
+      <AppProvider>
+        <BrowserRouter basename={basename}>
+          <App />
+        </BrowserRouter>
+      </AppProvider>
     </LangProvider>
   </React.StrictMode>,
 );
