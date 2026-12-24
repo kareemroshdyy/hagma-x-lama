@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
 import { Card, FormDots } from "@/components/ui";
+import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { standings, type StandingRow } from "@/lib/compute";
 import { teamById, type Dataset } from "@/lib/dataset";
@@ -17,27 +18,18 @@ export default function Table() {
   }));
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="display mt-2 text-4xl">Table</h1>
-        {anyLive && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-live">
-            <span className="live-dot" /> Live
-          </span>
-        )}
-      </div>
-
+    <PageShell color="mustard" title="Table" eyebrow={anyLive ? "● Live now" : undefined}>
       {groups.map(({ group, rows }) => (
-        <section key={group}>
-          <h2 className="u-label px-1 pb-1.5 text-xs text-text-faint">Group {group}</h2>
+        <section key={group} className="flex flex-col gap-3">
+          <h2 className="hx-h">Group {group}</h2>
           <StandingsTable rows={rows} d={d} />
         </section>
       ))}
 
-      <div className="flex items-center gap-2 px-1 text-[11px] text-text-faint">
-        <span className="h-2.5 w-2.5 rounded-full bg-accent" /> Qualifies for the semi-finals
+      <div className="flex items-center gap-2 text-xs text-text-muted">
+        <span className="h-3 w-3 rounded-full" style={{ background: "var(--orange)", border: "2px solid var(--ink)" }} /> Qualifies for the knockouts
       </div>
-    </div>
+    </PageShell>
   );
 }
 

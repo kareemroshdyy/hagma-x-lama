@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { asset } from "@/lib/asset";
 
 /** A venue-style banner echoing the gate / pitch-side boards: a navy panel with
  *  khayameya pattern strips on the sides, string lights across the top, and a
@@ -10,10 +11,10 @@ export function VenueBanner({
   children?: ReactNode;
   pattern?: "mustard" | "cream" | "navy" | "orange" | "sky";
 }) {
-  const patUrl = `/brand/graphics/pattern-${pattern}.svg`;
+  const patUrl = asset(`brand/graphics/pattern-${pattern}.svg`);
   return (
     <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-brand-navy">
-      <img src="/brand/graphics/string-lights.svg" alt="" className="pointer-events-none absolute inset-x-0 top-1 h-7 w-full opacity-90" />
+      <img src={asset("brand/graphics/string-lights.svg")} alt="" className="pointer-events-none absolute inset-x-0 top-1 h-7 w-full opacity-90" />
       {/* pattern sides */}
       <div className="absolute inset-y-0 left-0 w-14 opacity-90 sm:w-20" style={{ backgroundImage: `url(${patUrl})`, backgroundSize: "64px" }} />
       <div className="absolute inset-y-0 right-0 w-14 opacity-90 sm:w-20" style={{ backgroundImage: `url(${patUrl})`, backgroundSize: "64px" }} />

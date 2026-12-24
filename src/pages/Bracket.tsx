@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
 import { Card } from "@/components/ui";
+import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { matchScore } from "@/lib/compute";
 import { teamById, type Dataset } from "@/lib/dataset";
@@ -16,8 +17,7 @@ export default function Bracket() {
   const third = d.matches.find((m) => m.stage === "third_place");
 
   return (
-    <div className="space-y-4">
-      <h1 className="display mt-2 text-4xl">Knockouts</h1>
+    <PageShell color="sky" title="Knockouts">
       <p className="text-sm text-text-muted">The path to the final. Fixtures fill in as teams qualify.</p>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
@@ -38,7 +38,7 @@ export default function Bracket() {
           <div className="mt-2"><BracketMatch match={third} d={d} /></div>
         </section>
       )}
-    </div>
+    </PageShell>
   );
 }
 

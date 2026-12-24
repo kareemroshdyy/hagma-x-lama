@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
+import { asset } from "@/lib/asset";
 
 const NAV = [
   { to: "/matches", label: "Matches" },
@@ -14,8 +15,8 @@ export function TopBar() {
     <header className="sticky top-0 z-40 border-b border-border bg-bg-elevated/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
         <Link to="/" aria-label="Hagma x Lama home" className="flex items-center">
-          <img src="/brand/logos/lockup-on-dark.svg" alt="Hagma x Lama" className="logo-dark h-8 w-auto" />
-          <img src="/brand/logos/lockup-on-light.svg" alt="Hagma x Lama" className="logo-light h-8 w-auto" />
+          <img src={asset("brand/logos/lockup-on-dark.svg")} alt="Hagma x Lama" className="logo-dark h-8 w-auto" />
+          <img src={asset("brand/logos/lockup-on-light.svg")} alt="Hagma x Lama" className="logo-light h-8 w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

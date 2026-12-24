@@ -4,6 +4,7 @@ import { TeamCrest } from "@/components/crest";
 import { Jersey } from "@/components/site/Jersey";
 import { MatchCard } from "@/components/site/MatchCard";
 import { Card, EmptyState, FormDots } from "@/components/ui";
+import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
 import { playerStats, standings } from "@/lib/compute";
@@ -25,19 +26,15 @@ export default function Team() {
   const stats = playerStats(d.players, d.matches, d.events, lineupIndex(d));
   const topScorer = squad.map((p) => ({ p, g: stats.get(p.id)?.goals ?? 0 })).sort((a, b) => b.g - a.g)[0];
 
-  return (
-    <div className="space-y-4 py-2">
-      <div className="flex items-center gap-3 px-1">
-        <TeamCrest team={team} size={56} />
-        <div>
-          <h1 className="display text-3xl">{team.name}</h1>
-          <p className="text-sm text-text-muted">
-            {team.group ? `Group ${team.group}` : "Knockouts"}
-            {row && <> · <span className="tnum">{row.points} pts</span> · #{row.rank}</>}
-          </p>
-        </div>
-      </div>
+  const groupLine = `${team.group ? `Group ${team.group}` : "Knockouts"}${row ? ` · ${row.points} pts · #${row.rank}` : ""}`;
 
+  return (
+    <PageShell
+      color="sky"
+      title={team.name}
+      eyebrow={groupLine}
+      cover={<div style={{ paddingTop: 6 }}><TeamCrest team={team} size={72} /></div>}
+    >
       {row && (
         <Card className="p-3">
           <div className="grid grid-cols-4 gap-2 text-center sm:grid-cols-7">
@@ -81,14 +78,14 @@ export default function Team() {
           </div>
         )}
       </Section>
-    </div>
+    </PageShell>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section>
-      <h2 className="u-label px-1 pb-1.5 text-xs text-text-faint">{title}</h2>
+    <section className="flex flex-col gap-3">
+      <h2 className="hx-h">{title}</h2>
       {children}
     </section>
   );

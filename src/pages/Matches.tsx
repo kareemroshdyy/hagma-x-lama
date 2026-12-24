@@ -1,6 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { MatchCard } from "@/components/site/MatchCard";
+import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { EmptyState } from "@/components/ui";
 import { dayKey } from "@/lib/format";
@@ -47,24 +48,25 @@ export default function Matches() {
   };
 
   return (
-    <div className="space-y-4">
-      <h1 className="display mt-2 text-4xl">Matches</h1>
-      <FilterRow filters={STATUS} current={status} onPick={(k) => setFilter("status", k)} />
-      <FilterRow filters={GROUPS} current={group} onPick={(k) => setFilter("group", k)} />
+    <PageShell color="sky" title="Matches">
+      <div className="flex flex-col gap-4">
+        <FilterRow filters={STATUS} current={status} onPick={(k) => setFilter("status", k)} />
+        <FilterRow filters={GROUPS} current={group} onPick={(k) => setFilter("group", k)} />
 
-      {matches.length === 0 ? (
-        <EmptyState title="No matches match this filter" hint="Try a different group or status." />
-      ) : (
-        [...byDay.entries()].map(([day, dayMatches]) => (
-          <section key={day}>
-            <h2 className="u-label px-1 pb-1 pt-4 text-xs text-text-faint">{day}</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {buildMatchViews(d, dayMatches).map((v) => <MatchCard key={v.match.id} view={v} />)}
-            </div>
-          </section>
-        ))
-      )}
-    </div>
+        {matches.length === 0 ? (
+          <EmptyState title="No matches match this filter" hint="Try a different group or status." />
+        ) : (
+          [...byDay.entries()].map(([day, dayMatches]) => (
+            <section key={day} className="flex flex-col gap-3">
+              <h2 className="hx-h" style={{ fontSize: 18, lineHeight: "22px" }}>{day}</h2>
+              <div className="flex flex-col gap-3">
+                {buildMatchViews(d, dayMatches).map((v) => <MatchCard key={v.match.id} view={v} />)}
+              </div>
+            </section>
+          ))
+        )}
+      </div>
+    </PageShell>
   );
 }
 

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { homeForRole, type AppRole } from "@/lib/roles";
+import { asset } from "@/lib/asset";
 
 export default function SignIn() {
   const { signIn } = useAuth();
@@ -35,8 +36,8 @@ export default function SignIn() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5">
       <div className="mb-6 flex justify-center">
-        <img src="/brand/logos/lockup-on-dark.svg" alt="Hagma x Lama" className="logo-dark h-10 w-auto" />
-        <img src="/brand/logos/lockup-on-light.svg" alt="Hagma x Lama" className="logo-light h-10 w-auto" />
+        <img src={asset("brand/logos/lockup-on-dark.svg")} alt="Hagma x Lama" className="logo-dark h-10 w-auto" />
+        <img src={asset("brand/logos/lockup-on-light.svg")} alt="Hagma x Lama" className="logo-light h-10 w-auto" />
       </div>
 
       <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-5">

@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
 import { Card, CardMark, Pill } from "@/components/ui";
+import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
 import { matchScore, playerMatchRating } from "@/lib/compute";
@@ -49,7 +50,7 @@ export default function Match() {
   );
 
   return (
-    <div className="space-y-4 py-2">
+    <PageShell color="navy">
       {/* Header */}
       <Card className="p-4">
         <div className="u-label mb-3 flex items-center justify-between text-[11px] text-text-faint">
@@ -135,7 +136,7 @@ export default function Match() {
           </Card>
         </section>
       )}
-    </div>
+    </PageShell>
   );
 }
 

@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
 import { Card, CardMark } from "@/components/ui";
+import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
 import { matchScore, playerMatchRating, playerStats } from "@/lib/compute";
@@ -37,19 +38,15 @@ export default function Player() {
 
   const suspended = stats.redCards > 0 || stats.yellowCards >= d.tournament.rules.yellowsForSuspension;
 
-  return (
-    <div className="space-y-4 py-2">
-      <div className="flex items-center gap-4 px-1">
-        <Avatar name={player.displayName} />
-        <div>
-          <h1 className="display text-3xl">{player.displayName}</h1>
-          <p className="text-sm text-text-muted">
-            {team && <Link to={`/team/${team.slug}`} className="inline-flex items-center gap-1.5"><TeamCrest team={team} size={18} /> {team.name}</Link>}
-            {" · "}#{player.shirtNumber} · {player.position}
-          </p>
-        </div>
-      </div>
+  const eyebrow = `${team ? team.name + " · " : ""}#${player.shirtNumber} · ${player.position}`;
 
+  return (
+    <PageShell
+      color="mustard"
+      title={player.displayName}
+      eyebrow={eyebrow}
+      cover={<div style={{ paddingTop: 6 }}><Avatar name={player.displayName} /></div>}
+    >
       {suspended && (
         <div className="flex items-center gap-2 rounded-[var(--radius)] border border-warn/30 bg-warn/10 px-3 py-2.5 text-sm text-warn">
           <CardMark type={stats.redCards > 0 ? "red" : "yellow"} /> Suspension pending — misses the next match.
@@ -62,8 +59,8 @@ export default function Player() {
         <Stat label="Cards" value={`${stats.yellowCards}Y ${stats.redCards}R`} />
       </Card>
 
-      <section>
-        <h2 className="u-label px-1 pb-1.5 text-xs text-text-faint">Match by match</h2>
+      <section className="flex flex-col gap-3">
+        <h2 className="hx-h">Match by match</h2>
         {log.length === 0 ? (
           <Card className="px-3 py-6 text-center text-sm text-text-faint">No appearances yet.</Card>
         ) : (
@@ -89,13 +86,17 @@ export default function Player() {
           </Card>
         )}
       </section>
-    </div>
+    </PageShell>
   );
 }
 
 function Avatar({ name }: { name: string }) {
   const initials = name.split(" ").map((n) => n[0]).slice(0, 2).join("");
-  return <span className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-2 text-xl font-bold text-text-muted">{initials}</span>;
+  return (
+    <span className="grid place-items-center rounded-full" style={{ width: 72, height: 72, background: "var(--paper)", color: "var(--ink)", border: "3px solid var(--ink)", font: "900 24px/1 var(--font-sans)" }}>
+      {initials}
+    </span>
+  );
 }
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (

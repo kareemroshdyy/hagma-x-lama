@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   useEffect(() => {
     const s = localStorage.getItem("hxl-theme") as "dark" | "light" | null;
@@ -19,7 +19,7 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-text-muted hover:text-text"
+      className={className ?? "inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-text-muted hover:text-text"}
     >
       {theme === "dark" ? <Sun /> : <Moon />}
     </button>

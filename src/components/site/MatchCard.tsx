@@ -1,64 +1,59 @@
 import { Link } from "react-router-dom";
 import { TeamCrest } from "@/components/crest";
-import { Pill } from "@/components/ui";
 import type { MatchView } from "@/lib/views";
 
 export function MatchCard({ view }: { view: MatchView }) {
   const { match, home, away, score, statusLabel, isLive, showScore } = view;
-  const isDraw = !!score && score.home === score.away;
   const homeWon = !!score && score.home > score.away;
   const awayWon = !!score && score.away > score.home;
+  const timeSmall = statusLabel.length > 5;
 
   return (
-    <Link
-      to={`/match/${match.id}`}
-      className="block rounded-[var(--radius)] border border-border bg-surface p-3.5 transition-colors hover:border-line-strong hover:bg-surface-2/50"
-    >
-      <div className="mb-2.5 flex items-center justify-between">
-        <span className="u-label text-[10px] text-text-faint">
-          {match.label}
-          {match.group ? ` · Grp ${match.group}` : ""}
-        </span>
-        {isLive ? (
-          <Pill tone="live">
-            <span className="live-dot" /> {statusLabel}
-          </Pill>
-        ) : showScore ? (
-          <Pill tone="muted">FT</Pill>
-        ) : (
-          <Pill tone="muted">{statusLabel}</Pill>
-        )}
-      </div>
+    <Link to={`/match/${match.id}`} className="hx-pill">
+      <span
+        className={`hx-pill-time${isLive ? " is-live" : ""}`}
+        style={timeSmall ? { fontSize: 15 } : undefined}
+      >
+        {isLive && <span className="live-dot" style={{ background: "var(--paper)", marginInlineEnd: 6 }} />}
+        {statusLabel}
+      </span>
 
-      <Row team={home} score={score?.home} bold={homeWon} muted={!!score && !homeWon && !isDraw} />
-      <div className="my-1.5 h-px bg-border/60" />
-      <Row team={away} score={score?.away} bold={awayWon} muted={!!score && !awayWon && !isDraw} />
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5" style={{ color: "var(--ink)" }}>
+        {(match.label || match.group) && (
+          <span className="u-label" style={{ fontSize: 10, color: "var(--ink)", opacity: 0.6 }}>
+            {match.label}
+            {match.group ? ` · Group ${match.group}` : ""}
+          </span>
+        )}
+        <TeamLine team={home} score={score?.home} show={showScore} win={homeWon} />
+        <TeamLine team={away} score={score?.away} show={showScore} win={awayWon} />
+      </span>
     </Link>
   );
 }
 
-function Row({
+function TeamLine({
   team,
   score,
-  bold,
-  muted,
+  show,
+  win,
 }: {
   team: MatchView["home"];
   score?: number;
-  bold: boolean;
-  muted: boolean;
+  show: boolean;
+  win: boolean;
 }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <TeamCrest team={team} size={26} />
-      <span className={`flex-1 truncate text-sm ${bold ? "font-bold text-text" : muted ? "text-text-muted" : "font-medium text-text"}`}>
+    <span className="flex items-center gap-2.5">
+      <TeamCrest team={team} size={30} />
+      <span className="min-w-0 flex-1 truncate" style={{ fontWeight: win ? 900 : 700, fontSize: 15, opacity: show && !win ? 0.72 : 1 }}>
         {team.name}
       </span>
-      {score != null && (
-        <span className={`tnum text-lg ${bold ? "font-extrabold text-text" : "font-bold text-text-muted"}`}>
+      {show && score != null && (
+        <b style={{ font: "900 22px/1 var(--font-sans)", minWidth: 22, textAlign: "center", opacity: win ? 1 : 0.72 }}>
           {score}
-        </span>
+        </b>
       )}
-    </div>
+    </span>
   );
 }

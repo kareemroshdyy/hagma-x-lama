@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/roles";
+import { asset } from "@/lib/asset";
 
 export function ConsoleLayout() {
   const { user, signOut } = useAuth();
@@ -10,7 +11,7 @@ export function ConsoleLayout() {
       <header className="sticky top-0 z-30 border-b border-border bg-bg-elevated/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
           <Link to="/console" className="flex items-center gap-2">
-            <img src="/brand/logos/icon.svg" alt="" className="h-7 w-7" />
+            <img src={asset("brand/logos/icon.svg")} alt="" className="h-7 w-7" />
             <span className="text-sm font-bold">Match console</span>
           </Link>
           <div className="flex items-center gap-3">

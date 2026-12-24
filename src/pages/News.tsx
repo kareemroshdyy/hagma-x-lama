@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { EmptyState } from "@/components/ui";
+import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { relativeTime } from "@/lib/format";
+import { asset } from "@/lib/asset";
 
 export default function News() {
   const { dataset: d } = useData();
@@ -12,28 +14,28 @@ export default function News() {
   );
 
   return (
-    <div className="space-y-4">
-      <h1 className="display mt-2 text-4xl">News</h1>
+    <PageShell color="cream" title="News">
       {articles.length === 0 ? (
         <EmptyState title="No articles yet" />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-4">
           {articles.map((a) => (
-            <Link key={a.id} to={`/news/${a.slug}`} className="block overflow-hidden rounded-[var(--radius)] border border-border bg-surface hover:border-line-strong">
-              <div className="h-32 w-full" style={{ background: "linear-gradient(135deg, var(--surface-2), var(--bg-elevated))" }} />
-              <div className="p-3.5">
-                <div className="flex items-center gap-2 text-[11px] text-text-faint">
-                  {a.pinned && <span className="u-label rounded bg-accent/15 px-1.5 py-0.5 text-[10px] text-accent-text">Pinned</span>}
-                  <span className="u-label rounded bg-surface-2 px-1.5 py-0.5 text-[10px]">{a.category}</span>
-                  <span>{relativeTime(a.publishTime)}</span>
+            <Link key={a.id} to={`/news/${a.slug}`} className="block overflow-hidden"
+              style={{ border: "3px solid var(--ink)", borderRadius: "var(--radius-panel)", color: "var(--ink)", textDecoration: "none" }}>
+              <div className="h-28 w-full" style={{ background: `url(${asset("brand/graphics/pattern-cream.svg")}) center / 150px 150px, var(--cream)` }} />
+              <div style={{ background: "var(--paper)", borderTop: "3px solid var(--ink)", padding: "16px 18px 18px" }}>
+                <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--brick)", fontWeight: 700 }}>
+                  {a.pinned && <span className="u-label" style={{ background: "var(--orange)", borderRadius: 6, padding: "2px 6px" }}>Pinned</span>}
+                  <span className="u-label" style={{ textTransform: "capitalize" }}>{a.category}</span>
+                  <span style={{ color: "var(--ink)", opacity: 0.6, fontWeight: 600 }}>{relativeTime(a.publishTime)}</span>
                 </div>
-                <h2 className="mt-1.5 text-base font-semibold leading-snug">{a.title}</h2>
-                <p className="mt-1 line-clamp-2 text-sm text-text-muted">{a.excerpt}</p>
+                <h2 className="mt-1.5 leading-snug" style={{ font: "900 19px/24px var(--font-sans)", color: "var(--brick)" }}>{a.title}</h2>
+                <p className="mt-1 line-clamp-2 text-sm" style={{ color: "var(--ink)" }}>{a.excerpt}</p>
               </div>
             </Link>
           ))}
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

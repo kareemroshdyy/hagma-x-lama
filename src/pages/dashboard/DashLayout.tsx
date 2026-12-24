@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, isOrganizer, type AppRole } from "@/lib/roles";
+import { asset } from "@/lib/asset";
 
 export function DashLayout() {
   const { user, signOut } = useAuth();
@@ -11,7 +12,7 @@ export function DashLayout() {
         <div className="mx-auto max-w-5xl px-4">
           <div className="flex h-14 items-center justify-between">
             <Link to="/dashboard" className="flex items-center gap-2">
-              <img src="/brand/logos/icon.svg" alt="" className="h-7 w-7" />
+              <img src={asset("brand/logos/icon.svg")} alt="" className="h-7 w-7" />
               <span className="text-sm font-bold">Organizer dashboard</span>
             </Link>
             <div className="flex items-center gap-3">

@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
 import { Card, EmptyState } from "@/components/ui";
+import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { playerStats, type PlayerStatLine } from "@/lib/compute";
 import { lineupIndex, playerById, teamById } from "@/lib/dataset";
@@ -30,8 +31,7 @@ export default function Stats() {
     .slice(0, 25);
 
   return (
-    <div className="space-y-3">
-      <h1 className="display mt-2 text-4xl">Stats</h1>
+    <PageShell color="cream" title="Stats">
       <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
         {METRICS.map((m) => {
           const on = m.key === active.key;
@@ -70,6 +70,6 @@ export default function Stats() {
           </div>
         </Card>
       )}
-    </div>
+    </PageShell>
   );
 }

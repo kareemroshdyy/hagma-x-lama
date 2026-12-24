@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
 import { Jersey } from "@/components/site/Jersey";
-import { VenueBanner } from "@/components/site/VenueBanner";
+import { PageShell } from "@/components/site/PageShell";
 import { Card } from "@/components/ui";
 import { PageLoader } from "@/components/site/PageLoader";
 import { teamById } from "@/lib/dataset";
@@ -33,14 +33,9 @@ export default function Play() {
     });
 
   return (
-    <div className="space-y-5 py-2">
-      <VenueBanner pattern="mustard">
-        <p className="u-label text-[11px] text-brand-cream">Free to play · no stakes</p>
-        <h1 className="display mt-1 text-3xl text-brand-paper sm:text-4xl">Play along</h1>
-      </VenueBanner>
-
+    <PageShell color="orange" title="Play" eyebrow="Free to play · no stakes">
       <section>
-        <h2 className="u-label px-1 pb-1.5 text-xs text-text-faint">Score predictions</h2>
+        <h2 className="hx-h mb-3">Score predictions</h2>
         <div className="space-y-2.5">
           {open.length === 0 ? (
             <Card className="px-5 py-8 text-center text-sm text-text-faint">No open fixtures right now. Check back before the next round.</Card>
@@ -77,7 +72,7 @@ export default function Play() {
 
       {/* Fantasy teaser — kits */}
       <section>
-        <h2 className="u-label px-1 pb-1.5 text-xs text-text-faint">Knockout fantasy</h2>
+        <h2 className="hx-h mb-3">Knockout fantasy</h2>
         <Card className="p-4">
           <p className="text-sm text-text-muted">Pick six players within a budget for the knockouts — jerseys shown by team. Opens before the first knockout match.</p>
           <div className="mt-3 flex flex-wrap gap-3">
@@ -92,7 +87,7 @@ export default function Play() {
       </section>
 
       <section>
-        <h2 className="u-label px-1 pb-1.5 text-xs text-text-faint">How points work</h2>
+        <h2 className="hx-h mb-3">How points work</h2>
         <Card className="overflow-hidden">
           <table className="w-full text-sm">
             <tbody>
@@ -106,7 +101,7 @@ export default function Play() {
           </table>
         </Card>
       </section>
-    </div>
+    </PageShell>
   );
 }
 

@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
-import { Seal } from "@/components/site/Seal";
 import { MatchCard } from "@/components/site/MatchCard";
+import { PageShell, Section } from "@/components/site/PageShell";
+import { VolumeFooter } from "@/components/site/VolumeFooter";
 import { TeamCrest } from "@/components/crest";
-import { Card, EmptyState, FormDots, SectionTitle } from "@/components/ui";
 import { PageLoader } from "@/components/site/PageLoader";
-import { playerStats, standings, topScorers } from "@/lib/compute";
-import { lineupIndex, teamById } from "@/lib/dataset";
-import { isSameDay, relativeTime } from "@/lib/format";
+import { asset } from "@/lib/asset";
+import { playerStats, standings, topScorers, type StandingRow } from "@/lib/compute";
+import { lineupIndex, teamById, type Dataset } from "@/lib/dataset";
+import { isSameDay, kickoffTime } from "@/lib/format";
 import { buildMatchView, buildMatchViews, byKickoff } from "@/lib/views";
 
 export default function Home() {
@@ -19,179 +20,181 @@ export default function Home() {
   const todayFixtures = d.matches
     .filter((m) => m.status === "scheduled" && isSameDay(m.kickoff))
     .sort(byKickoff);
+  const upcoming = d.matches.filter((m) => m.status === "scheduled").sort(byKickoff);
   const results = d.matches
     .filter((m) => m.status === "finished")
     .sort((a, b) => new Date(b.kickoff).getTime() - new Date(a.kickoff).getTime())
     .slice(0, 4);
 
-  const heroMatch = live[0] ?? todayFixtures[0] ?? null;
+  const heroMatch = live[0] ?? todayFixtures[0] ?? upcoming[0] ?? results[0] ?? null;
   const heroView = heroMatch ? buildMatchView(d, heroMatch) : null;
 
-  const tableA = standings("A", d.teams, d.matches, d.events, rules).slice(0, 4);
-  const tableB = standings("B", d.teams, d.matches, d.events, rules).slice(0, 4);
+  const laterTonight = (todayFixtures.length ? todayFixtures : upcoming).slice(0, 3);
+  const tableA = standings("A", d.teams, d.matches, d.events, rules).slice(0, 5);
   const stats = playerStats(d.players, d.matches, d.events, lineupIndex(d));
-  const scorers = topScorers(stats, d.players, d.teams, 5);
+  const scorers = topScorers(stats, d.players, d.teams, 1);
+  const star = scorers[0];
   const news = [...d.articles].sort(
     (a, b) => Number(b.pinned) - Number(a.pinned) || new Date(b.publishTime).getTime() - new Date(a.publishTime).getTime(),
   );
+  const lead = news[0];
 
   return (
-    <div>
-      {/* Hero */}
-      <section className="grid items-center gap-8 py-6 md:grid-cols-[1.1fr_0.9fr] md:py-10">
-        <div>
-          <p className="u-label text-xs text-accent-text">Ramadan six-a-side · Volume 2</p>
-          <h1 className="display mt-3 text-5xl sm:text-6xl md:text-7xl">
-            Football<br />brings us<br />together.
-          </h1>
-          <p className="mt-5 max-w-md text-base text-text-muted">
-            Live scores, tables, player stats and fan games for Hagma x Lama — every night of
-            Ramadan, after Taraweeh.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/matches" className="rounded-full bg-accent px-5 py-3 text-sm font-bold text-accent-ink">
-              See the matches
-            </Link>
-            <Link to="/play" className="rounded-full border border-line-strong px-5 py-3 text-sm font-bold text-text hover:bg-surface-2">
-              Play predictions
-            </Link>
+    <PageShell color="orange" lights cover={<Hero view={heroView} />} footer={<VolumeFooter />}>
+      {laterTonight.length > 0 && (
+        <Section title={todayFixtures.length ? "Later tonight" : "Up next"}>
+          <div className="flex flex-col gap-3">
+            {buildMatchViews(d, laterTonight).map((v) => <MatchCard key={v.match.id} view={v} />)}
           </div>
-        </div>
-
-        <div className="mx-auto w-full max-w-sm">
-          <Seal>
-            {heroView ? (
-              <Link to={`/match/${heroView.match.id}`} className="flex flex-col items-center gap-2 text-[color:var(--accent-ink)]">
-                <span className="u-label text-[10px] opacity-80">
-                  {heroView.isLive ? `LIVE · ${heroView.statusLabel}` : "Next up"}
-                </span>
-                <div className="flex items-center gap-2">
-                  <TeamCrest team={heroView.home} size={34} />
-                  <span className="tnum text-2xl font-black">
-                    {heroView.score ? `${heroView.score.home}-${heroView.score.away}` : "vs"}
-                  </span>
-                  <TeamCrest team={heroView.away} size={34} />
-                </div>
-                <span className="text-[11px] font-semibold">
-                  {heroView.home.shortName} — {heroView.away.shortName}
-                </span>
-              </Link>
-            ) : (
-              <span className="text-[color:var(--accent-ink)] font-black">
-                VOLUME 2
-              </span>
-            )}
-          </Seal>
-        </div>
-      </section>
-
-      {/* String-lights divider */}
-      <img src="/brand/graphics/string-lights.svg" alt="" className="pointer-events-none mx-auto h-8 w-full max-w-3xl opacity-90" />
-
-      {live.length > 0 && (
-        <section>
-          <SectionTitle href="/matches">Live now</SectionTitle>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {buildMatchViews(d, live).map((v) => <MatchCard key={v.match.id} view={v} />)}
-          </div>
-        </section>
-      )}
-
-      {todayFixtures.length > 0 && (
-        <section>
-          <SectionTitle href="/matches">Today&apos;s fixtures</SectionTitle>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {buildMatchViews(d, todayFixtures).map((v) => <MatchCard key={v.match.id} view={v} />)}
-          </div>
-        </section>
+        </Section>
       )}
 
       <section>
-        <SectionTitle href="/matches">Latest results</SectionTitle>
-        {results.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+        <Link to="/play" className="hx-panel hx-panel-mustard block" style={{ textDecoration: "none" }}>
+          <h2 style={{ margin: "0 0 4px", font: "900 32px/38px var(--font-sans)", color: "var(--brick)" }}>
+            Call the score
+          </h2>
+          <div style={{ fontWeight: 600, marginBottom: 14 }}>
+            Predict tonight&apos;s results and climb the fan leaderboard.
+          </div>
+          <span className="hx-btn hx-btn-brick" style={{ width: "100%" }}>Play predictions</span>
+        </Link>
+      </section>
+
+      {results.length > 0 && (
+        <Section title="Latest results" action={<Link to="/matches" className="font-bold" style={{ color: "var(--cream)" }}>All</Link>}>
+          <div className="flex flex-col gap-3">
             {buildMatchViews(d, results).map((v) => <MatchCard key={v.match.id} view={v} />)}
           </div>
-        ) : (
-          <EmptyState title="No results yet" hint="Results appear here as matches finish." />
-        )}
-      </section>
+        </Section>
+      )}
 
-      <section>
-        <SectionTitle href="/table">Top of the table</SectionTitle>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <MiniTable group="A" rows={tableA} d={d} />
-          <MiniTable group="B" rows={tableB} d={d} />
-        </div>
-      </section>
+      <Section title="Group A" action={<Link to="/table" className="font-bold" style={{ color: "var(--cream)" }}>Full table</Link>}>
+        <GroupTable rows={tableA} d={d} />
+      </Section>
 
-      <section>
-        <SectionTitle href="/stats">Top scorers</SectionTitle>
-        {scorers.length > 0 ? (
-          <Card>
-            <div className="divide-y divide-border">
-              {scorers.map((s, i) => (
-                <Link key={s.playerId} to={`/player/${s.player.slug}`} className="flex items-center gap-3 px-3 py-2.5 hover:bg-surface-2/60">
-                  <span className="tnum w-5 text-center text-xs font-bold text-text-faint">{i + 1}</span>
-                  <TeamCrest team={teamById(d, s.player.teamId)!} size={22} />
-                  <span className="flex-1 truncate text-sm font-medium">{s.player.displayName}</span>
-                  <span className="text-xs text-text-faint">{s.teamName}</span>
-                  <span className="tnum w-6 text-right text-sm font-bold">{s.goals}</span>
-                </Link>
-              ))}
-            </div>
-          </Card>
-        ) : (
-          <EmptyState title="Rankings start after kick-off" />
-        )}
-      </section>
-
-      <section className="mb-4">
-        <SectionTitle href="/news">News</SectionTitle>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {news.slice(0, 3).map((a) => (
-            <Link key={a.id} to={`/news/${a.slug}`} className="block overflow-hidden rounded-[var(--radius)] border border-border bg-surface hover:border-line-strong">
-              <div className="h-24 w-full" style={{ background: "linear-gradient(135deg, var(--surface-2), var(--bg-elevated))" }} />
-              <div className="p-3.5">
-                <div className="flex items-center gap-2 text-[11px] text-text-faint">
-                  <span className="u-label rounded bg-surface-2 px-1.5 py-0.5 text-[10px]">{a.category}</span>
-                  <span>{relativeTime(a.publishTime)}</span>
-                </div>
-                <h3 className="mt-1.5 text-sm font-semibold leading-snug">{a.title}</h3>
+      {star && (
+        <Section title="Star of the night">
+          <Link to={`/player/${star.player.slug}`} className="hx-panel hx-panel-brick block"
+            style={{ textDecoration: "none", padding: "20px 20px 0", overflow: "hidden" }}>
+            <div className="flex items-end gap-4">
+              <div style={{ width: 118, height: 160, flex: "none", border: "3px solid var(--ink)", borderBottom: 0, borderRadius: "60px 60px 0 0", background: "var(--orange)", color: "var(--ink)", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 600, textAlign: "center" }}>
+                Player photo
               </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+              <div style={{ paddingBottom: 18 }}>
+                <div style={{ fontWeight: 700, color: "var(--mustard)" }}>
+                  {star.teamName}, scorer
+                </div>
+                <div style={{ font: "900 32px/36px var(--font-sans)", color: "var(--paper)" }}>
+                  {star.player.displayName}
+                </div>
+                <div className="flex items-center gap-2" style={{ fontWeight: 700 }}>
+                  <b style={{ font: "900 64px/64px var(--font-sans)", color: "var(--orange)" }}>{star.goals}</b>
+                  goals
+                </div>
+              </div>
+            </div>
+          </Link>
+        </Section>
+      )}
+
+      {lead && (
+        <Section title="News" action={<Link to="/news" className="font-bold" style={{ color: "var(--cream)" }}>All</Link>}>
+          <Link to={`/news/${lead.slug}`} className="block"
+            style={{ border: "3px solid var(--ink)", borderRadius: "var(--radius-panel)", overflow: "hidden", color: "var(--ink)", textDecoration: "none", background: `url(${asset("brand/graphics/pattern-cream.svg")}) center / 150px 150px`, paddingTop: 92 }}>
+            <div style={{ background: "var(--paper)", borderTop: "3px solid var(--ink)", borderRadius: "30px 30px 0 0", padding: "18px 20px 20px" }}>
+              <div style={{ font: "900 22px/28px var(--font-sans)", color: "var(--brick)" }}>{lead.title}</div>
+              <div style={{ fontWeight: 600, marginTop: 4, textTransform: "capitalize" }}>{lead.category}</div>
+            </div>
+          </Link>
+        </Section>
+      )}
+
+      <div style={{ border: "3px dashed var(--ink)", borderRadius: 32, minHeight: 64, display: "grid", placeItems: "center", fontWeight: 700, background: "var(--paper)", color: "var(--ink)" }}>
+        MAIN SPONSOR
+      </div>
+    </PageShell>
+  );
+}
+
+function Hero({ view }: { view: ReturnType<typeof buildMatchView> }) {
+  if (!view) {
+    return (
+      <div style={{ padding: "28px 0 48px", textAlign: "center" }}>
+        <div className="u-label" style={{ fontSize: 13 }}>Ramadan six-a-side</div>
+        <div className="display" style={{ fontSize: 72, lineHeight: 0.9, textTransform: "uppercase", marginTop: 6 }}>Volume 2</div>
+      </div>
+    );
+  }
+  const { match, home, away, score, statusLabel, isLive, showScore } = view;
+  return (
+    <Link to={`/match/${match.id}`} style={{ display: "block", color: "var(--ink)", textDecoration: "none", padding: "16px 0 0" }}>
+      <div className="flex items-center justify-center gap-2.5" style={{ fontWeight: 700 }}>
+        {isLive && <span className="live-badge">LIVE {statusLabel}</span>}
+        {match.label}
+        {match.group ? `, Group ${match.group}` : ""}
+      </div>
+      <div dir="ltr" className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 14 }}>
+        <TeamColumn team={home} />
+        <TeamColumn team={away} />
+      </div>
+      <div className="flex justify-center" style={{ gap: 16, marginBottom: -22, fontWeight: 900, letterSpacing: "-0.04em", fontSize: "clamp(96px, 44vw, 184px)", lineHeight: 0.97 }}>
+        {showScore && score ? (
+          <><span>{score.home}</span><span>-</span><span>{score.away}</span></>
+        ) : (
+          <span style={{ fontSize: "clamp(40px, 16vw, 72px)", padding: "28px 0" }}>{kickoffTime(match.kickoff)}</span>
+        )}
+      </div>
+    </Link>
+  );
+}
+
+function TeamColumn({ team }: { team: { name: string } & Parameters<typeof TeamCrest>[0]["team"] }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5" style={{ fontWeight: 900, fontSize: 20 }}>
+      <TeamCrest team={team} size={64} />
+      {team.name}
     </div>
   );
 }
 
-function MiniTable({ group, rows, d }: { group: string; rows: ReturnType<typeof standings>; d: Parameters<typeof teamById>[0] }) {
+function GroupTable({ rows, d }: { rows: StandingRow[]; d: Dataset }) {
   return (
-    <Card className="overflow-hidden">
-      <div className="border-b border-border px-3 py-2 u-label text-xs text-text-muted">Group {group}</div>
-      <table className="w-full text-sm">
-        <tbody>
-          {rows.map((r) => {
-            const team = teamById(d, r.teamId)!;
-            return (
-              <tr key={r.teamId} className="border-b border-border last:border-0">
-                <td className="tnum w-6 py-2 pl-3 pr-1 text-xs text-text-faint">{r.rank}</td>
-                <td className="py-2 pr-2">
-                  <Link to={`/team/${team.slug}`} className="flex items-center gap-2">
-                    <TeamCrest team={team} size={20} />
-                    <span className="truncate text-[13px]">{team.shortName}</span>
-                    {r.qualifies && <span className="h-1.5 w-1.5 rounded-full bg-accent" title="Qualification place" />}
-                  </Link>
-                </td>
-                <td className="py-2 pr-1 text-right"><FormDots form={r.form.slice(-3)} /></td>
-                <td className="tnum w-8 py-2 pr-3 text-right font-bold">{r.points}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </Card>
+    <table className="w-full" style={{ borderCollapse: "separate", borderSpacing: 0 }}>
+      <thead>
+        <tr style={{ color: "var(--muted-on-navy)", fontSize: 13 }}>
+          <th style={{ width: "12%", padding: "6px 4px", textAlign: "center" }}>#</th>
+          <th style={{ width: "48%", padding: "6px 4px", textAlign: "start" }}>Team</th>
+          <th style={{ width: "10%", padding: "6px 4px" }}>P</th>
+          <th style={{ width: "14%", padding: "6px 4px" }}>GD</th>
+          <th style={{ width: "16%", padding: "6px 4px" }}>Pts</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => {
+          const team = teamById(d, r.teamId)!;
+          const leader = i === 0;
+          const cell = leader
+            ? { background: "var(--orange)", color: "var(--ink)" }
+            : { color: "var(--paper)", borderBottom: "2px solid var(--navy-line)" };
+          return (
+            <tr key={r.teamId}>
+              <td style={{ ...cell, padding: "10px 4px", textAlign: "center", fontWeight: 900, fontSize: leader ? 24 : 16, borderRadius: leader ? "26px 0 0 26px" : undefined }}>{r.rank}</td>
+              <th scope="row" style={{ ...cell, padding: "10px 4px", textAlign: "start", fontWeight: 700 }}>
+                <Link to={`/team/${team.slug}`} className="flex items-center gap-2.5" style={{ color: "inherit" }}>
+                  <TeamCrest team={team} size={leader ? 40 : 32} />
+                  <span className="truncate" style={{ fontSize: leader ? 18 : 15 }}>{team.name}</span>
+                </Link>
+              </th>
+              <td style={{ ...cell, padding: "10px 4px", textAlign: "center", fontSize: 15 }}>{r.played}</td>
+              <td style={{ ...cell, padding: "10px 4px", textAlign: "center", fontSize: 15 }}>
+                <bdi dir="ltr">{r.goalDifference >= 0 ? `+${r.goalDifference}` : r.goalDifference}</bdi>
+              </td>
+              <td style={{ ...cell, padding: "10px 4px", textAlign: "center", fontWeight: 900, fontSize: leader ? 28 : 20, borderRadius: leader ? "0 26px 26px 0" : undefined }}>{r.points}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
