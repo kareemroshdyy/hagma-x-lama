@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { Team } from "@/lib/types";
 import { useData } from "@/components/DataProvider";
 import { Kit } from "@/components/site/Kit";
+import Champion, { finishedFinal } from "@/pages/Champion";
 import { PageLoader } from "@/components/site/PageLoader";
 import { asset } from "@/lib/asset";
 import { playerStats, topScorers } from "@/lib/compute";
@@ -19,6 +20,7 @@ export default function Home() {
   const { t } = useLang();
   const [day, setDay] = useState<string | null>(null);
   if (!d) return <PageLoader />;
+  if (finishedFinal(d)) return <Champion />;
 
   const all = [...d.matches].sort(byKickoff);
 

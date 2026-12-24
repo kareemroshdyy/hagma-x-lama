@@ -16,6 +16,7 @@ import Play from "@/pages/Play";
 import Account from "@/pages/Account";
 import Privacy from "@/pages/Privacy";
 import GameRules from "@/pages/GameRules";
+import Champion from "@/pages/Champion";
 import NotFound from "@/pages/NotFound";
 import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/account" element={<Account />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/rules" element={<GameRules />} />
+          <Route path="/champion" element={<Champion />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 
