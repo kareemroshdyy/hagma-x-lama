@@ -50,7 +50,7 @@ export default function Match() {
   );
 
   return (
-    <PageShell color="navy">
+    <PageShell color="navy" width="reading">
       {/* Header */}
       <Card className="p-4">
         <div className="u-label mb-3 flex items-center justify-between text-[11px] text-text-faint">

@@ -19,10 +19,10 @@ export function DashNews() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="display text-3xl">News</h1>
+          <h1 className="display text-3xl uppercase text-accent">News</h1>
           <p className="mt-1 text-sm text-text-muted">Write, publish and pin articles.</p>
         </div>
-        <Link to="/dashboard/news/new" className="rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-ink">Write news</Link>
+        <Link to="/dashboard/news/new" className="rounded-full border-2 border-ink bg-accent px-4 py-2 text-sm font-black text-ink">Write news</Link>
       </div>
       {articles.length === 0 ? (
         <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-text-faint">No articles yet.</p>

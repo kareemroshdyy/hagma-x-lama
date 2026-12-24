@@ -3,9 +3,9 @@ export function StringLights({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 390 120"
-      preserveAspectRatio="xMidYMid meet"
+      preserveAspectRatio="none"
       className={className}
-      style={{ position: "absolute", top: 0, left: 0, width: "100%", direction: "ltr" }}
+      style={{ position: "absolute", top: 0, left: 0, width: "100%", height: 108, direction: "ltr" }}
       aria-hidden="true"
     >
       <path d="M-6 -14Q195 18 396 12" fill="none" stroke="#1c3447" strokeWidth="2.5" />

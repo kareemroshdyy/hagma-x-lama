@@ -57,7 +57,7 @@ export function ArticleEdit() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Link to="/dashboard/news" className="text-xs font-medium text-accent-text">← News</Link>
-      <h1 className="display text-3xl">{id ? "Edit article" : "Write news"}</h1>
+      <h1 className="display text-3xl uppercase text-accent">{id ? "Edit article" : "Write news"}</h1>
       {err && <div className="rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{err}</div>}
 
       <Field label="Title"><input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} placeholder="Headline" /></Field>
@@ -78,7 +78,7 @@ export function ArticleEdit() {
       </Field>
       <div className="flex gap-2 pt-1">
         <button onClick={() => navigate("/dashboard/news")} className="rounded-full bg-surface-2 px-4 py-2.5 text-sm font-semibold text-text-muted">Cancel</button>
-        <button onClick={save} disabled={busy} className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink disabled:opacity-60">{busy ? "Saving…" : "Save draft"}</button>
+        <button onClick={save} disabled={busy} className="rounded-full border-[3px] border-ink bg-accent px-5 py-2.5 text-sm font-black text-ink disabled:opacity-60">{busy ? "Saving…" : "Save draft"}</button>
       </div>
     </div>
   );

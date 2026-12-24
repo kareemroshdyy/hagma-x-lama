@@ -18,7 +18,7 @@ export default function News() {
       {articles.length === 0 ? (
         <EmptyState title="No articles yet" />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
             <Link key={a.id} to={`/news/${a.slug}`} className="block overflow-hidden"
               style={{ border: "3px solid var(--ink)", borderRadius: "var(--radius-panel)", color: "var(--ink)", textDecoration: "none" }}>

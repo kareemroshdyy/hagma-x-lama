@@ -12,7 +12,7 @@ export function Teams() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="display text-3xl">Teams</h1>
+        <h1 className="display text-3xl uppercase text-accent">Teams</h1>
         <p className="mt-1 text-sm text-text-muted">{teams.length} teams. Squads carry across volumes.</p>
       </div>
       {(["A", "B"] as const).map((g) => (

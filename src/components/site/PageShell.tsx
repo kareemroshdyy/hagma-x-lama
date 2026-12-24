@@ -1,5 +1,5 @@
 import type { ReactNode, CSSProperties } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { asset } from "@/lib/asset";
 import { StringLights } from "./StringLights";
 import { ThemeToggle } from "./ThemeToggle";
@@ -15,6 +15,15 @@ const INK: Record<CoverColor, string> = {
   cream: "var(--ink)", brick: "var(--cream)", navy: "var(--paper)", red: "var(--paper)",
 };
 
+const NAV = [
+  { to: "/", label: "Home", end: true },
+  { to: "/matches", label: "Matches" },
+  { to: "/table", label: "Table" },
+  { to: "/stats", label: "Stats" },
+  { to: "/news", label: "News" },
+  { to: "/play", label: "Play" },
+];
+
 export function PageShell({
   color = "orange",
   lights = false,
@@ -23,6 +32,7 @@ export function PageShell({
   cover,
   children,
   footer,
+  width = "wide",
 }: {
   color?: CoverColor;
   lights?: boolean;
@@ -31,42 +41,51 @@ export function PageShell({
   cover?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  width?: "wide" | "reading";
 }) {
   const style = { "--cover": HEX[color], "--cover-ink": INK[color] } as CSSProperties;
+  const inner = `hx-inner hx-inner--${width === "reading" ? "read" : "wide"}`;
   return (
     <div className="hx-col pb-nav">
       <div className="hx-cover" style={style}>
         {lights && <StringLights />}
-        <header
-          className="relative flex items-center gap-2"
-          style={{ padding: lights ? "60px 0 0" : "16px 0 0" }}
-        >
-          <Link to="/" aria-label="Hagma x Lama home" className="me-auto flex">
-            <img src={asset("brand/logos/full-badge.svg")} alt="Hagma x Lama" width={92} height={82}
-              style={{ height: 82, width: "auto", display: "block" }} />
-          </Link>
-          <ThemeToggle className="hx-icon-btn" />
-          <Link to="/sign-in" aria-label="Staff sign in" className="hx-icon-btn">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
-              <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-            </svg>
-          </Link>
-        </header>
+        <div className={inner}>
+          <header
+            className="relative flex items-center gap-2"
+            style={{ padding: lights ? "60px 0 0" : "16px 0 0" }}
+          >
+            <Link to="/" aria-label="Hagma x Lama home" className="me-auto flex">
+              <img src={asset("brand/logos/full-badge.svg")} alt="Hagma x Lama" width={92} height={82}
+                style={{ height: 82, width: "auto", display: "block" }} />
+            </Link>
+            <nav className="hx-topnav" aria-label="Main">
+              {NAV.map((n) => (
+                <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>
+              ))}
+            </nav>
+            <ThemeToggle className="hx-icon-btn" />
+            <Link to="/sign-in" aria-label="Staff sign in" className="hx-icon-btn">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+                <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+              </svg>
+            </Link>
+          </header>
 
-        {cover}
+          {cover}
 
-        {title && (
-          <div style={{ padding: "18px 0 40px" }}>
-            {eyebrow && <div className="u-label" style={{ fontSize: 13, opacity: 0.85 }}>{eyebrow}</div>}
-            <h1 className="display" style={{ margin: 0, fontSize: 64, lineHeight: "0.9", textTransform: "uppercase" }}>
-              {title}
-            </h1>
-          </div>
-        )}
+          {title && (
+            <div style={{ padding: "18px 0 40px" }}>
+              {eyebrow && <div className="u-label" style={{ fontSize: 13, opacity: 0.85 }}>{eyebrow}</div>}
+              <h1 className="display hx-title" style={{ margin: 0, textTransform: "uppercase" }}>
+                {title}
+              </h1>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="hx-sheet" style={{ "--tile": `url(${asset("brand/graphics/tile-navy.svg")})` } as CSSProperties}>
-        {children}
+        <div className={`${inner} hx-sheet-body`}>{children}</div>
       </div>
 
       {footer}

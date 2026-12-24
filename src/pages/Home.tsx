@@ -43,7 +43,7 @@ export default function Home() {
     <PageShell color="orange" lights cover={<Hero view={heroView} />} footer={<VolumeFooter />}>
       {laterTonight.length > 0 && (
         <Section title={todayFixtures.length ? "Later tonight" : "Up next"}>
-          <div className="flex flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {buildMatchViews(d, laterTonight).map((v) => <MatchCard key={v.match.id} view={v} />)}
           </div>
         </Section>
@@ -63,12 +63,13 @@ export default function Home() {
 
       {results.length > 0 && (
         <Section title="Latest results" action={<Link to="/matches" className="font-bold" style={{ color: "var(--cream)" }}>All</Link>}>
-          <div className="flex flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {buildMatchViews(d, results).map((v) => <MatchCard key={v.match.id} view={v} />)}
           </div>
         </Section>
       )}
 
+      <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
       <Section title="Group A" action={<Link to="/table" className="font-bold" style={{ color: "var(--cream)" }}>Full table</Link>}>
         <GroupTable rows={tableA} d={d} />
       </Section>
@@ -109,6 +110,7 @@ export default function Home() {
           </Link>
         </Section>
       )}
+      </div>
 
       <div style={{ border: "3px dashed var(--ink)", borderRadius: 32, minHeight: 64, display: "grid", placeItems: "center", fontWeight: 700, background: "var(--paper)", color: "var(--ink)" }}>
         MAIN SPONSOR

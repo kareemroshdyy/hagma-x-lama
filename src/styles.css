@@ -143,19 +143,26 @@ html[dir="rtl"] * { letter-spacing: 0 !important; }
    NEW-LOOK PRIMITIVES
 ========================================================================= */
 
-/* The mobile column every page lives in */
-.hx-col { width: 100%; max-width: 430px; margin-inline: auto; }
+/* The page column: full width; backgrounds are full-bleed, content centres. */
+.hx-col { width: 100%; }
 
-/* Full-colour cover at the top of a page */
+/* Centred content container. Phone-width by default; widens on desktop. */
+.hx-inner {
+  width: 100%; max-width: 430px; margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+.hx-inner--wide { max-width: 430px; }
+.hx-inner--read { max-width: 430px; }
+
+/* Full-colour cover at the top of a page (full-bleed) */
 .hx-cover {
   position: relative;
   background: var(--cover);
   color: var(--cover-ink);
-  padding: 0 var(--page-pad);
   overflow: hidden;
 }
 
-/* The navy reading sheet that slides over the cover bottom */
+/* The navy reading sheet that slides over the cover bottom (full-bleed) */
 .hx-sheet {
   position: relative;
   background-color: var(--navy);
@@ -164,13 +171,29 @@ html[dir="rtl"] * { letter-spacing: 0 !important; }
   color: var(--paper);
   border-top: 3px solid var(--ink);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  padding: 28px var(--page-pad) 28px;
-  display: flex; flex-direction: column; gap: 28px;
+  padding-block: 28px;
   margin-top: -26px;        /* pull up over the title */
 }
+.hx-sheet-body { display: flex; flex-direction: column; gap: 28px; }
 html[data-theme="light"] .hx-sheet {
   background-color: var(--paper); color: var(--ink);
   background-image: none;
+}
+
+/* Big cover title, larger on desktop */
+.hx-title { font-size: 64px; line-height: 0.9; }
+
+/* Desktop top-nav links that live in the cover header */
+.hx-topnav { display: none; }
+.hx-topnav a { font-weight: 700; font-size: 15px; padding: 6px 10px; border-radius: 999px; color: var(--cover-ink); text-decoration: none; opacity: 0.72; }
+.hx-topnav a:hover { opacity: 1; }
+.hx-topnav a[aria-current="page"] { opacity: 1; background: color-mix(in srgb, var(--cover-ink) 14%, transparent); }
+
+@media (min-width: 1024px) {
+  .hx-inner--wide { max-width: 1120px; }
+  .hx-inner--read { max-width: 780px; }
+  .hx-title { font-size: 96px; }
+  .hx-topnav { display: flex; align-items: center; gap: 2px; }
 }
 
 /* Section heading: uppercase Poppins Black, orange */

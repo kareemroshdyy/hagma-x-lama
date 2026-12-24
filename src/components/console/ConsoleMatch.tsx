@@ -76,15 +76,15 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
   return (
     <div className="space-y-4">
       {notSynced && (
-        <div className="flex items-center justify-between rounded-md bg-warn/15 px-3 py-2 text-xs text-warn">
+        <div className="flex items-center justify-between rounded-[18px] border-[3px] border-ink bg-mustard px-3 py-2.5 text-xs font-bold text-ink">
           <span>{online ? `Syncing ${pending} event${pending === 1 ? "" : "s"}…` : "Offline — recording saved on this device"}</span>
-          {pending > 0 && <span className="font-bold">Not synced: {pending}</span>}
+          {pending > 0 && <span className="font-black">Not synced: {pending}</span>}
         </div>
       )}
-      {err && <div className="rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{err}</div>}
+      {err && <div className="rounded-[18px] border-[3px] border-ink bg-loss px-3 py-2.5 text-xs font-bold text-ink">{err}</div>}
 
       {/* Scoreboard */}
-      <div className="rounded-[var(--radius-lg)] border border-border bg-gradient-to-br from-surface to-bg-elevated p-4">
+      <div className="rounded-[30px] border-[3px] border-ink bg-surface p-4">
         <div className="u-label mb-3 flex items-center justify-between text-[11px] text-text-faint">
           <span>{match.label}{match.group ? ` · Group ${match.group}` : ""}</span>
           <span>
@@ -100,7 +100,7 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
       </div>
 
       {scheduled && (
-        <button onClick={() => control(() => startMatch(match.id, home.id, away.id))} disabled={busy} className="w-full rounded-full bg-accent py-3.5 text-base font-bold text-accent-ink disabled:opacity-60">
+        <button onClick={() => control(() => startMatch(match.id, home.id, away.id))} disabled={busy} className="hx-btn hx-btn-orange w-full disabled:opacity-60">
           Kick off
         </button>
       )}
@@ -119,22 +119,22 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
             <Chip onClick={() => control(() => setPeriod(match.id, "full_time"))}>Full-time</Chip>
           </div>
           {match.period === "full_time" && (
-            <button onClick={() => control(() => submitMatch(match.id))} disabled={busy} className="w-full rounded-full bg-win py-3.5 text-base font-bold text-white disabled:opacity-60">
+            <button onClick={() => control(() => submitMatch(match.id))} disabled={busy} className="hx-btn w-full text-paper disabled:opacity-60" style={{ background: "var(--win)" }}>
               Submit result
             </button>
           )}
         </>
       )}
 
-      {finished && <div className="rounded-md bg-surface-2/60 px-3 py-2 text-xs text-text-muted">Result submitted. Only an organizer can correct it now.</div>}
+      {finished && <div className="rounded-[18px] border-2 border-navy-line px-3 py-2.5 text-xs text-text-muted">Result submitted. Only an organizer can correct it now.</div>}
 
       {/* Timeline */}
       <section>
-        <h2 className="u-label mb-2 text-xs text-text-muted">Events</h2>
+        <h2 className="hx-h mb-2" style={{ fontSize: 18 }}>Events</h2>
         {events.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-xs text-text-faint">No events yet.</p>
+          <p className="rounded-[18px] border-[3px] border-dashed border-navy-line px-3 py-6 text-center text-xs text-text-muted">No events yet.</p>
         ) : (
-          <ul className="divide-y divide-border rounded-[var(--radius)] border border-border bg-surface">
+          <ul className="divide-y divide-navy-line rounded-[24px] border-2 border-navy-line bg-surface">
             {[...events].reverse().map((e) => (
               <li key={e.id} className="flex items-center gap-2 px-3 py-2 text-sm">
                 <span className="tnum w-8 shrink-0 text-xs font-semibold text-text-faint">{e.minute}&apos;</span>
@@ -203,13 +203,13 @@ function ScoreTeam({ team }: { team: ConsoleMatchData["home"] }) {
   );
 }
 function BigButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return <button onClick={onClick} className="rounded-md bg-accent py-4 text-sm font-bold text-accent-ink">{label}</button>;
+  return <button onClick={onClick} className="rounded-[24px] border-[3px] border-ink bg-orange py-4 text-sm font-black text-ink">{label}</button>;
 }
 function SmallButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return <button onClick={onClick} className="rounded-md border border-line-strong bg-surface-2 py-2.5 text-xs font-semibold">{label}</button>;
+  return <button onClick={onClick} className="rounded-[24px] border-[3px] border-ink bg-paper py-2.5 text-xs font-bold text-ink">{label}</button>;
 }
 function Chip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return <button onClick={onClick} className="rounded-full border border-line-strong bg-surface-2 px-3 py-1.5 text-xs font-semibold">{children}</button>;
+  return <button onClick={onClick} className="rounded-full border-2 border-navy-line px-3.5 py-1.5 text-xs font-bold text-text hover:bg-navy-line">{children}</button>;
 }
 
 function GoalModal({ team, squad, oppSquad, defaultMinute, onClose, onConfirm }: {
@@ -265,8 +265,8 @@ function CardModal({ team, squad, defaultMinute, onClose, onConfirm }: {
 function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-border bg-bg-elevated p-4 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-        <h3 className="mb-3 text-base font-bold">{title}</h3>
+      <div className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-[30px] border-[3px] border-ink bg-bg-elevated p-4 sm:rounded-[30px]" onClick={(e) => e.stopPropagation()}>
+        <h3 className="mb-3 text-lg font-black text-accent">{title}</h3>
         <div className="space-y-3">{children}</div>
       </div>
     </div>
@@ -276,14 +276,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <div><div className="u-label mb-1.5 text-[11px] text-text-faint">{label}</div>{children}</div>;
 }
 function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${on ? "bg-accent text-accent-ink" : "bg-surface-2 text-text-muted"}`}>{children}</button>;
+  return <button onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-xs font-bold ${on ? "border-ink bg-orange text-ink" : "border-navy-line bg-transparent text-text-muted"}`}>{children}</button>;
 }
 function PlayerGrid({ players, selected, onSelect }: { players: Player[]; selected: string | null; onSelect: (id: string) => void }) {
   return (
     <div className="grid grid-cols-2 gap-1.5">
       {players.map((p) => (
-        <button key={p.id} onClick={() => onSelect(p.id)} className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm ${selected === p.id ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
-          <span className="tnum w-5 text-center text-xs font-bold opacity-70">{p.shirtNumber}</span>
+        <button key={p.id} onClick={() => onSelect(p.id)} className={`flex items-center gap-2 rounded-[16px] border-2 px-2.5 py-2 text-left text-sm ${selected === p.id ? "border-ink bg-orange text-ink font-bold" : "border-navy-line bg-transparent text-text"}`}>
+          <span className="tnum w-5 text-center text-xs font-black opacity-70">{p.shirtNumber}</span>
           <span className="truncate">{p.displayName}</span>
         </button>
       ))}
@@ -294,9 +294,9 @@ function MinuteField({ min, setMin }: { min: number; setMin: (n: number) => void
   return (
     <Field label="Minute">
       <div className="flex items-center gap-2">
-        <button onClick={() => setMin(Math.max(0, min - 1))} className="h-9 w-9 rounded-md bg-surface-2 text-lg font-bold">−</button>
-        <input type="number" value={min} onChange={(e) => setMin(Math.max(0, Number(e.target.value)))} className="tnum h-9 w-16 rounded-md border border-line-strong bg-surface-2 text-center text-sm" />
-        <button onClick={() => setMin(min + 1)} className="h-9 w-9 rounded-md bg-surface-2 text-lg font-bold">+</button>
+        <button onClick={() => setMin(Math.max(0, min - 1))} className="hx-step">−</button>
+        <input type="number" value={min} onChange={(e) => setMin(Math.max(0, Number(e.target.value)))} className="tnum h-12 w-16 rounded-[16px] border-2 border-navy-line bg-transparent text-center text-base font-bold" />
+        <button onClick={() => setMin(min + 1)} className="hx-step">+</button>
       </div>
     </Field>
   );
@@ -304,8 +304,8 @@ function MinuteField({ min, setMin }: { min: number; setMin: (n: number) => void
 function ConfirmRow({ disabled, onConfirm, onClose }: { disabled: boolean; onConfirm: () => void; onClose: () => void }) {
   return (
     <div className="flex gap-2 pt-1">
-      <button onClick={onClose} className="flex-1 rounded-md bg-surface-2 py-2.5 text-sm font-semibold text-text-muted">Cancel</button>
-      <button onClick={onConfirm} disabled={disabled} className="flex-1 rounded-md bg-accent py-2.5 text-sm font-bold text-accent-ink disabled:opacity-50">Record</button>
+      <button onClick={onClose} className="flex-1 rounded-[24px] border-2 border-navy-line py-3 text-sm font-bold text-text-muted">Cancel</button>
+      <button onClick={onConfirm} disabled={disabled} className="flex-1 rounded-[24px] border-[3px] border-ink bg-orange py-3 text-sm font-black text-ink disabled:opacity-50">Record</button>
     </div>
   );
 }

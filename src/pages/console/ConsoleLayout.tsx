@@ -8,20 +8,20 @@ export function ConsoleLayout() {
   const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-bg text-text">
-      <header className="sticky top-0 z-30 border-b border-border bg-bg-elevated/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b-[3px] border-ink bg-surface">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
           <Link to="/console" className="flex items-center gap-2">
             <img src={asset("brand/logos/icon.svg")} alt="" className="h-7 w-7" />
-            <span className="text-sm font-bold">Match console</span>
+            <span className="text-sm font-black uppercase tracking-wide">Match console</span>
           </Link>
           <div className="flex items-center gap-3">
             {user && (
               <div className="text-right leading-tight">
-                <div className="text-xs font-semibold">{user.displayName}</div>
-                <div className="text-[10px] text-text-faint">{ROLE_LABEL[user.role]}</div>
+                <div className="text-xs font-bold">{user.displayName}</div>
+                <div className="text-[10px] text-text-muted">{ROLE_LABEL[user.role]}</div>
               </div>
             )}
-            <button onClick={async () => { await signOut(); navigate("/sign-in"); }} className="rounded-full bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-text-muted hover:text-text">
+            <button onClick={async () => { await signOut(); navigate("/sign-in"); }} className="rounded-full border-2 border-navy-line px-3 py-1.5 text-xs font-bold text-text hover:bg-navy-line">
               Sign out
             </button>
           </div>

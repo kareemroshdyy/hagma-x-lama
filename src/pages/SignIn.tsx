@@ -40,12 +40,12 @@ export default function SignIn() {
         <img src={asset("brand/logos/lockup-on-light.svg")} alt="Hagma x Lama" className="logo-light h-10 w-auto" />
       </div>
 
-      <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-5">
-        <h1 className="display text-2xl">Staff sign-in</h1>
+      <div className="rounded-[30px] border-[3px] border-ink bg-surface p-6">
+        <h1 className="display text-2xl uppercase text-accent">Staff sign-in</h1>
         <p className="mt-1 text-sm text-text-muted">Match officials and organizers sign in here.</p>
 
-        {denied && <p className="mt-3 rounded-md bg-warn/15 px-3 py-2 text-xs text-warn">That account doesn&apos;t have access to this area.</p>}
-        {error && <p className="mt-3 rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{error}</p>}
+        {denied && <p className="mt-3 rounded-[14px] border-2 border-ink bg-mustard px-3 py-2 text-xs font-bold text-ink">That account doesn&apos;t have access to this area.</p>}
+        {error && <p className="mt-3 rounded-[14px] border-2 border-ink bg-loss px-3 py-2 text-xs font-bold text-ink">{error}</p>}
 
         <form onSubmit={submit} className="mt-4 space-y-3">
           <Field label="Email">
@@ -54,7 +54,7 @@ export default function SignIn() {
           <Field label="Password">
             <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={input} placeholder="••••••••" />
           </Field>
-          <button type="submit" disabled={pending} className="w-full rounded-full bg-accent px-4 py-2.5 text-sm font-bold text-accent-ink disabled:opacity-60">
+          <button type="submit" disabled={pending} className="hx-btn hx-btn-orange w-full disabled:opacity-60">
             {pending ? "Signing in…" : "Sign in"}
           </button>
         </form>
@@ -74,7 +74,7 @@ export default function SignIn() {
   );
 }
 
-const input = "w-full rounded-md border border-line-strong bg-surface-2 px-3 py-2.5 text-sm outline-none focus:border-accent";
+const input = "w-full rounded-[14px] border-2 border-navy-line bg-transparent px-3 py-2.5 text-sm outline-none focus:border-accent";
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
@@ -84,5 +84,5 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 function Demo({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" onClick={onClick} className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium hover:text-accent-text">{children}</button>;
+  return <button type="button" onClick={onClick} className="rounded-full border-2 border-navy-line px-3 py-1 text-xs font-bold hover:bg-navy-line">{children}</button>;
 }

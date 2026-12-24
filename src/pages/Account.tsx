@@ -4,7 +4,7 @@ import { PageShell } from "@/components/site/PageShell";
 
 export default function Account() {
   return (
-    <PageShell color="mustard" title="Account">
+    <PageShell color="mustard" width="reading" title="Account">
       <Card className="p-5 text-center">
         <p className="text-sm font-medium">Fan sign-in is coming next</p>
         <p className="mx-auto mt-2 max-w-sm text-sm text-text-muted">

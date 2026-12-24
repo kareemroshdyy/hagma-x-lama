@@ -41,7 +41,7 @@ export function Results() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="display text-3xl">Results</h1>
+        <h1 className="display text-3xl uppercase text-accent">Results</h1>
         <p className="mt-1 text-sm text-text-muted">Reopen a final match to correct it — tables, stats and fan points recalculate from the events automatically.</p>
       </div>
       {err && <div className="rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{err}</div>}
@@ -62,7 +62,7 @@ export function Results() {
               </div>
               <div className="mt-2.5 flex justify-end gap-2">
                 <Link to={`/console/match/${r.matchId}`} className="rounded-full border border-line-strong bg-surface-2 px-3 py-1.5 text-xs font-semibold">Open in console</Link>
-                {r.status === "finished" && <button onClick={() => reopen(r.matchId)} disabled={busy} className="rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-accent-ink disabled:opacity-60">Reopen to correct</button>}
+                {r.status === "finished" && <button onClick={() => reopen(r.matchId)} disabled={busy} className="rounded-full border-2 border-ink bg-accent px-3 py-1.5 text-xs font-black text-ink disabled:opacity-60">Reopen to correct</button>}
               </div>
             </div>
           ))}

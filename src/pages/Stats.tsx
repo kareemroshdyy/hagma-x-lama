@@ -31,7 +31,7 @@ export default function Stats() {
     .slice(0, 25);
 
   return (
-    <PageShell color="cream" title="Stats">
+    <PageShell color="cream" width="reading" title="Stats">
       <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
         {METRICS.map((m) => {
           const on = m.key === active.key;

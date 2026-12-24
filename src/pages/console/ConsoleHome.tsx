@@ -26,13 +26,13 @@ export function ConsoleHome() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="display text-2xl">Your matches</h1>
+        <h1 className="display text-3xl" style={{ color: "var(--accent)", textTransform: "uppercase" }}>Your matches</h1>
         <p className="mt-1 text-sm text-text-muted">
           {user && isOrganizer(user.role) ? "Every match in the tournament." : "Only the matches assigned to you."}
         </p>
       </div>
       {rows.length === 0 && (
-        <div className="rounded-[var(--radius)] border border-dashed border-border px-5 py-10 text-center text-sm text-text-faint">No matches assigned to you yet.</div>
+        <div className="rounded-[24px] border-[3px] border-dashed border-navy-line px-5 py-10 text-center text-sm text-text-muted">No matches assigned to you yet.</div>
       )}
       {live.length > 0 && <Section title="Live" items={live} tone="live" />}
       {upcoming.length > 0 && <Section title="Up next" items={upcoming} />}
@@ -44,13 +44,13 @@ export function ConsoleHome() {
 function Section({ title, items, tone, dim }: { title: string; items: Row[]; tone?: "live"; dim?: boolean }) {
   return (
     <section>
-      <h2 className="u-label mb-2 text-xs text-text-faint">{title}</h2>
+      <h2 className="hx-h mb-2" style={{ fontSize: 18 }}>{title}</h2>
       <div className="space-y-2">
         {items.map(({ match, home, away }) => (
-          <Link key={match.id} to={`/console/match/${match.id}`} className={`block rounded-[var(--radius)] border border-border bg-surface p-3 hover:bg-surface-2/60 ${dim ? "opacity-70" : ""}`}>
-            <div className="u-label mb-2 flex items-center justify-between text-[11px] text-text-faint">
+          <Link key={match.id} to={`/console/match/${match.id}`} className={`block rounded-[24px] border-2 border-navy-line bg-surface p-3.5 hover:border-line-strong ${dim ? "opacity-70" : ""}`}>
+            <div className="u-label mb-2 flex items-center justify-between text-[11px] text-text-muted">
               <span>{match.label}{match.group ? ` · Group ${match.group}` : ""}</span>
-              {tone === "live" ? <span className="inline-flex items-center gap-1 text-live"><span className="live-dot" /> LIVE</span> : <span>{kickoffDay(match.kickoff)} {kickoffTime(match.kickoff)}</span>}
+              {tone === "live" ? <span className="inline-flex items-center gap-1 font-black text-live"><span className="live-dot" /> LIVE</span> : <span>{kickoffDay(match.kickoff)} {kickoffTime(match.kickoff)}</span>}
             </div>
             <div className="flex items-center justify-between">
               <div className="flex flex-1 items-center gap-2"><TeamCrest team={home} size={28} /><span className="truncate text-sm font-semibold">{home.name}</span></div>

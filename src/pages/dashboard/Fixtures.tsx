@@ -26,7 +26,7 @@ export function Fixtures() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="display text-3xl">Fixtures</h1>
+        <h1 className="display text-3xl uppercase text-accent">Fixtures</h1>
         <p className="mt-1 text-sm text-text-muted">Assign an official to each match. {conflicts > 0 && <span className="text-warn">{conflicts} double-booking{conflicts === 1 ? "" : "s"} to resolve.</span>}</p>
       </div>
       {err && <div className="rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{err}</div>}

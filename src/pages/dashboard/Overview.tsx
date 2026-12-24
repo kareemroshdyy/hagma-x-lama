@@ -19,7 +19,7 @@ export function Overview() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="display text-3xl">What needs attention</h1>
+        <h1 className="display text-3xl uppercase text-accent">What needs attention</h1>
         <p className="mt-1 text-sm text-text-muted">A snapshot of the tournament today.</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

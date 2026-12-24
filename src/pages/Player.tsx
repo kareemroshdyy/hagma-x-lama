@@ -43,6 +43,7 @@ export default function Player() {
   return (
     <PageShell
       color="mustard"
+      width="reading"
       title={player.displayName}
       eyebrow={eyebrow}
       cover={<div style={{ paddingTop: 6 }}><Avatar name={player.displayName} /></div>}

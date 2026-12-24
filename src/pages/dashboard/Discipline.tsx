@@ -12,7 +12,7 @@ export function Discipline() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="display text-3xl">Discipline</h1>
+        <h1 className="display text-3xl uppercase text-accent">Discipline</h1>
         <p className="mt-1 text-sm text-text-muted">Suspensions are listed automatically from cards — a red card, or two yellows in different matches, means a one-match ban.</p>
       </div>
       {suspended.length > 0 && (

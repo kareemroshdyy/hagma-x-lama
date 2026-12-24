@@ -59,7 +59,7 @@ export default function Matches() {
           [...byDay.entries()].map(([day, dayMatches]) => (
             <section key={day} className="flex flex-col gap-3">
               <h2 className="hx-h" style={{ fontSize: 18, lineHeight: "22px" }}>{day}</h2>
-              <div className="flex flex-col gap-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {buildMatchViews(d, dayMatches).map((v) => <MatchCard key={v.match.id} view={v} />)}
               </div>
             </section>

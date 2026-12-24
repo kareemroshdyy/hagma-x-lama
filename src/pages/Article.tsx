@@ -22,6 +22,7 @@ export default function Article() {
   return (
     <PageShell
       color="cream"
+      width="reading"
       cover={<Link to="/news" className="inline-block pt-1 text-sm font-bold" style={{ color: "var(--brick)" }}>← News</Link>}
     >
       <div className="h-36 w-full" style={{ borderRadius: "var(--radius-panel)", border: "3px solid var(--ink)", background: `url(${asset("brand/graphics/pattern-cream.svg")}) center / 150px 150px, var(--cream)` }} />

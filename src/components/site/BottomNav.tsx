@@ -11,10 +11,10 @@ const NAV = [
 export function BottomNav() {
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40"
+      className="fixed inset-x-0 bottom-0 z-40 lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <nav aria-label="Main" className="hx-nav hx-col">
+      <nav aria-label="Main" className="hx-nav hx-inner">
         {NAV.map((item) => {
           const Icon = item.icon;
           return (

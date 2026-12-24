@@ -33,7 +33,7 @@ export default function Play() {
     });
 
   return (
-    <PageShell color="orange" title="Play" eyebrow="Free to play · no stakes">
+    <PageShell color="orange" width="reading" title="Play" eyebrow="Free to play · no stakes">
       <section>
         <h2 className="hx-h mb-3">Score predictions</h2>
         <div className="space-y-2.5">

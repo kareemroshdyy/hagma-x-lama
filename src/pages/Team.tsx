@@ -31,6 +31,7 @@ export default function Team() {
   return (
     <PageShell
       color="sky"
+      width="reading"
       title={team.name}
       eyebrow={groupLine}
       cover={<div style={{ paddingTop: 6 }}><TeamCrest team={team} size={72} /></div>}
