@@ -7,7 +7,8 @@ import { saveArticle, type ArticleInput } from "@/lib/dashboard-actions";
 import type { Article } from "@/lib/types";
 
 const CATEGORIES = ["news", "report", "preview", "feature"];
-const inputCls = "w-full rounded-md border border-line-strong bg-surface-2 px-3 py-2.5 text-sm outline-none focus:border-accent";
+const inputCls = "w-full rounded-[12px] px-3 py-2.5 text-sm outline-none";
+const inputStyle = { background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" };
 
 export function ArticleEdit() {
   const { id } = useParams();
@@ -55,35 +56,38 @@ export function ArticleEdit() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <Link to="/dashboard/news" className="text-xs font-medium text-accent-text">← News</Link>
-      <h1 className="display text-3xl uppercase text-accent">{id ? "Edit article" : "Write news"}</h1>
-      {err && <div className="rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{err}</div>}
+    <div className="mx-auto flex max-w-2xl flex-col gap-4" style={{ color: "var(--text)" }}>
+      <Link to="/dashboard/news" className="text-xs font-bold" style={{ color: "var(--orange)" }}>← News</Link>
+      <h1 className="m-0 text-2xl font-black">{id ? "Edit article" : "Write article"}</h1>
+      {err && <div className="rounded-[14px] px-3 py-2.5 text-xs font-bold" style={{ background: "var(--live)", color: "var(--text)" }}>{err}</div>}
 
-      <Field label="Title"><input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} placeholder="Headline" /></Field>
+      <Field label="Title"><input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} style={inputStyle} placeholder="Headline" /></Field>
       <Field label="Category">
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
+        <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} style={inputStyle}>
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </Field>
-      <Field label="Excerpt"><textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={2} className={inputCls} placeholder="One or two sentences shown in the list." /></Field>
-      <Field label="Body"><textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className={inputCls} placeholder="Write the article. Blank lines separate paragraphs." /></Field>
+      <Field label="Excerpt"><textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={2} className={inputCls} style={inputStyle} placeholder="One or two sentences shown in the list." /></Field>
+      <Field label="Story"><textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className={inputCls} style={inputStyle} placeholder="Write the article. Blank lines separate paragraphs." /></Field>
       <Field label="Linked teams (shown on their pages)">
         <div className="flex flex-wrap gap-2">
-          {teams.map((t) => (
-            <button key={t.id} type="button" onClick={() => toggleTeam(t.id)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${linkedTeamIds.includes(t.id) ? "bg-accent text-accent-ink" : "bg-surface-2 text-text-muted"}`}>{t.name}</button>
-          ))}
+          {teams.map((t) => {
+            const on = linkedTeamIds.includes(t.id);
+            return (
+              <button key={t.id} type="button" onClick={() => toggleTeam(t.id)}
+                className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: on ? "var(--orange)" : "var(--raised)", color: on ? "var(--ink)" : "var(--muted-on-navy)" }}>{t.name}</button>
+            );
+          })}
         </div>
       </Field>
       <div className="flex gap-2 pt-1">
-        <button onClick={() => navigate("/dashboard/news")} className="rounded-full bg-surface-2 px-4 py-2.5 text-sm font-semibold text-text-muted">Cancel</button>
-        <button onClick={save} disabled={busy} className="rounded-full border-[3px] border-ink bg-accent px-5 py-2.5 text-sm font-black text-ink disabled:opacity-60">{busy ? "Saving…" : "Save draft"}</button>
+        <button onClick={() => navigate("/dashboard/news")} className="rounded-full px-4 py-2.5 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--muted-on-navy)" }}>Cancel</button>
+        <button onClick={save} disabled={busy} className="rounded-full px-5 py-2.5 text-sm font-black disabled:opacity-60" style={{ background: "var(--orange)", color: "var(--ink)" }}>{busy ? "Saving…" : "Save draft"}</button>
       </div>
     </div>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div><label className="mb-1.5 block text-xs font-semibold text-text-muted">{label}</label>{children}</div>;
+  return <div><label className="mb-1.5 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>{label}</label>{children}</div>;
 }

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { TeamCrest } from "@/components/crest";
+import { Kit } from "@/components/site/Kit";
 import { PageLoader } from "@/components/site/PageLoader";
 import { kickoffDay, kickoffTime } from "@/lib/format";
 import { assignOfficial } from "@/lib/dashboard-actions";
 import { fetchFixtures, fetchOfficials, type FixtureRow, type Official } from "@/lib/dashboard-queries";
+import { DashPage, Banner, Table, Th, Td, Chip } from "./dash";
 
 export function Fixtures() {
   const [fixtures, setFixtures] = useState<FixtureRow[] | null>(null);
@@ -24,36 +25,31 @@ export function Fixtures() {
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="display text-3xl uppercase text-accent">Fixtures</h1>
-        <p className="mt-1 text-sm text-text-muted">Assign an official to each match. {conflicts > 0 && <span className="text-warn">{conflicts} double-booking{conflicts === 1 ? "" : "s"} to resolve.</span>}</p>
-      </div>
-      {err && <div className="rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{err}</div>}
-      <div className="space-y-2">
+    <DashPage title="Fixtures" subtitle="Assign an official to each match.">
+      {conflicts > 0 && <Banner>{conflicts} double-booking{conflicts === 1 ? "" : "s"} to resolve — a team, pitch or official clashes at a kick-off.</Banner>}
+      {err && <Banner tone="error">{err}</Banner>}
+      <Table head={<><Th>Match</Th><Th className="hidden sm:table-cell">Round</Th><Th>Date and time</Th><Th className="hidden md:table-cell">Pitch</Th><Th>Official</Th></>}>
         {fixtures.map(({ match, home, away, conflict }) => (
-          <div key={match.id} className={`rounded-[var(--radius)] border bg-surface p-3 ${conflict ? "border-warn/50" : "border-border"}`}>
-            <div className="u-label mb-2 flex items-center justify-between text-[10px] text-text-faint">
-              <span>{match.label}{match.group ? ` · Group ${match.group}` : ""} · {match.pitch}</span>
-              <span>{kickoffDay(match.kickoff)} {kickoffTime(match.kickoff)}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex flex-1 items-center gap-2"><TeamCrest team={home} size={24} /><span className="truncate text-sm font-medium">{home.name}</span></div>
-              <span className="text-xs text-text-faint">vs</span>
-              <div className="flex flex-1 items-center justify-end gap-2"><span className="truncate text-sm font-medium">{away.name}</span><TeamCrest team={away} size={24} /></div>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between gap-2">
-              <label className="text-[11px] font-semibold text-text-muted">Official</label>
+          <tr key={match.id} style={conflict ? { background: "rgba(245,156,36,.08)" } : undefined}>
+            <Td>
+              <div className="flex items-center gap-2"><Kit team={home} size={20} /><span className="truncate font-semibold">{home.shortName}</span>
+                <span style={{ color: "var(--muted-on-navy)" }}>v</span>
+                <Kit team={away} size={20} /><span className="truncate font-semibold">{away.shortName}</span></div>
+              {conflict && <div className="mt-1"><Chip tone="warn">Clash</Chip></div>}
+            </Td>
+            <Td className="hidden whitespace-nowrap sm:table-cell" >{match.label}</Td>
+            <Td className="whitespace-nowrap">{kickoffDay(match.kickoff)}, {kickoffTime(match.kickoff)}</Td>
+            <Td className="hidden md:table-cell">{match.pitch}</Td>
+            <Td>
               <select defaultValue={match.officialId ?? ""} onChange={(e) => onAssign(match.id, e.target.value)} disabled={busy || match.status !== "scheduled"}
-                className="rounded-md border border-line-strong bg-surface-2 px-2.5 py-1.5 text-sm outline-none disabled:opacity-60">
-                <option value="">— Unassigned —</option>
+                className="rounded-[10px] px-2.5 py-1.5 text-sm outline-none disabled:opacity-60" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }}>
+                <option value="">— Nobody yet —</option>
                 {officials.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
               </select>
-            </div>
-            {conflict && <p className="mt-2 rounded bg-warn/10 px-2 py-1 text-[11px] text-warn">⚠ Double-booked: a team, pitch or official clashes at this kick-off.</p>}
-          </div>
+            </Td>
+          </tr>
         ))}
-      </div>
-    </div>
+      </Table>
+    </DashPage>
   );
 }

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { TeamCrest } from "@/components/crest";
+import { useNavigate } from "react-router-dom";
+import { Kit } from "@/components/site/Kit";
 import { PageLoader } from "@/components/site/PageLoader";
 import { matchScore } from "@/lib/compute";
 import { getDataset } from "@/lib/queries";
 import { teamById } from "@/lib/dataset";
 import { byKickoff } from "@/lib/views";
 import { reopenMatch } from "@/lib/dashboard-actions";
+import { DashPage, Banner, Table, Th, Td, Chip, GhostBtn, PrimaryBtn } from "./dash";
 
 interface Row {
   matchId: string; label: string; group: string | null; status: string;
@@ -39,35 +40,31 @@ export function Results() {
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="display text-3xl uppercase text-accent">Results</h1>
-        <p className="mt-1 text-sm text-text-muted">Reopen a final match to correct it — tables, stats and fan points recalculate from the events automatically.</p>
-      </div>
-      {err && <div className="rounded-md bg-loss/15 px-3 py-2 text-xs text-loss">{err}</div>}
+    <DashPage title="Results" subtitle="Reopen a final match to correct it — tables, stats and fan points recalculate from the events automatically.">
+      {err && <Banner tone="error">{err}</Banner>}
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-text-faint">No played matches yet.</p>
+        <p className="rounded-[16px] px-3 py-6 text-center text-sm" style={{ background: "var(--panel)", color: "var(--muted-on-navy)" }}>No played matches yet.</p>
       ) : (
-        <div className="space-y-2">
+        <Table head={<><Th>Match</Th><Th>Score</Th><Th className="hidden sm:table-cell">Status</Th><Th className="text-end">Action</Th></>}>
           {rows.map((r) => (
-            <div key={r.matchId} className="rounded-[var(--radius)] border border-border bg-surface p-3">
-              <div className="u-label mb-2 flex items-center justify-between text-[10px] text-text-faint">
-                <span>{r.label}{r.group ? ` · Grp ${r.group}` : ""}</span>
-                <span className={r.status === "live" ? "text-live" : ""}>{r.status === "live" ? "LIVE" : "Full time"}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="flex flex-1 items-center gap-2">{r.home && <TeamCrest team={r.home} size={24} />}<span className="truncate text-sm font-medium">{r.home?.name}</span></div>
-                <span className="tnum text-lg font-bold">{r.hs}-{r.as}</span>
-                <div className="flex flex-1 items-center justify-end gap-2"><span className="truncate text-sm font-medium">{r.away?.name}</span>{r.away && <TeamCrest team={r.away} size={24} />}</div>
-              </div>
-              <div className="mt-2.5 flex justify-end gap-2">
-                <Link to={`/console/match/${r.matchId}`} className="rounded-full border border-line-strong bg-surface-2 px-3 py-1.5 text-xs font-semibold">Open in console</Link>
-                {r.status === "finished" && <button onClick={() => reopen(r.matchId)} disabled={busy} className="rounded-full border-2 border-ink bg-accent px-3 py-1.5 text-xs font-black text-ink disabled:opacity-60">Reopen to correct</button>}
-              </div>
-            </div>
+            <tr key={r.matchId}>
+              <Td>
+                <div className="flex items-center gap-2">{r.home && <Kit team={r.home} size={20} />}<span className="truncate font-semibold">{r.home?.shortName}</span>
+                  <span style={{ color: "var(--muted-on-navy)" }}>v</span>
+                  {r.away && <Kit team={r.away} size={20} />}<span className="truncate font-semibold">{r.away?.shortName}</span></div>
+              </Td>
+              <Td className="tnum whitespace-nowrap text-base font-black">{r.hs}-{r.as}</Td>
+              <Td className="hidden sm:table-cell">{r.status === "live" ? <Chip tone="live">Live</Chip> : <Chip tone="mute">Final</Chip>}</Td>
+              <Td>
+                <div className="flex justify-end gap-2">
+                  <GhostBtn to={`/console/match/${r.matchId}`}>Open in console</GhostBtn>
+                  {r.status === "finished" && <PrimaryBtn onClick={() => reopen(r.matchId)} disabled={busy}>Reopen</PrimaryBtn>}
+                </div>
+              </Td>
+            </tr>
           ))}
-        </div>
+        </Table>
       )}
-    </div>
+    </DashPage>
   );
 }

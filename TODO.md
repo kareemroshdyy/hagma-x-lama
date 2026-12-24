@@ -42,12 +42,16 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
    Arabic mode).
 5. **Shoot-out match view** (depends on #4 producing kick data): ET score,
    shoot-out score, kick-by-kick, "keep out of score/scorers", next match.
-6. **Organizer dashboard** — match `organizer-dashboard/` designs AND add R1:
-   Today, Fixtures create, Group draw, Schedule, Results correct w/ reason +
-   recalc, Discipline + override, Teams add, Squad, Import (template), News list
-   + Article editor (both languages), Accounts invite/revoke (never remove last
-   owner), Settings (owner-only, lock rules at first kick-off), **immutable
-   Audit log**.
+6. **Organizer dashboard** — reskinned to `organizer-dashboard/` designs: orange
+   bar (+ "See the site"), left sidebar with the full section list, flat tables.
+   Today (needs-attention counts + quick actions), Fixtures (assign officials +
+   clash banner), Results (reopen to correct), Teams (group filter), Discipline,
+   News list + Article editor. Existing actions kept. ✅ core done.
+   Still to build (sidebar sections are placeholders for now): Group draw,
+   Schedule, Teams add / Squad / Import, Discipline override, Accounts
+   invite/revoke, Settings (lock rules at first kick-off), immutable Audit log,
+   results-correct reason, article second-language + preview. Dashboard i18n not
+   wired yet (English only).
 7. **Staff sign-in** screen to match; 2-step sign-in for owner/organizers.
 8. **Fan auth + fan games (R1)**: Fan sign-in (Google / email link), Score
    predictions (functional, server-side lock), Leaderboard, Player-of-the-match

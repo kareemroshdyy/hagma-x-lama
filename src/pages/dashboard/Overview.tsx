@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageLoader } from "@/components/site/PageLoader";
 import { fetchOverview } from "@/lib/dashboard-queries";
+import { DashPage, GhostBtn } from "./dash";
 
 export function Overview() {
   const [o, setO] = useState<Awaited<ReturnType<typeof fetchOverview>> | null>(null);
   useEffect(() => { fetchOverview().then(setO); }, []);
   if (!o) return <PageLoader />;
 
+  const needs = o.unassigned + o.suspensions + o.draftNews;
   const cards = [
     { label: "Live now", value: o.live, href: "/dashboard/results", tone: o.live > 0 ? "live" : "" },
     { label: "Today's fixtures", value: o.todayScheduled, href: "/dashboard/fixtures", tone: "" },
@@ -17,32 +19,24 @@ export function Overview() {
   ];
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="display text-3xl uppercase text-accent">What needs attention</h1>
-        <p className="mt-1 text-sm text-text-muted">A snapshot of the tournament today.</p>
-      </div>
+    <DashPage title="Today" subtitle={needs > 0 ? `${needs} thing${needs === 1 ? "" : "s"} need you.` : "Everything is up to date."}>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {cards.map((c) => (
-          <Link key={c.label} to={c.href} className="rounded-[var(--radius)] border border-border bg-surface p-4 hover:bg-surface-2/60">
-            <div className={`tnum text-3xl font-extrabold ${c.tone === "warn" ? "text-warn" : c.tone === "live" ? "text-live" : "text-text"}`}>{c.value}</div>
-            <div className="mt-1 text-xs text-text-muted">{c.label}</div>
+          <Link key={c.label} to={c.href} className="rounded-[16px] p-4" style={{ background: "var(--panel)" }}>
+            <div className="tnum text-3xl font-black" style={{ color: c.tone === "warn" ? "var(--orange)" : c.tone === "live" ? "var(--live)" : "var(--text)" }}>{c.value}</div>
+            <div className="mt-1 text-xs" style={{ color: "var(--muted-on-navy)" }}>{c.label}</div>
           </Link>
         ))}
       </div>
       <section>
-        <h2 className="mb-2 text-sm font-semibold">Quick actions</h2>
+        <h2 className="mb-2 text-xs font-black uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>Quick actions</h2>
         <div className="flex flex-wrap gap-2">
-          <Action href="/dashboard/fixtures" label="Assign officials" />
-          <Action href="/dashboard/news/new" label="Write news" />
-          <Action href="/dashboard/results" label="Correct a result" />
-          <Action href="/dashboard/discipline" label="Review discipline" />
+          <GhostBtn to="/dashboard/fixtures">Assign officials</GhostBtn>
+          <GhostBtn to="/dashboard/news/new">Write news</GhostBtn>
+          <GhostBtn to="/dashboard/results">Correct a result</GhostBtn>
+          <GhostBtn to="/dashboard/discipline">Review discipline</GhostBtn>
         </div>
       </section>
-    </div>
+    </DashPage>
   );
-}
-
-function Action({ href, label }: { href: string; label: string }) {
-  return <Link to={href} className="rounded-full border border-line-strong bg-surface-2 px-3.5 py-2 text-sm font-semibold hover:text-accent-text">{label}</Link>;
 }

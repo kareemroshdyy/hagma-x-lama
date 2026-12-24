@@ -1,57 +1,54 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, isOrganizer, type AppRole } from "@/lib/roles";
-import { asset } from "@/lib/asset";
+
+const NAV: { to: string; label: string; end?: boolean; orgOnly?: boolean }[] = [
+  { to: "/dashboard", label: "Today", end: true },
+  { to: "/dashboard/fixtures", label: "Fixtures", orgOnly: true },
+  { to: "/dashboard/results", label: "Results", orgOnly: true },
+  { to: "/dashboard/teams", label: "Teams", orgOnly: true },
+  { to: "/dashboard/news", label: "News" },
+  { to: "/dashboard/discipline", label: "Discipline", orgOnly: true },
+  { to: "/dashboard/alerts", label: "Alerts", orgOnly: true },
+  { to: "/dashboard/sponsors", label: "Sponsors", orgOnly: true },
+  { to: "/dashboard/reports", label: "Reports", orgOnly: true },
+  { to: "/dashboard/accounts", label: "Accounts", orgOnly: true },
+  { to: "/dashboard/settings", label: "Settings", orgOnly: true },
+  { to: "/dashboard/audit", label: "Audit log", orgOnly: true },
+];
 
 export function DashLayout() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const items = NAV.filter((i) => !i.orgOnly || isOrganizer((user?.role ?? "fan") as AppRole));
+
   return (
-    <div className="min-h-screen bg-bg text-text">
-      <header className="sticky top-0 z-30 border-b-[3px] border-ink bg-surface">
-        <div className="mx-auto max-w-5xl px-4">
-          <div className="flex h-14 items-center justify-between">
-            <Link to="/dashboard" className="flex items-center gap-2">
-              <img src={asset("brand/logos/icon.svg")} alt="" className="h-7 w-7" />
-              <span className="text-sm font-black uppercase tracking-wide">Organizer dashboard</span>
-            </Link>
-            <div className="flex items-center gap-3">
-              {user && (
-                <div className="text-right leading-tight">
-                  <div className="text-xs font-bold">{user.displayName}</div>
-                  <div className="text-[10px] text-text-muted">{ROLE_LABEL[user.role]}</div>
-                </div>
-              )}
-              <button onClick={async () => { await signOut(); navigate("/sign-in"); }} className="rounded-full border-2 border-navy-line px-3 py-1.5 text-xs font-bold text-text hover:bg-navy-line">
-                Sign out
-              </button>
-            </div>
+    <div className="min-h-screen" style={{ background: "var(--ground)", color: "var(--text)" }}>
+      <header className="sticky top-0 z-30" style={{ background: "var(--orange)" }}>
+        <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-3 px-4">
+          <Link to="/dashboard" className="text-sm font-black" style={{ color: "var(--ink)" }}>Organizer dashboard</Link>
+          <Link to="/" className="rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: "rgba(28,52,71,.14)", color: "var(--ink)" }}>See the site</Link>
+          <div className="ms-auto flex items-center gap-3">
+            {user && <span className="text-xs font-bold" style={{ color: "var(--ink)" }}>{user.displayName}, {ROLE_LABEL[user.role]}</span>}
+            <button onClick={async () => { await signOut(); navigate("/sign-in"); }} className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: "var(--ink)", color: "var(--text)" }}>Sign out</button>
           </div>
-          <DashNav role={user?.role ?? "fan"} />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl px-4 py-5"><Outlet /></main>
-    </div>
-  );
-}
 
-function DashNav({ role }: { role: AppRole }) {
-  const items = [
-    { to: "/dashboard", label: "Overview", end: true, orgOnly: false },
-    { to: "/dashboard/fixtures", label: "Fixtures", orgOnly: true },
-    { to: "/dashboard/results", label: "Results", orgOnly: true },
-    { to: "/dashboard/teams", label: "Teams", orgOnly: true },
-    { to: "/dashboard/discipline", label: "Discipline", orgOnly: true },
-    { to: "/dashboard/news", label: "News", orgOnly: false },
-  ].filter((i) => !i.orgOnly || isOrganizer(role));
-  return (
-    <nav className="no-scrollbar -mb-[3px] flex gap-1 overflow-x-auto">
-      {items.map((i) => (
-        <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) =>
-          `shrink-0 border-b-[3px] px-3 py-2.5 text-sm font-bold ${isActive ? "border-orange text-accent" : "border-transparent text-text-muted hover:text-text"}`}>
-          {i.label}
-        </NavLink>
-      ))}
-    </nav>
+      <div className="mx-auto grid max-w-[1120px] gap-4 px-4 py-4 lg:grid-cols-[200px_1fr]">
+        <aside className="lg:sticky lg:top-[72px] lg:self-start">
+          <nav className="no-scrollbar flex gap-1 overflow-x-auto lg:flex-col" aria-label="Dashboard">
+            {items.map((i) => (
+              <NavLink key={i.to} to={i.to} end={i.end}
+                className="shrink-0 rounded-[12px] px-3 py-2 text-sm font-bold"
+                style={({ isActive }) => ({ background: isActive ? "var(--panel)" : "transparent", color: isActive ? "var(--orange)" : "var(--muted-on-navy)" })}>
+                {i.label}
+              </NavLink>
+            ))}
+          </nav>
+        </aside>
+        <main className="min-w-0"><Outlet /></main>
+      </div>
+    </div>
   );
 }
