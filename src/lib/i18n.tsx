@@ -60,6 +60,7 @@ const EXTRA: Record<string, string> = {
   "Qualifies for the knockouts": "يتأهّل للإقصائيات",
   "Top 8 go through": "أول 8 يتأهّلوا",
   "Top 8 go to the round of 16": "أول 8 يروحوا دور الـ16",
+  "Each team plays 4 group matches. Live scores are counted.": "كل فريق بيلعب 4 ماتشات في المجموعة. النتايج المباشرة بتتحسب.",
   "table": "ترتيب",
   "Level on points?": "متساويين في النقاط؟",
   "Goal difference, then goals scored, most wins, fewest cards, and last a draw.":
