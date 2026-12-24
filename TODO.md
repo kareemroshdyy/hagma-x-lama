@@ -20,8 +20,8 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
 
 ## Remaining — do in this order
 
-1. **Champion / Home-after-the-final** page (replaces Home when the Final is
-   approved: final score, winners' path, awards, best predictor, photos).
+1. ~~**Champion / Home-after-the-final** page~~ ✅ done (`/champion`; shows on
+   Home when the final is decided). Photos + best-predictor pending fan data.
 2. **Bespoke laptop layouts** for the pages that currently only widen: News,
    Article, Play, Bracket, Account, legal, and special/insight screens
    (match `Lap*` designs).
@@ -73,4 +73,5 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
 - Play page headings → match `Play.html`.
 - Hero cloth banner fidelity (currently a two-tone strip).
 - Remove the old `TeamCrest`/`Jersey` once every usage is on `Kit`.
-- Route the already-built `Scenarios.tsx` ("What teams need").
+- ~~Route the already-built `Scenarios.tsx` ("What teams need").~~ ✅ done
+  (`/scenarios`, flat design, linked from Table + Home sidebar).

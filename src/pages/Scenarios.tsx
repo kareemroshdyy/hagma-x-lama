@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
-import { TeamCrest } from "@/components/crest";
+import { Kit } from "@/components/site/Kit";
 import { FormDots } from "@/components/ui";
-import { PageShell } from "@/components/site/PageShell";
-import { PatternBand } from "@/components/site/PatternBand";
+import { WebPage, GroupSwitch } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
 import { standings } from "@/lib/compute";
 import { teamById } from "@/lib/dataset";
@@ -55,18 +54,8 @@ export default function Scenarios() {
   const ord = (n: number) => `${n}${["th", "st", "nd", "rd"][(n % 100 >> 3 ^ 1) && n % 10] || "th"}`;
 
   return (
-    <PageShell color="sky" titleBig title="What teams need" footer={<PatternBand pattern="sky" />}>
-      <div className="flex gap-2" role="tablist" aria-label={t("Group")}>
-        {(["A", "B"] as const).map((g) => {
-          const on = g === group;
-          return (
-            <button key={g} role="tab" aria-selected={on} onClick={() => setGroup(g)}
-              className={`flex-1 rounded-full border-[3px] py-2.5 text-sm font-black uppercase ${on ? "border-ink bg-orange text-ink" : "border-navy-line bg-transparent text-text-muted"}`}>
-              {t("Group")} {g}
-            </button>
-          );
-        })}
-      </div>
+    <WebPage title="What teams need">
+      <GroupSwitch group={group} setGroup={setGroup} />
 
       <p className="text-sm text-text-muted">
         {lastRound
@@ -80,9 +69,9 @@ export default function Scenarios() {
           const s = statusFor(r.teamId, r.points);
           const m = META[s];
           return (
-            <div key={r.teamId} className="rounded-[24px] border-2 border-navy-line p-4">
+            <div key={r.teamId} className="rounded-[20px] p-4" style={{ background: "var(--panel)" }}>
               <div className="flex items-center gap-3">
-                <TeamCrest team={team} size={34} />
+                <Kit team={team} size={30} />
                 <Link to={`/team/${team.slug}`} className="font-bold">{team.name}</Link>
                 <span className="text-xs text-text-muted">{ord(r.rank)}</span>
                 <span className="ms-auto"><FormDots form={r.form.slice(-3)} /></span>
@@ -97,6 +86,6 @@ export default function Scenarios() {
       </div>
 
       <p className="text-[11px] text-text-muted">{t("Based on the current table — not a prediction.")}</p>
-    </PageShell>
+    </WebPage>
   );
 }

@@ -23,6 +23,7 @@ const EXTRA: Record<string, string> = {
   "Groups A and B": "مجموعتي أ و ب",
   "Round of 16": "دور الـ16",
   "Team of the round": "فريق الجولة",
+  "What teams need": "اللي الفرق محتاجاه",
   "Awards": "الجوايز",
   "Cairo time": "بتوقيت القاهرة",
   // champion

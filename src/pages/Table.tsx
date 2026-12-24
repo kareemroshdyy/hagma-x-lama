@@ -27,6 +27,7 @@ export default function Table() {
             <h3 className="m-0 font-bold" style={{ padding: "14px 16px", fontSize: 16 }}>{t("Group")} {group} {t("table")}</h3>
             <CompactTable d={d} rows={rowsFor(group)} />
           </Panel>
+          <Link to="/scenarios" className="text-sm font-bold" style={{ color: "var(--orange)" }}>{t("What teams need")} →</Link>
         </WebPage>
       </div>
 

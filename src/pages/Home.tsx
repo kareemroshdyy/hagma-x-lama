@@ -116,6 +116,7 @@ export default function Home() {
             <SideLink to="/table" label={t("Groups A and B")} />
             <SideLink to="/bracket" label={t("Round of 16")} />
             <SideLink to="/stats" label={t("Player stats")} />
+            <SideLink to="/scenarios" label={t("What teams need")} />
             <SideLink to="/news" label={t("News")} />
           </section>
           <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 120, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
