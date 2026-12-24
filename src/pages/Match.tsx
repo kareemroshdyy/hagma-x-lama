@@ -31,6 +31,9 @@ export default function Match() {
   const played = ["live", "finished", "walkover"].includes(match.status);
   const score = played ? matchScore(match, d.events, d.tournament.rules) : null;
   const isLive = match.status === "live";
+  const special = match.status === "postponed" || match.status === "abandoned" || match.status === "walkover";
+  const eg = { home: events.filter((e) => e.type === "goal" && e.teamId === match.homeTeamId).length, away: events.filter((e) => e.type === "goal" && e.teamId === match.awayTeamId).length };
+  const headerScore = score ?? (match.status === "abandoned" ? eg : null);
   const nameOf = (pid: string | null) => (pid ? playerById(d, pid)?.displayName ?? "" : "");
   const slugOf = (pid: string | null) => (pid ? playerById(d, pid)?.slug ?? "" : "");
 
@@ -44,15 +47,18 @@ export default function Match() {
         <div className="grid items-end" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
           <TeamCol team={home} />
           <div className="px-2 text-center">
-            {score ? (
-              <div dir="ltr" className="font-black" style={{ fontSize: 44, lineHeight: 1 }}>{score.home}<span style={{ color: "var(--muted-on-navy)", margin: "0 6px" }}>-</span>{score.away}</div>
+            {headerScore ? (
+              <div dir="ltr" className="font-black" style={{ fontSize: 44, lineHeight: 1 }}>{headerScore.home}<span style={{ color: "var(--muted-on-navy)", margin: "0 6px" }}>-</span>{headerScore.away}</div>
             ) : (
               <div className="font-bold" style={{ fontSize: 24 }}>{kickoffTime(match.kickoff)}</div>
             )}
             <div className="mt-1.5 flex justify-center">
               {isLive ? <Badge live>{match.clockMinute != null ? `${match.clockMinute}'` : t("Live")}</Badge>
                 : match.status === "finished" ? <Badge>{t("FT")}</Badge>
-                : match.status === "scheduled" ? <Badge>{kickoffDay(match.kickoff)}</Badge>
+                : match.status === "scheduled" ? <Badge>{countdown(match.kickoff, t)}</Badge>
+                : match.status === "walkover" ? <Badge>{t("Walkover")}</Badge>
+                : match.status === "postponed" ? <Badge>{t("Postponed")}</Badge>
+                : match.status === "abandoned" ? <Badge live>{t("Abandoned")}{match.clockMinute != null ? ` ${match.clockMinute}'` : ""}</Badge>
                 : <Badge>{match.status}</Badge>}
             </div>
           </div>
@@ -60,15 +66,21 @@ export default function Match() {
         </div>
       </Panel>
 
-      <Tabs<Tab> active={tab} onPick={setTab} tabs={[
-        { key: "facts", label: "Facts" }, { key: "lineup", label: "Lineup" },
-        { key: "stats", label: "Stats" }, { key: "table", label: "Table" },
-      ]} />
+      {special ? (
+        <SpecialView d={d} match={match} home={home} away={away} />
+      ) : (
+        <>
+          <Tabs<Tab> active={tab} onPick={setTab} tabs={[
+            { key: "facts", label: "Facts" }, { key: "lineup", label: "Lineup" },
+            { key: "stats", label: "Stats" }, { key: "table", label: "Table" },
+          ]} />
 
-      {tab === "facts" && <Facts d={d} match={match} home={home} events={events} nameOf={nameOf} slugOf={slugOf} />}
-      {tab === "lineup" && <LineupTab d={d} home={home} away={away} lineups={lineups} nameOf={nameOf} slugOf={slugOf} />}
-      {tab === "stats" && <StatsTab d={d} match={match} home={home} away={away} events={events} score={score} />}
-      {tab === "table" && <TableTab d={d} match={match} home={home} away={away} />}
+          {tab === "facts" && <Facts d={d} match={match} home={home} away={away} events={events} nameOf={nameOf} slugOf={slugOf} />}
+          {tab === "lineup" && <LineupTab d={d} home={home} away={away} lineups={lineups} nameOf={nameOf} slugOf={slugOf} />}
+          {tab === "stats" && <StatsTab d={d} match={match} home={home} away={away} events={events} score={score} />}
+          {tab === "table" && <TableTab d={d} match={match} home={home} away={away} />}
+        </>
+      )}
     </WebPage>
   );
 }
@@ -86,11 +98,12 @@ function Badge({ children, live }: { children: React.ReactNode; live?: boolean }
 }
 
 /* ---- Facts ---- */
-function Facts({ d, match, home, events, nameOf, slugOf }: {
-  d: Dataset; match: MatchT; home: Team; events: MatchEvent[];
+function Facts({ d, match, home, away, events, nameOf, slugOf }: {
+  d: Dataset; match: MatchT; home: Team; away: Team; events: MatchEvent[];
   nameOf: (id: string | null) => string; slugOf: (id: string | null) => string;
 }) {
   const { t } = useLang();
+  if (match.status === "scheduled") return <BeforeKickoff d={d} match={match} home={home} away={away} />;
   // running score per goal
   let h = 0, a = 0;
   const scoreAt = new Map<string, string>();
@@ -249,6 +262,101 @@ function TableTab({ d, match, home, away }: { d: Dataset; match: MatchT; home: T
         );
       })}
     </Panel>
+  );
+}
+
+function countdown(iso: string, t: (s: string) => string): string {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (ms <= 0) return t("Kick-off");
+  const days = Math.floor(ms / 86400000);
+  if (days >= 1) return `${t("Kick-off in")} ${days} ${days === 1 ? t("day") : t("days")}`;
+  const hrs = Math.floor(ms / 3600000);
+  if (hrs >= 1) return `${t("Kick-off in")} ${hrs}h`;
+  return `${t("Kick-off in")} ${Math.max(1, Math.floor(ms / 60000))}m`;
+}
+
+function recentResults(d: Dataset, teamId: string, limit = 3): MatchT[] {
+  return d.matches
+    .filter((m) => (m.homeTeamId === teamId || m.awayTeamId === teamId) && ["finished", "live", "walkover"].includes(m.status))
+    .sort((a, b) => new Date(b.kickoff).getTime() - new Date(a.kickoff).getTime())
+    .slice(0, limit);
+}
+
+function BeforeKickoff({ d, match, home, away }: { d: Dataset; match: MatchT; home: Team; away: Team }) {
+  const { t } = useLang();
+  return (
+    <>
+      <Panel>
+        <h3 className="m-0 mb-1 font-black" style={{ fontSize: 18 }}>{t("Who wins?")}</h3>
+        <p className="m-0 mb-3 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Predict the score before kick-off. An exact score is worth 5 points.")}</p>
+        <Link to="/play" className="inline-block rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--orange)", color: "var(--ink)" }}>{t("Predict the score")}</Link>
+      </Panel>
+
+      <Panel pad={false}>
+        <h3 className="m-0 font-bold" style={{ padding: "14px 16px 6px", fontSize: 16 }}>{t("Matches so far")}</h3>
+        {[home, away].map((team) => (
+          <div key={team.id}>
+            <div className="flex items-center gap-2 px-4 pb-1 pt-2" style={{ color: "var(--muted-on-navy)" }}><Kit team={team} size={20} /><b className="text-sm" style={{ color: "var(--text)" }}>{team.name}</b></div>
+            {recentResults(d, team.id).map((m) => {
+              const s = matchScore(m, d.events, d.tournament.rules);
+              const isHome = m.homeTeamId === team.id;
+              const opp = teamById(d, isHome ? m.awayTeamId : m.homeTeamId)!;
+              const mine = isHome ? s.home : s.away, theirs = isHome ? s.away : s.home;
+              const res = mine > theirs ? "W" : mine < theirs ? "L" : "D";
+              return (
+                <Link key={m.id} to={`/match/${m.id}`} className="flex items-center gap-2.5 px-4" style={{ minHeight: 42, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
+                  <Kit team={opp} size={22} /><span className="flex-1 truncate text-sm">{opp.name}</span>
+                  <span className="tnum text-sm font-bold" dir="ltr">{mine}-{theirs}</span>
+                  <span className={res === "W" ? "bulb bulb-w" : res === "D" ? "bulb bulb-d" : "bulb bulb-l"}>{res}</span>
+                </Link>
+              );
+            })}
+            {recentResults(d, team.id).length === 0 && <p className="px-4 py-2 text-sm" style={{ color: "var(--muted-on-navy)", borderTop: "1px solid var(--navy-line)" }}>{t("No matches yet.")}</p>}
+          </div>
+        ))}
+      </Panel>
+
+      <Panel>
+        <h3 className="m-0 mb-2 font-bold" style={{ fontSize: 16 }}>{t("Match info")}</h3>
+        <InfoRow label={t("Kick-off")} value={`${kickoffDay(match.kickoff)}, ${kickoffTime(match.kickoff)}`} />
+        <InfoRow label={t("Pitch")} value={match.pitch || "—"} />
+        <InfoRow label={t("Stage")} value={`${match.label}${match.group ? `, ${t("Group")} ${match.group}` : ""}`} />
+      </Panel>
+    </>
+  );
+}
+
+function SpecialView({ d, match, home, away }: { d: Dataset; match: MatchT; home: Team; away: Team }) {
+  const { t } = useLang();
+  const score = matchScore(match, d.events, d.tournament.rules);
+  const winner = score.home >= score.away ? home : away;
+  const headline = match.status === "walkover" ? `${winner.name} ${t("win by walkover")}`
+    : match.status === "abandoned" ? `${t("Stopped in minute")} ${match.clockMinute ?? "—"}`
+    : t("Postponed");
+  const blocks: { title: string; body: string }[] = match.status === "walkover"
+    ? [{ title: "Goals", body: "They count for the team, but not for any player." }, { title: "Table", body: "The winner gets three points and three goals." }, { title: "Predictions", body: "No points are given for a match that was not played." }]
+    : match.status === "abandoned"
+    ? [{ title: "What happens next", body: "The organizers decide whether it continues or is played again." }, { title: "Table", body: "The score does not count until they decide." }, { title: "Your prediction", body: "It stays saved until the decision." }]
+    : [{ title: "New date", body: "The organizers will announce it here and send an alert." }, { title: "Your prediction", body: "It is saved. You can change it until the new kick-off." }, { title: "Table", body: "Nothing changes until the match is played." }];
+  return (
+    <>
+      <Panel>
+        <h3 className="m-0 font-black" style={{ fontSize: 20 }}>{headline}</h3>
+        {match.statusReason && <p className="m-0 mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>{match.statusReason}</p>}
+      </Panel>
+      {blocks.map((b) => (
+        <Panel key={b.title}>
+          <h3 className="m-0 mb-1 font-bold" style={{ fontSize: 16 }}>{t(b.title)}</h3>
+          <p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t(b.body)}</p>
+        </Panel>
+      ))}
+      <Panel>
+        <h3 className="m-0 mb-2 font-bold" style={{ fontSize: 16 }}>{t("Match info")}</h3>
+        <InfoRow label={t("Kick-off")} value={`${kickoffDay(match.kickoff)}, ${kickoffTime(match.kickoff)}`} />
+        <InfoRow label={t("Pitch")} value={match.pitch || "—"} />
+        <InfoRow label={t("Stage")} value={`${match.label}${match.group ? `, ${t("Group")} ${match.group}` : ""}`} />
+      </Panel>
+    </>
   );
 }
 
