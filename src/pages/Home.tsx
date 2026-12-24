@@ -51,13 +51,19 @@ export default function Home() {
 
       <section>
         <Link to="/play" className="hx-panel hx-panel-mustard block" style={{ textDecoration: "none" }}>
-          <h2 style={{ margin: "0 0 4px", font: "900 32px/38px var(--font-sans)", color: "var(--brick)" }}>
-            Call the score
-          </h2>
-          <div style={{ fontWeight: 600, marginBottom: 14 }}>
-            Predict tonight&apos;s results and climb the fan leaderboard.
+          <div className="flex items-center gap-2" style={{ marginBottom: 4 }}>
+            <h2 style={{ margin: 0, font: "900 32px/38px var(--font-sans)", color: "var(--brick)" }}>
+              Call the score
+            </h2>
+            <span className="rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide"
+              style={{ background: "var(--paper)", color: "var(--ink)", border: "2px solid var(--ink)" }}>
+              Coming soon
+            </span>
           </div>
-          <span className="hx-btn hx-btn-brick" style={{ width: "100%" }}>Play predictions</span>
+          <div style={{ fontWeight: 600, marginBottom: 14 }}>
+            Predict every scoreline and climb the fan leaderboard — opening this Ramadan.
+          </div>
+          <span className="hx-btn hx-btn-brick" style={{ width: "100%" }}>See what&apos;s coming</span>
         </Link>
       </section>
 
