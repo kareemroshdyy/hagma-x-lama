@@ -64,6 +64,13 @@ const EXTRA: Record<string, string> = {
   // team / player / match
   "Fixtures": "المواعيد",
   "Squad": "اللعيبة",
+  "Follow": "تابِع",
+  "Wins": "انتصارات",
+  "Against": "استقبل",
+  "Clean sheet": "شباك نظيفة",
+  "Next": "الجاي",
+  "Played": "اتلعب",
+  "Squad not announced yet": "التشكيلة لسه معلنتش",
   "Match by match": "ماتش ماتش",
   "In this story": "في الخبر ده",
   "Timeline": "الأحداث",

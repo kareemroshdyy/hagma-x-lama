@@ -52,6 +52,8 @@ export function PageShell({
   footer,
   width = "wide",
   titleBig = false,
+  coverColor,
+  coverInk,
 }: {
   color?: CoverColor;
   lights?: boolean;
@@ -62,9 +64,11 @@ export function PageShell({
   footer?: ReactNode;
   width?: "wide" | "reading";
   titleBig?: boolean;
+  coverColor?: string;
+  coverInk?: string;
 }) {
   const { t } = useLang();
-  const style = { "--cover": HEX[color], "--cover-ink": INK[color] } as CSSProperties;
+  const style = { "--cover": coverColor ?? HEX[color], "--cover-ink": coverInk ?? INK[color] } as CSSProperties;
   const inner = `hx-inner hx-inner--${width === "reading" ? "read" : "wide"}`;
   return (
     <div className="hx-col pb-nav">

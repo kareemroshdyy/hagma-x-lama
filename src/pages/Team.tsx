@@ -1,101 +1,122 @@
 import { Link, useParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
-import { Jersey } from "@/components/site/Jersey";
 import { MatchCard } from "@/components/site/MatchCard";
-import { Card, EmptyState, FormDots } from "@/components/ui";
 import { PageShell } from "@/components/site/PageShell";
+import { PatternBand } from "@/components/site/PatternBand";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
-import { playerStats, standings } from "@/lib/compute";
-import { lineupIndex, teamBySlug } from "@/lib/dataset";
+import { EmptyState } from "@/components/ui";
+import { matchScore, standings } from "@/lib/compute";
+import { teamBySlug } from "@/lib/dataset";
 import { buildMatchViews, byKickoff } from "@/lib/views";
+import { useLang } from "@/lib/i18n";
 
 export default function Team() {
   const { slug = "" } = useParams();
   const { dataset: d } = useData();
+  const { t } = useLang();
   if (!d) return <PageLoader />;
   const team = teamBySlug(d, slug);
   if (!team) return <Placeholder title="Team not found" />;
+  const rules = d.tournament.rules;
 
   const squad = d.players.filter((p) => p.teamId === team.id).sort((a, b) => (a.shirtNumber ?? 99) - (b.shirtNumber ?? 99));
   const fixtures = d.matches.filter((m) => m.homeTeamId === team.id || m.awayTeamId === team.id).sort(byKickoff);
   const upcoming = fixtures.filter((m) => m.status === "scheduled");
   const played = fixtures.filter((m) => m.status === "finished" || m.status === "live");
-  const row = team.group ? standings(team.group, d.teams, d.matches, d.events, d.tournament.rules).find((r) => r.teamId === team.id) : undefined;
-  const stats = playerStats(d.players, d.matches, d.events, lineupIndex(d));
-  const topScorer = squad.map((p) => ({ p, g: stats.get(p.id)?.goals ?? 0 })).sort((a, b) => b.g - a.g)[0];
+  const row = team.group ? standings(team.group, d.teams, d.matches, d.events, rules).find((r) => r.teamId === team.id) : undefined;
 
-  const groupLine = `${team.group ? `Group ${team.group}` : "Knockouts"}${row ? ` · ${row.points} pts · #${row.rank}` : ""}`;
+  let cleanSheets = 0;
+  for (const m of played) {
+    if (m.status !== "finished") continue;
+    const s = matchScore(m, d.events, rules);
+    const conceded = m.homeTeamId === team.id ? s.away : s.home;
+    if (conceded === 0) cleanSheets++;
+  }
+
+  const ink = readableOn(team.colors.primary);
+  const eyebrow = `${team.group ? `${t("Group")} ${team.group}` : t("Knockouts")}${row ? ` · #${row.rank}` : ""}`;
 
   return (
     <PageShell
-      color="sky"
       width="reading"
-      title={team.name}
-      eyebrow={groupLine}
-      cover={<div style={{ paddingTop: 6 }}><TeamCrest team={team} size={72} /></div>}
+      coverColor={team.colors.primary}
+      coverInk={ink}
+      footer={<PatternBand pattern="navy" />}
+      cover={
+        <div style={{ padding: "8px 0 34px" }}>
+          <div className="flex items-center gap-3">
+            <TeamCrest team={team} size={54} />
+            <div className="u-label" style={{ fontSize: 13, opacity: 0.9 }}>{eyebrow}</div>
+            <Link to="/account" className="ms-auto rounded-full border-[3px] border-ink bg-paper px-4 py-2 text-sm font-black text-ink">
+              {t("Follow")}
+            </Link>
+          </div>
+          <h1 className="display" style={{ margin: "10px 0 0", textTransform: "uppercase", fontSize: "clamp(34px, 12vw, 60px)", lineHeight: 0.95 }}>
+            {team.name}
+          </h1>
+        </div>
+      }
     >
-      {row && (
-        <Card className="p-3">
-          <div className="grid grid-cols-4 gap-2 text-center sm:grid-cols-7">
-            <Stat label="P" value={row.played} /><Stat label="W" value={row.won} /><Stat label="D" value={row.drawn} /><Stat label="L" value={row.lost} />
-            <Stat label="GF" value={row.goalsFor} /><Stat label="GA" value={row.goalsAgainst} />
-            <Stat label="GD" value={`${row.goalDifference > 0 ? "+" : ""}${row.goalDifference}`} />
-          </div>
-          <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-            <span className="text-xs text-text-muted">Form</span><FormDots form={row.form} />
-          </div>
-          {topScorer && topScorer.g > 0 && (
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-xs text-text-muted">Top scorer</span>
-              <Link to={`/player/${topScorer.p.slug}`} className="text-sm font-semibold">{topScorer.p.displayName} <span className="tnum text-text-faint">({topScorer.g})</span></Link>
-            </div>
-          )}
-        </Card>
+      {/* Stat tiles */}
+      <div className="grid grid-cols-4 gap-2">
+        <StatTile value={row?.won ?? 0} label={t("Wins")} />
+        <StatTile value={row?.goalsFor ?? 0} label={t("Goals")} />
+        <StatTile value={row?.goalsAgainst ?? 0} label={t("Against")} />
+        <StatTile value={cleanSheets} label={t("Clean sheet")} />
+      </div>
+
+      {upcoming.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="hx-h">{t("Next")}</h2>
+          {buildMatchViews(d, upcoming).map((v) => <MatchCard key={v.match.id} view={v} />)}
+        </section>
       )}
 
       {played.length > 0 && (
-        <Section title="Results"><div className="grid gap-3 sm:grid-cols-2">{buildMatchViews(d, played).map((v) => <MatchCard key={v.match.id} view={v} />)}</div></Section>
-      )}
-      {upcoming.length > 0 && (
-        <Section title="Fixtures"><div className="grid gap-3 sm:grid-cols-2">{buildMatchViews(d, upcoming).map((v) => <MatchCard key={v.match.id} view={v} />)}</div></Section>
+        <section className="flex flex-col gap-3">
+          <h2 className="hx-h">{t("Played")}</h2>
+          {buildMatchViews(d, played).map((v) => <MatchCard key={v.match.id} view={v} />)}
+        </section>
       )}
 
-      <Section title="Squad">
+      <section className="flex flex-col gap-3">
+        <h2 className="hx-h">{t("Squad")}</h2>
         {squad.length === 0 ? (
           <EmptyState title="Squad not announced yet" />
         ) : (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {squad.map((p) => (
-              <Link key={p.id} to={`/player/${p.slug}`} className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-surface p-2.5 hover:bg-surface-2/60">
-                <Jersey primary={team.colors.primary} secondary={team.colors.secondary} number={p.shirtNumber} size={40} />
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-medium">{p.displayName}</div>
-                  <div className="text-[11px] text-text-faint">{p.position}</div>
-                </div>
+          <div className="overflow-hidden rounded-[24px] border-2 border-navy-line">
+            {squad.map((p, i) => (
+              <Link key={p.id} to={`/player/${p.slug}`}
+                className={`flex items-center gap-3 px-3.5 py-2.5 hover:bg-surface-2/60 ${i ? "border-t-2 border-navy-line" : ""}`}>
+                <span className="tnum grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-navy-line text-sm font-black">
+                  {p.shirtNumber}
+                </span>
+                <span className="flex-1 truncate text-sm font-bold">{p.displayName}</span>
+                <span className="text-xs text-text-muted">{p.position}</span>
               </Link>
             ))}
           </div>
         )}
-      </Section>
+      </section>
     </PageShell>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function StatTile({ value, label }: { value: number | string; label: string }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="hx-h">{title}</h2>
-      {children}
-    </section>
-  );
-}
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div>
-      <div className="tnum text-lg font-bold">{value}</div>
-      <div className="u-label text-[10px] text-text-faint">{label}</div>
+    <div className="rounded-[18px] border-2 border-navy-line px-1 py-3 text-center">
+      <div className="tnum text-2xl font-black">{value}</div>
+      <div className="u-label mt-0.5 text-[10px] text-text-muted">{label}</div>
     </div>
   );
+}
+
+/** Pick ink or paper text for a solid background by luminance. */
+function readableOn(hex: string): string {
+  const h = hex.replace("#", "");
+  if (h.length < 6) return "#fffef2";
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#1c3447" : "#fffef2";
 }
