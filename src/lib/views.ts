@@ -2,7 +2,7 @@
 // stay purely presentational.
 
 import { matchScore, type Score } from "./compute";
-import { teamById, type Dataset } from "./data";
+import { teamById, type Dataset } from "./dataset";
 import { kickoffTime } from "./format";
 import type { Match, Team } from "./types";
 
