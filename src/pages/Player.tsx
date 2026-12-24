@@ -1,27 +1,27 @@
 import { Link, useParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
-import { TeamCrest } from "@/components/crest";
-import { Card, CardMark } from "@/components/ui";
-import { PageShell } from "@/components/site/PageShell";
+import { Kit } from "@/components/site/Kit";
+import { WebPage, Panel } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
 import { matchScore, playerMatchRating, playerStats } from "@/lib/compute";
 import { lineupIndex, playerBySlug, teamById } from "@/lib/dataset";
 import { kickoffDay } from "@/lib/format";
+import { useLang } from "@/lib/i18n";
 
 export default function Player() {
   const { slug = "" } = useParams();
   const { dataset: d } = useData();
+  const { t } = useLang();
   if (!d) return <PageLoader />;
   const player = playerBySlug(d, slug);
   if (!player || !player.publicProfile) return <Placeholder title="Player not found" />;
-
   const team = teamById(d, player.teamId);
   const stats = playerStats(d.players, d.matches, d.events, lineupIndex(d)).get(player.id)!;
   const idx = lineupIndex(d);
 
   const log = d.matches
-    .filter((m) => (m.status === "finished" || m.status === "live") && idx.get(m.id)?.has(player.id))
+    .filter((m) => ["finished", "live"].includes(m.status) && idx.get(m.id)?.has(player.id))
     .sort((a, b) => new Date(b.kickoff).getTime() - new Date(a.kickoff).getTime())
     .map((m) => {
       const isHome = m.homeTeamId === player.teamId;
@@ -30,80 +30,65 @@ export default function Player() {
       const ev = d.events.filter((e) => e.matchId === m.id && !e.cancelled);
       const goals = ev.filter((e) => e.type === "goal" && e.playerId === player.id && e.goalKind !== "own_goal").length;
       const assists = ev.filter((e) => e.type === "goal" && e.assistPlayerId === player.id).length;
-      const yellow = ev.some((e) => e.playerId === player.id && e.type === "yellow_card");
-      const red = ev.some((e) => e.playerId === player.id && e.type === "red_card");
       const rating = playerMatchRating(player.id, player, m, d.events, true);
-      return { m, opp, mine: isHome ? s.home : s.away, theirs: isHome ? s.away : s.home, goals, assists, yellow, red, rating };
+      return { m, opp, mine: isHome ? s.home : s.away, theirs: isHome ? s.away : s.home, goals, assists, rating, live: m.status === "live" };
     });
 
-  const suspended = stats.redCards > 0 || stats.yellowCards >= d.tournament.rules.yellowsForSuspension;
-
-  const eyebrow = `${team ? team.name + " · " : ""}#${player.shirtNumber} · ${player.position}`;
+  const ratings = log.map((l) => l.rating).filter((r): r is number => r != null);
+  const avg = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length) : null;
 
   return (
-    <PageShell
-      color="mustard"
-      width="reading"
-      title={player.displayName}
-      eyebrow={eyebrow}
-      cover={<div style={{ paddingTop: 6 }}><Avatar name={player.displayName} /></div>}
-    >
-      {suspended && (
-        <div className="flex items-center gap-2 rounded-[var(--radius)] border border-warn/30 bg-warn/10 px-3 py-2.5 text-sm text-warn">
-          <CardMark type={stats.redCards > 0 ? "red" : "yellow"} /> Suspension pending — misses the next match.
+    <WebPage>
+      <Panel>
+        <div className="flex items-center gap-3">
+          <span className="grid place-items-center" style={{ width: 64, height: 80, borderRadius: 14, background: "var(--paper)", flex: "none" }}>{team && <Kit team={team} size={46} />}</span>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm" style={{ color: "var(--muted-on-navy)" }}>{team?.name}{player.shirtNumber ? `, ${t("number")} ${player.shirtNumber}` : ""}</div>
+            <div className="truncate text-xl font-black">{player.displayName}</div>
+            <div className="text-sm" style={{ color: "var(--muted-on-navy)" }}>{player.position}</div>
+          </div>
+          <Link to="/account" className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Follow")}</Link>
         </div>
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          <Tile v={stats.appearances} l={t("Matches")} />
+          <Tile v={stats.goals} l={t("Goals")} />
+          <Tile v={stats.assists} l={t("Assists")} />
+          <Tile v={avg != null ? avg.toFixed(1) : "—"} l={t("Rating")} />
+        </div>
+      </Panel>
+
+      {log.length > 0 && (
+        <Panel pad={false}>
+          <h3 className="m-0 font-bold" style={{ padding: "14px 16px", fontSize: 16 }}>{t("Match by match")}</h3>
+          {log.map(({ m, opp, mine, theirs, goals, assists, rating, live }) => (
+            <Link key={m.id} to={`/match/${m.id}`} className="flex items-center gap-3 px-4" style={{ minHeight: 52, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
+              <Kit team={opp} size={26} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold" dir="ltr">{opp.shortName}, {mine}-{theirs}{live ? ` · ${t("Live")}` : ""}</div>
+                <div className="text-[12px]" style={{ color: "var(--muted-on-navy)" }}>
+                  {goals > 0 ? `${goals} ${t("Goals")}` : ""}{goals > 0 && assists > 0 ? " · " : ""}{assists > 0 ? `${assists} ${t("Assists")}` : ""}{goals === 0 && assists === 0 ? t("Appeared") : ""}
+                </div>
+              </div>
+              {rating != null && <b className="rounded-full px-2 py-0.5 text-sm" style={{ background: "var(--raised)", color: "var(--text)" }}>{rating.toFixed(1)}</b>}
+            </Link>
+          ))}
+        </Panel>
       )}
 
-      <Card className="grid grid-cols-3 gap-2 p-3 text-center sm:grid-cols-6">
-        <Stat label="Apps" value={stats.appearances} /><Stat label="Goals" value={stats.goals} /><Stat label="Assists" value={stats.assists} /><Stat label="G+A" value={stats.goalsPlusAssists} />
-        {player.position === "GK" && <Stat label="Clean sheets" value={stats.cleanSheets} />}
-        <Stat label="Cards" value={`${stats.yellowCards}Y ${stats.redCards}R`} />
-      </Card>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="hx-h">Match by match</h2>
-        {log.length === 0 ? (
-          <Card className="px-3 py-6 text-center text-sm text-text-faint">No appearances yet.</Card>
-        ) : (
-          <Card className="overflow-hidden">
-            <div className="divide-y divide-border">
-              {log.map(({ m, opp, mine, theirs, goals, assists, yellow, red, rating }) => (
-                <Link key={m.id} to={`/match/${m.id}`} className="flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-surface-2/60">
-                  <TeamCrest team={opp} size={22} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate">vs {opp.shortName}</div>
-                    <div className="text-[11px] text-text-faint">{kickoffDay(m.kickoff)}</div>
-                  </div>
-                  <span className="tnum font-semibold">{mine}-{theirs}</span>
-                  <div className="flex w-20 items-center justify-end gap-1 text-xs text-text-muted">
-                    {goals > 0 && <span title="Goals">⚽{goals}</span>}
-                    {assists > 0 && <span title="Assists">A{assists}</span>}
-                    {yellow && <CardMark type="yellow" />}{red && <CardMark type="red" />}
-                  </div>
-                  {rating != null && <span className="tnum w-9 rounded bg-accent/15 px-1 py-0.5 text-center text-xs font-bold text-accent-text">{rating.toFixed(1)}</span>}
-                </Link>
-              ))}
-            </div>
-          </Card>
-        )}
-      </section>
-    </PageShell>
+      <Panel>
+        <h3 className="m-0 mb-1 font-bold" style={{ fontSize: 16 }}>{t("Goal involvement")}</h3>
+        <p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>
+          {stats.goals + stats.assists > 0
+            ? `${player.displayName}: ${stats.goals} ${t("Goals")}, ${stats.assists} ${t("Assists")}.`
+            : t("No goals or assists yet.")}
+          {" "}
+          {stats.redCards === 0 && stats.yellowCards === 0 ? t("No cards, no suspension.") : ""}
+        </p>
+      </Panel>
+    </WebPage>
   );
 }
 
-function Avatar({ name }: { name: string }) {
-  const initials = name.split(" ").map((n) => n[0]).slice(0, 2).join("");
-  return (
-    <span className="grid place-items-center rounded-full" style={{ width: 72, height: 72, background: "var(--paper)", color: "var(--ink)", border: "3px solid var(--ink)", font: "900 24px/1 var(--font-sans)" }}>
-      {initials}
-    </span>
-  );
-}
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div>
-      <div className="tnum text-lg font-bold">{value}</div>
-      <div className="u-label text-[10px] text-text-faint">{label}</div>
-    </div>
-  );
+function Tile({ v, l }: { v: number | string; l: string }) {
+  return <div className="rounded-[14px] py-2.5 text-center" style={{ background: "var(--raised)" }}><div className="tnum text-xl font-black">{v}</div><div className="text-[10px]" style={{ color: "var(--muted-on-navy)" }}>{l}</div></div>;
 }
