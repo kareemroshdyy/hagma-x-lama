@@ -1,4 +1,4 @@
-import { PageShell } from "@/components/site/PageShell";
+import { WebPage } from "@/components/site/web";
 import { useLang } from "@/lib/i18n";
 
 /** Privacy page (Release 1). Draft text per the screen requirements —
@@ -6,7 +6,7 @@ import { useLang } from "@/lib/i18n";
 export default function Privacy() {
   const { t } = useLang();
   return (
-    <PageShell color="cream" width="reading" title="Privacy">
+    <WebPage title="Privacy">
       <DraftNote />
 
       <Section title="What we keep">
@@ -50,7 +50,7 @@ export default function Privacy() {
       </Section>
 
       <p className="text-xs text-text-muted">{t("Volume 2")} · هجمة و لمة</p>
-    </PageShell>
+    </WebPage>
   );
 }
 

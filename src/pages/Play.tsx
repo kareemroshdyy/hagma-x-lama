@@ -1,7 +1,7 @@
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
 import { Jersey } from "@/components/site/Jersey";
-import { PageShell } from "@/components/site/PageShell";
+import { WebPage } from "@/components/site/web";
 import { Card } from "@/components/ui";
 import { PageLoader } from "@/components/site/PageLoader";
 import { teamById } from "@/lib/dataset";
@@ -24,7 +24,7 @@ export default function Play() {
   const open = d.matches.filter((m) => m.status === "scheduled").sort(byKickoff).slice(0, 4);
 
   return (
-    <PageShell color="orange" width="reading" title="Play" eyebrow="Free to play · no stakes">
+    <WebPage title="Play" subtitle="Free to play · no stakes.">
       <section>
         <div className="mb-3 flex items-center gap-2">
           <h2 className="hx-h">{t("Score predictions")}</h2>
@@ -99,7 +99,7 @@ export default function Play() {
           </table>
         </Card>
       </section>
-    </PageShell>
+    </WebPage>
   );
 }
 

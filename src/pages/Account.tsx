@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui";
-import { PageShell } from "@/components/site/PageShell";
+import { WebPage } from "@/components/site/web";
 
 export default function Account() {
   return (
-    <PageShell color="mustard" width="reading" title="Account">
+    <WebPage title="Account">
       <Card className="p-5 text-center">
         <span className="rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide"
           style={{ background: "var(--mustard)", color: "var(--ink)", border: "2px solid var(--ink)" }}>
@@ -22,6 +22,6 @@ export default function Account() {
           Staff sign-in
         </Link>
       </Card>
-    </PageShell>
+    </WebPage>
   );
 }

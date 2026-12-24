@@ -1,4 +1,4 @@
-import { PageShell } from "@/components/site/PageShell";
+import { WebPage } from "@/components/site/web";
 import { useLang } from "@/lib/i18n";
 
 /** Game rules / terms (Release 1). Draft text per the screen requirements —
@@ -6,7 +6,7 @@ import { useLang } from "@/lib/i18n";
 export default function GameRules() {
   const { t } = useLang();
   return (
-    <PageShell color="cream" width="reading" title="Game rules">
+    <WebPage title="Game rules">
       <div className="rounded-[18px] border-[3px] border-ink bg-mustard px-4 py-2.5 text-sm font-bold text-ink">
         {t("Draft — pending the owner's approval before launch.")}
       </div>
@@ -50,7 +50,7 @@ export default function GameRules() {
       <Section title="Contact">
         <span className="opacity-70">[ Public email or phone — to be added before launch. ]</span>
       </Section>
-    </PageShell>
+    </WebPage>
   );
 }
 

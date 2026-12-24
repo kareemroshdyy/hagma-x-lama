@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { EmptyState } from "@/components/ui";
-import { PageShell } from "@/components/site/PageShell";
+import { WebPage } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
 import { relativeTime } from "@/lib/format";
 import { asset } from "@/lib/asset";
@@ -14,7 +14,7 @@ export default function News() {
   );
 
   return (
-    <PageShell color="cream" title="News">
+    <WebPage title="News">
       {articles.length === 0 ? (
         <EmptyState title="No articles yet" />
       ) : (
@@ -36,6 +36,6 @@ export default function News() {
           ))}
         </div>
       )}
-    </PageShell>
+    </WebPage>
   );
 }

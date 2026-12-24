@@ -2,16 +2,18 @@ import { Link, useParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { TeamCrest } from "@/components/crest";
 import { Card } from "@/components/ui";
-import { PageShell } from "@/components/site/PageShell";
+import { WebPage } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
 import { articleBySlug, playerById, teamById } from "@/lib/dataset";
 import { relativeTime } from "@/lib/format";
 import { asset } from "@/lib/asset";
+import { useLang } from "@/lib/i18n";
 
 export default function Article() {
   const { slug = "" } = useParams();
   const { dataset: d } = useData();
+  const { t } = useLang();
   if (!d) return <PageLoader />;
   const article = articleBySlug(d, slug);
   if (!article) return <Placeholder title="Article not found" />;
@@ -20,12 +22,9 @@ export default function Article() {
   const players = article.linkedPlayerIds.map((id) => playerById(d, id)).filter(Boolean);
 
   return (
-    <PageShell
-      color="cream"
-      width="reading"
-      cover={<Link to="/news" className="inline-block pt-1 text-sm font-bold" style={{ color: "var(--brick)" }}>← News</Link>}
-    >
-      <div className="h-36 w-full" style={{ borderRadius: "var(--radius-panel)", border: "3px solid var(--ink)", background: `url(${asset("brand/graphics/pattern-cream.svg")}) center / 150px 150px, var(--cream)` }} />
+    <WebPage>
+      <Link to="/news" className="inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>← {t("News")}</Link>
+      <div className="h-36 w-full" style={{ borderRadius: 16, background: `url(${asset("brand/graphics/pattern-navy.svg")}) center / 130px 130px, var(--panel)` }} />
       <header>
         <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--muted-on-navy)" }}>
           <span className="u-label" style={{ background: "var(--navy-line)", borderRadius: 6, padding: "2px 6px", textTransform: "capitalize", color: "var(--paper)" }}>{article.category}</span>
@@ -52,6 +51,6 @@ export default function Article() {
           </div>
         </Card>
       )}
-    </PageShell>
+    </WebPage>
   );
 }
