@@ -1,8 +1,26 @@
 import type { ReactNode, CSSProperties } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { asset } from "@/lib/asset";
+import { useLang } from "@/lib/i18n";
 import { StringLights } from "./StringLights";
 import { ThemeToggle } from "./ThemeToggle";
+
+function LangToggle() {
+  const { lang, setLang } = useLang();
+  const next = lang === "en" ? "ar" : "en";
+  return (
+    <button
+      onClick={() => setLang(next)}
+      aria-label={lang === "en" ? "التبديل إلى العربية" : "Switch to English"}
+      className="hx-icon-btn"
+      style={{ width: "auto", minWidth: 44, padding: "0 12px", borderRadius: 22, fontWeight: 800, fontSize: 14 }}
+    >
+      <span style={{ fontFamily: lang === "en" ? "var(--font-ar)" : "var(--font-sans)" }}>
+        {lang === "en" ? "عربي" : "EN"}
+      </span>
+    </button>
+  );
+}
 
 export type CoverColor = "orange" | "sky" | "mustard" | "cream" | "brick" | "navy" | "red";
 
@@ -43,6 +61,7 @@ export function PageShell({
   footer?: ReactNode;
   width?: "wide" | "reading";
 }) {
+  const { t } = useLang();
   const style = { "--cover": HEX[color], "--cover-ink": INK[color] } as CSSProperties;
   const inner = `hx-inner hx-inner--${width === "reading" ? "read" : "wide"}`;
   return (
@@ -60,10 +79,11 @@ export function PageShell({
             </Link>
             <nav className="hx-topnav" aria-label="Main" style={{ marginInlineStart: 20 }}>
               {NAV.map((n) => (
-                <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>
+                <NavLink key={n.to} to={n.to} end={n.end}>{t(n.label)}</NavLink>
               ))}
             </nav>
             <div className="ms-auto flex items-center gap-2">
+              <LangToggle />
               <ThemeToggle className="hx-icon-btn" />
               <Link to="/sign-in" aria-label="Staff sign in" className="hx-icon-btn">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
@@ -77,9 +97,9 @@ export function PageShell({
 
           {title && (
             <div style={{ padding: "6px 0 30px" }}>
-              {eyebrow && <div className="u-label" style={{ fontSize: 13, opacity: 0.85 }}>{eyebrow}</div>}
+              {eyebrow && <div className="u-label" style={{ fontSize: 13, opacity: 0.85 }}>{typeof eyebrow === "string" ? t(eyebrow) : eyebrow}</div>}
               <h1 className="display hx-title" style={{ margin: 0, textTransform: "uppercase" }}>
-                {title}
+                {t(title)}
               </h1>
             </div>
           )}
@@ -97,10 +117,11 @@ export function PageShell({
 
 /** Section heading row with optional right-side link. */
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  const { t } = useLang();
   return (
     <section className="flex flex-col gap-3" style={{ minWidth: 0 }}>
       <div className="hx-h-row">
-        <h2 className="hx-h">{title}</h2>
+        <h2 className="hx-h">{t(title)}</h2>
         {action && <div className="ms-auto">{action}</div>}
       </div>
       {children}

@@ -1,0 +1,113 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import dict from "./ar.json";
+
+export type Lang = "en" | "ar";
+
+const KIT: Record<string, string> = dict as Record<string, string>;
+
+/* App-specific strings not covered by the kit dictionary (Egyptian Arabic). */
+const EXTRA: Record<string, string> = {
+  // nav / chrome
+  "Account": "حسابك",
+  "Staff sign in": "دخول الطاقم",
+  "Staff sign-in": "دخول الطاقم",
+  "Switch to Arabic": "بالعربي",
+  "Switch to English": "English",
+  "Preview data": "بيانات تجريبية",
+  // home
+  "Later tonight": "الليلة كمان",
+  "Up next": "اللي جاي",
+  "Latest results": "آخر النتايج",
+  "Star of the night": "نجم الليلة",
+  "Call the score": "احزر النتيجة",
+  "Full table": "الترتيب كامل",
+  "Coming soon": "قريب",
+  "See what's coming": "شوف اللي جاي",
+  "Predict every scoreline and climb the fan leaderboard — opening this Ramadan.":
+    "احزر كل النتايج واطلع فوق في ترتيب المشجعين — بيفتح رمضان ده.",
+  "Player photo": "صورة اللاعب",
+  "scorer": "هدّاف",
+  "goals": "أهداف",
+  // matches
+  "Upcoming": "لسه هتلعب",
+  "No matches match this filter": "مفيش ماتشات بالفلتر ده",
+  "Try a different group or status.": "جرّب مجموعة أو حالة تانية.",
+  // table
+  "GF": "له",
+  "GA": "عليه",
+  "Form": "آخر 5",
+  "Qualifies for the knockouts": "يتأهّل للإقصائيات",
+  // stats
+  "Assists": "صناعة",
+  "Goals + assists": "أهداف وصناعة",
+  "Clean sheets": "شباك نظيفة",
+  "Cards": "كروت",
+  "Rankings start after kick-off": "الترتيب يبدأ بعد البداية",
+  "As soon as matches are played, the leaders appear here.": "أول ما الماتشات تتلعب، المتصدرين يظهروا هنا.",
+  // play
+  "Free to play · no stakes": "لعب ببلاش · من غير رهان",
+  "Score predictions": "توقّعات النتايج",
+  "Knockout fantasy": "فانتازي الإقصائيات",
+  "How points work": "النقط بتتحسب إزاي",
+  "How points will work": "النقط هتتحسب إزاي",
+  "Call the score, soon.": "احزر النتيجة، قريب.",
+  "Predict every scoreline and climb the fan leaderboard. Predictions open this Ramadan — here's a peek at the fixtures.":
+    "احزر كل النتايج واطلع فوق في ترتيب المشجعين. التوقّعات بتفتح رمضان ده — ودي نظرة على الماتشات.",
+  // team / player / match
+  "Fixtures": "المواعيد",
+  "Squad": "اللعيبة",
+  "Match by match": "ماتش ماتش",
+  "In this story": "في الخبر ده",
+  "Timeline": "الأحداث",
+  "Events": "الأحداث",
+  "Lineups": "التشكيل",
+  "Head-to-head": "المواجهات",
+  "Knockouts": "الإقصائيات",
+  "FT": "خلص",
+  "vs": "ضد",
+};
+
+function translate(lang: Lang, en: string): string {
+  if (lang !== "ar" || !en) return en;
+  return EXTRA[en] ?? KIT[en] ?? en;
+}
+
+interface LangValue {
+  lang: Lang;
+  dir: "ltr" | "rtl";
+  setLang: (l: Lang) => void;
+  t: (en: string) => string;
+}
+
+const Ctx = createContext<LangValue>({ lang: "en", dir: "ltr", setLang: () => {}, t: (s) => s });
+
+function apply(l: Lang) {
+  const el = document.documentElement;
+  el.setAttribute("lang", l);
+  el.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+}
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>("en");
+  useEffect(() => {
+    const saved = (localStorage.getItem("hxl-lang") as Lang | null) ?? "en";
+    apply(saved);
+    setLang(saved);
+  }, []);
+  const change = (l: Lang) => {
+    localStorage.setItem("hxl-lang", l);
+    apply(l);
+    setLang(l);
+  };
+  const value: LangValue = {
+    lang,
+    dir: lang === "ar" ? "rtl" : "ltr",
+    setLang: change,
+    t: (en: string) => translate(lang, en),
+  };
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useLang() {
+  return useContext(Ctx);
+}

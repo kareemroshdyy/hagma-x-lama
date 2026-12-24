@@ -4,6 +4,7 @@ import { MatchCard } from "@/components/site/MatchCard";
 import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
 import { EmptyState } from "@/components/ui";
+import { useLang } from "@/lib/i18n";
 import { dayKey } from "@/lib/format";
 import { buildMatchViews, byKickoff } from "@/lib/views";
 
@@ -79,6 +80,7 @@ function FilterRow({
   current: string;
   onPick: (k: string) => void;
 }) {
+  const { t } = useLang();
   return (
     <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
       {filters.map((f) => {
@@ -87,11 +89,11 @@ function FilterRow({
           <button
             key={f.key}
             onClick={() => onPick(f.key)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              active ? "bg-accent text-accent-ink" : "bg-surface-2 text-text-muted hover:text-text"
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+              active ? "bg-accent text-ink" : "bg-navy-line text-text hover:text-text"
             }`}
           >
-            {f.label}
+            {t(f.label)}
           </button>
         );
       })}

@@ -6,6 +6,7 @@ import { VolumeFooter } from "@/components/site/VolumeFooter";
 import { TeamCrest } from "@/components/crest";
 import { PageLoader } from "@/components/site/PageLoader";
 import { asset } from "@/lib/asset";
+import { useLang } from "@/lib/i18n";
 import { playerStats, standings, topScorers, type StandingRow } from "@/lib/compute";
 import { lineupIndex, teamById, type Dataset } from "@/lib/dataset";
 import { isSameDay, kickoffTime } from "@/lib/format";
@@ -13,6 +14,7 @@ import { buildMatchView, buildMatchViews, byKickoff } from "@/lib/views";
 
 export default function Home() {
   const { dataset: d } = useData();
+  const { t } = useLang();
   if (!d) return <PageLoader />;
   const rules = d.tournament.rules;
 
@@ -53,22 +55,22 @@ export default function Home() {
         <Link to="/play" className="hx-panel hx-panel-mustard block" style={{ textDecoration: "none" }}>
           <div className="flex items-center gap-2" style={{ marginBottom: 4 }}>
             <h2 style={{ margin: 0, font: "900 32px/38px var(--font-sans)", color: "var(--brick)" }}>
-              Call the score
+              {t("Call the score")}
             </h2>
             <span className="rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide"
               style={{ background: "var(--paper)", color: "var(--ink)", border: "2px solid var(--ink)" }}>
-              Coming soon
+              {t("Coming soon")}
             </span>
           </div>
           <div style={{ fontWeight: 600, marginBottom: 14 }}>
-            Predict every scoreline and climb the fan leaderboard — opening this Ramadan.
+            {t("Predict every scoreline and climb the fan leaderboard — opening this Ramadan.")}
           </div>
-          <span className="hx-btn hx-btn-brick" style={{ width: "100%" }}>See what&apos;s coming</span>
+          <span className="hx-btn hx-btn-brick" style={{ width: "100%" }}>{t("See what's coming")}</span>
         </Link>
       </section>
 
       {results.length > 0 && (
-        <Section title="Latest results" action={<Link to="/matches" className="font-bold" style={{ color: "var(--cream)" }}>All</Link>}>
+        <Section title="Latest results" action={<Link to="/matches" className="font-bold" style={{ color: "var(--cream)" }}>{t("All")}</Link>}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {buildMatchViews(d, results).map((v) => <MatchCard key={v.match.id} view={v} />)}
           </div>
@@ -76,7 +78,7 @@ export default function Home() {
       )}
 
       <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
-      <Section title="Group A" action={<Link to="/table" className="font-bold" style={{ color: "var(--cream)" }}>Full table</Link>}>
+      <Section title="Group A" action={<Link to="/table" className="font-bold" style={{ color: "var(--cream)" }}>{t("Full table")}</Link>}>
         <GroupTable rows={tableA} d={d} />
       </Section>
 
@@ -86,18 +88,18 @@ export default function Home() {
             style={{ textDecoration: "none", padding: "20px 20px 0", overflow: "hidden" }}>
             <div className="flex items-end gap-4">
               <div style={{ width: 118, height: 160, flex: "none", border: "3px solid var(--ink)", borderBottom: 0, borderRadius: "60px 60px 0 0", background: "var(--orange)", color: "var(--ink)", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 600, textAlign: "center" }}>
-                Player photo
+                {t("Player photo")}
               </div>
               <div style={{ paddingBottom: 18 }}>
                 <div style={{ fontWeight: 700, color: "var(--mustard)" }}>
-                  {star.teamName}, scorer
+                  {star.teamName}, {t("scorer")}
                 </div>
                 <div style={{ font: "900 32px/36px var(--font-sans)", color: "var(--paper)" }}>
                   {star.player.displayName}
                 </div>
                 <div className="flex items-center gap-2" style={{ fontWeight: 700 }}>
                   <b style={{ font: "900 64px/64px var(--font-sans)", color: "var(--orange)" }}>{star.goals}</b>
-                  goals
+                  {t("goals")}
                 </div>
               </div>
             </div>
@@ -106,7 +108,7 @@ export default function Home() {
       )}
 
       {lead && (
-        <Section title="News" action={<Link to="/news" className="font-bold" style={{ color: "var(--cream)" }}>All</Link>}>
+        <Section title="News" action={<Link to="/news" className="font-bold" style={{ color: "var(--cream)" }}>{t("All")}</Link>}>
           <Link to={`/news/${lead.slug}`} className="block"
             style={{ border: "3px solid var(--ink)", borderRadius: "var(--radius-panel)", overflow: "hidden", color: "var(--ink)", textDecoration: "none", background: `url(${asset("brand/graphics/pattern-cream.svg")}) center / 150px 150px`, paddingTop: 92 }}>
             <div style={{ background: "var(--paper)", borderTop: "3px solid var(--ink)", borderRadius: "30px 30px 0 0", padding: "18px 20px 20px" }}>
@@ -119,7 +121,7 @@ export default function Home() {
       </div>
 
       <div style={{ border: "3px dashed var(--ink)", borderRadius: 32, minHeight: 64, display: "grid", placeItems: "center", fontWeight: 700, background: "var(--paper)", color: "var(--ink)" }}>
-        MAIN SPONSOR
+        {t("MAIN SPONSOR")}
       </div>
     </PageShell>
   );
@@ -134,19 +136,20 @@ function Hero({ view }: { view: ReturnType<typeof buildMatchView> }) {
       </div>
     );
   }
+  const { t } = useLang();
   const { match, home, away, score, statusLabel, isLive, showScore } = view;
   return (
     <Link to={`/match/${match.id}`} style={{ display: "block", color: "var(--ink)", textDecoration: "none", padding: "16px 0 0" }}>
       <div className="flex items-center justify-center gap-2.5" style={{ fontWeight: 700 }}>
-        {isLive && <span className="live-badge">LIVE {statusLabel}</span>}
+        {isLive && <span className="live-badge">{t("Live")} {statusLabel}</span>}
         {match.label}
-        {match.group ? `, Group ${match.group}` : ""}
+        {match.group ? `, ${t("Group")} ${match.group}` : ""}
       </div>
       <div dir="ltr" className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 14, maxWidth: 440, marginInline: "auto" }}>
         <TeamColumn team={home} />
         <TeamColumn team={away} />
       </div>
-      <div className="flex justify-center" style={{ gap: 16, paddingBottom: 34, fontWeight: 900, letterSpacing: "-0.04em", fontSize: "clamp(84px, 40vw, 156px)", lineHeight: 0.97 }}>
+      <div dir="ltr" className="flex justify-center" style={{ gap: 16, paddingBottom: 34, fontWeight: 900, letterSpacing: "-0.04em", fontSize: "clamp(84px, 40vw, 156px)", lineHeight: 0.97 }}>
         {showScore && score ? (
           <><span>{score.home}</span><span>-</span><span>{score.away}</span></>
         ) : (
@@ -167,15 +170,16 @@ function TeamColumn({ team }: { team: { name: string } & Parameters<typeof TeamC
 }
 
 function GroupTable({ rows, d }: { rows: StandingRow[]; d: Dataset }) {
+  const { t } = useLang();
   return (
     <table className="w-full" style={{ borderCollapse: "separate", borderSpacing: 0 }}>
       <thead>
         <tr style={{ color: "var(--muted-on-navy)", fontSize: 13 }}>
           <th style={{ width: "12%", padding: "6px 4px", textAlign: "center" }}>#</th>
-          <th style={{ width: "48%", padding: "6px 4px", textAlign: "start" }}>Team</th>
-          <th style={{ width: "10%", padding: "6px 4px" }}>P</th>
-          <th style={{ width: "14%", padding: "6px 4px" }}>GD</th>
-          <th style={{ width: "16%", padding: "6px 4px" }}>Pts</th>
+          <th style={{ width: "48%", padding: "6px 4px", textAlign: "start" }}>{t("Team")}</th>
+          <th style={{ width: "10%", padding: "6px 4px" }}>{t("P")}</th>
+          <th style={{ width: "14%", padding: "6px 4px" }}>{t("GD")}</th>
+          <th style={{ width: "16%", padding: "6px 4px" }}>{t("Pts")}</th>
         </tr>
       </thead>
       <tbody>

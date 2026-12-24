@@ -4,6 +4,7 @@ import { TeamCrest } from "@/components/crest";
 import { Card, EmptyState } from "@/components/ui";
 import { PageShell } from "@/components/site/PageShell";
 import { PageLoader } from "@/components/site/PageLoader";
+import { useLang } from "@/lib/i18n";
 import { playerStats, type PlayerStatLine } from "@/lib/compute";
 import { lineupIndex, playerById, teamById } from "@/lib/dataset";
 
@@ -20,6 +21,7 @@ export default function Stats() {
   const [params, setParams] = useSearchParams();
   if (!d) return <PageLoader />;
 
+  const { t } = useLang();
   const metricKey = params.get("metric") ?? "goals";
   const active = METRICS.find((m) => m.key === metricKey) ?? METRICS[0];
   const anyPlayed = d.matches.some((m) => m.status === "finished" || m.status === "live");
@@ -39,9 +41,9 @@ export default function Stats() {
             <button
               key={m.key}
               onClick={() => { const n = new URLSearchParams(params); n.set("metric", m.key); setParams(n, { replace: true }); }}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold ${on ? "bg-accent text-accent-ink" : "bg-surface-2 text-text-muted hover:text-text"}`}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold ${on ? "bg-accent text-ink" : "bg-navy-line text-text"}`}
             >
-              {m.label}
+              {t(m.label)}
             </button>
           );
         })}

@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { TeamCrest } from "@/components/crest";
+import { useLang } from "@/lib/i18n";
 import type { MatchView } from "@/lib/views";
 
 export function MatchCard({ view }: { view: MatchView }) {
+  const { t } = useLang();
   const { match, home, away, score, statusLabel, isLive, showScore } = view;
   const homeWon = !!score && score.home > score.away;
   const awayWon = !!score && score.away > score.home;
@@ -15,14 +17,14 @@ export function MatchCard({ view }: { view: MatchView }) {
         style={timeSmall ? { fontSize: 15 } : undefined}
       >
         {isLive && <span className="live-dot" style={{ background: "var(--paper)", marginInlineEnd: 6 }} />}
-        {statusLabel}
+        {t(statusLabel)}
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col gap-1.5" style={{ color: "var(--ink)" }}>
         {(match.label || match.group) && (
           <span className="u-label" style={{ fontSize: 10, color: "var(--ink)", opacity: 0.6 }}>
             {match.label}
-            {match.group ? ` · Group ${match.group}` : ""}
+            {match.group ? ` · ${t("Group")} ${match.group}` : ""}
           </span>
         )}
         <TeamLine team={home} score={score?.home} show={showScore} win={homeWon} />

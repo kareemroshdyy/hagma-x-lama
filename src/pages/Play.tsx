@@ -7,6 +7,7 @@ import { PageLoader } from "@/components/site/PageLoader";
 import { teamById } from "@/lib/dataset";
 import { kickoffDay, kickoffTime } from "@/lib/format";
 import { byKickoff } from "@/lib/views";
+import { useLang } from "@/lib/i18n";
 
 const POINTS = [
   { label: "Exact score", pts: "5" },
@@ -17,6 +18,7 @@ const POINTS = [
 
 export default function Play() {
   const { dataset: d } = useData();
+  const { t } = useLang();
   if (!d) return <PageLoader />;
 
   const open = d.matches.filter((m) => m.status === "scheduled").sort(byKickoff).slice(0, 4);
@@ -25,14 +27,14 @@ export default function Play() {
     <PageShell color="orange" width="reading" title="Play" eyebrow="Free to play · no stakes">
       <section>
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="hx-h">Score predictions</h2>
+          <h2 className="hx-h">{t("Score predictions")}</h2>
           <SoonPill />
         </div>
 
         <div className="hx-panel hx-panel-mustard" style={{ marginBottom: 14 }}>
-          <div style={{ font: "900 24px/28px var(--font-sans)", color: "var(--brick)" }}>Call the score, soon.</div>
+          <div style={{ font: "900 24px/28px var(--font-sans)", color: "var(--brick)" }}>{t("Call the score, soon.")}</div>
           <p style={{ fontWeight: 600, marginTop: 4 }}>
-            Predict every scoreline and climb the fan leaderboard. Predictions open this Ramadan — here&apos;s a peek at the fixtures.
+            {t("Predict every scoreline and climb the fan leaderboard. Predictions open this Ramadan — here's a peek at the fixtures.")}
           </p>
         </div>
 
@@ -66,7 +68,7 @@ export default function Play() {
       {/* Fantasy teaser — kits */}
       <section>
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="hx-h">Knockout fantasy</h2>
+          <h2 className="hx-h">{t("Knockout fantasy")}</h2>
           <SoonPill />
         </div>
         <Card className="p-4">
@@ -83,7 +85,7 @@ export default function Play() {
       </section>
 
       <section>
-        <h2 className="hx-h mb-3">How points will work</h2>
+        <h2 className="hx-h mb-3">{t("How points will work")}</h2>
         <Card className="overflow-hidden">
           <table className="w-full text-sm">
             <tbody>
@@ -102,10 +104,11 @@ export default function Play() {
 }
 
 function SoonPill() {
+  const { t } = useLang();
   return (
     <span className="rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide"
       style={{ background: "var(--mustard)", color: "var(--ink)", border: "2px solid var(--ink)" }}>
-      Coming soon
+      {t("Coming soon")}
     </span>
   );
 }

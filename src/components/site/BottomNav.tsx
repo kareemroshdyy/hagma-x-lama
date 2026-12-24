@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useLang } from "@/lib/i18n";
 
 const NAV = [
   { to: "/", label: "Home", end: true, icon: IconHome },
@@ -10,6 +11,7 @@ const NAV = [
 ];
 
 export function BottomNav() {
+  const { t } = useLang();
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-40 lg:hidden"
@@ -21,7 +23,7 @@ export function BottomNav() {
           return (
             <NavLink key={item.to} to={item.to} end={item.end}>
               <Icon />
-              {item.label}
+              {t(item.label)}
             </NavLink>
           );
         })}

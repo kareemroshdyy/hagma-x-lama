@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import type { Result } from "@/lib/compute";
+import { useLang } from "@/lib/i18n";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
@@ -32,10 +33,11 @@ export function SectionTitle({
 }
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
+  const { t } = useLang();
   return (
     <div className="rounded-[24px] border-[3px] border-dashed border-navy-line px-5 py-10 text-center">
-      <p className="text-sm font-bold text-text">{title}</p>
-      {hint && <p className="mt-1 text-xs text-text-muted">{hint}</p>}
+      <p className="text-sm font-bold text-text">{t(title)}</p>
+      {hint && <p className="mt-1 text-xs text-text-muted">{t(hint)}</p>}
     </div>
   );
 }
