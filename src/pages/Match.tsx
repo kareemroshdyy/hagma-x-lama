@@ -6,6 +6,7 @@ import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
 import { Kit, ClothStrip, ClothSides } from "@/components/site/Kit";
 import { BackButton } from "@/components/site/BackButton";
+import { MainSponsor } from "@/components/site/MainSponsor";
 import { ShareCard } from "@/components/site/ShareCard";
 import type { ShareData } from "@/lib/shareCard";
 import { CardMark } from "@/components/ui";
@@ -397,7 +398,7 @@ function MatchSidebar({ d, match, home, away, events, nameOf, slugOf }: {
           </div>
         )}
 
-      <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 96, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
+      <MainSponsor minHeight={96} />
     </>
   );
 }

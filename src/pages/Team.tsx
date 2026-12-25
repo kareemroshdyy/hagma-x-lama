@@ -6,6 +6,7 @@ import { FormDots } from "@/components/ui";
 import { WebPage, Panel } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
+import { MainSponsor } from "@/components/site/MainSponsor";
 import { matchScore, standings } from "@/lib/compute";
 import { teamBySlug } from "@/lib/dataset";
 import { kickoffTime } from "@/lib/format";
@@ -77,7 +78,7 @@ export function TeamView({ d, team, headerActions }: { d: Dataset; team: TeamTyp
       </Panel>
       </div>
 
-      <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 96, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
+      <MainSponsor minHeight={96} />
     </>
   );
 }

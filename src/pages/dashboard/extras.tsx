@@ -269,13 +269,18 @@ function SponsorSlot({ slot, current, canEdit, tournamentId, onChange }: { slot:
   const [logo, setLogo] = useState<string | null>(current?.logo ?? null);
   const [busy, setBusy] = useState(false);
   const dirty = name.trim() !== (current?.name ?? "") || logo !== (current?.logo ?? null);
-  const save = async () => {
-    if (!tournamentId || !name.trim()) return;
+  // Persist name + logo. Name falls back to the slot label so uploading a logo
+  // alone still saves (the sponsors table needs a name).
+  const persist = async (nextName: string, nextLogo: string | null) => {
+    if (!tournamentId) return;
+    const nm = nextName.trim() || slot;
     setBusy(true);
-    const res = await saveSponsor(tournamentId, slot, name.trim(), logo);
+    const res = await saveSponsor(tournamentId, slot, nm, nextLogo);
     setBusy(false);
-    if (res.ok) onChange({ slot, name: name.trim(), logo });
+    if (res.ok) onChange({ slot, name: nm, logo: nextLogo });
   };
+  const onLogo = (url: string | null) => { setLogo(url); persist(name, url); };
+  const save = () => persist(name, logo);
   const remove = async () => {
     if (!tournamentId) return;
     setBusy(true);
@@ -300,10 +305,10 @@ function SponsorSlot({ slot, current, canEdit, tournamentId, onChange }: { slot:
     <DashCard>
       <b className="block">{slot}</b>
       <div className="mt-2 flex flex-col gap-2">
-        <div style={{ maxWidth: 150 }}><ImageUpload value={logo} onChange={setLogo} folder="sponsors" aspect="1 / 1" label="Upload logo" /></div>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Sponsor name" className="rounded-[12px] px-3 py-2 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
+        <div style={{ maxWidth: 150 }}><ImageUpload value={logo} onChange={onLogo} folder="sponsors" aspect="1 / 1" label="Upload logo" /></div>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Sponsor name (optional)" className="rounded-[12px] px-3 py-2 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
         <div className="flex gap-2">
-          <PrimaryBtn disabled={busy || !name.trim() || !dirty} onClick={save}>{busy ? "Saving…" : current ? "Save" : "Add"}</PrimaryBtn>
+          <PrimaryBtn disabled={busy || !dirty} onClick={save}>{busy ? "Saving…" : current ? "Save" : "Add"}</PrimaryBtn>
           {current && <GhostBtn danger disabled={busy} onClick={remove}>Remove</GhostBtn>}
         </div>
       </div>

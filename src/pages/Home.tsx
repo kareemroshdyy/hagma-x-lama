@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { Team } from "@/lib/types";
 import { useData } from "@/components/DataProvider";
 import { Kit, ClothStrip } from "@/components/site/Kit";
+import { MainSponsor } from "@/components/site/MainSponsor";
 import Champion, { finishedFinal } from "@/pages/Champion";
 import { PageLoader } from "@/components/site/PageLoader";
 import { asset } from "@/lib/asset";
@@ -102,9 +103,7 @@ export default function Home() {
         </section>
       )}
 
-      <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 96, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>
-        {t("MAIN SPONSOR")}
-      </div>
+      <MainSponsor minHeight={96} />
     </div>
 
     {/* Desktop (laptop) layout */}
@@ -122,7 +121,7 @@ export default function Home() {
             <SideLink to="/scenarios" label={t("What teams need")} />
             <SideLink to="/news" label={t("News")} />
           </section>
-          <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 120, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
+          <MainSponsor minHeight={120} />
         </aside>
 
         <div className="flex flex-col gap-4">
