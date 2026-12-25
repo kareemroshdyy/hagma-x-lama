@@ -4,7 +4,7 @@ import { useData } from "@/components/DataProvider";
 import { useAuth } from "@/lib/auth";
 import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
-import { Kit } from "@/components/site/Kit";
+import { Kit, clothFor } from "@/components/site/Kit";
 import { CardMark } from "@/components/ui";
 import { Panel, Tabs } from "@/components/site/web";
 import { buildMatchView, byKickoff } from "@/lib/views";
@@ -53,7 +53,14 @@ export default function Match() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
         <div className="flex min-w-0 flex-col gap-4" style={{ flex: "999 1 640px" }}>
       {/* Header */}
-      <Panel>
+      <section className="relative overflow-hidden rounded-[20px]" style={{ background: "var(--panel)" }}>
+        <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ left: 0, width: "34%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 25%,88% 25%,88% 50%,76% 50%,76% 75%,64% 75%,64% 100%,0 100%)" }}>
+          <img src={clothFor(home)} alt="" className="absolute" style={{ left: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
+        </div>
+        <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ right: 0, width: "34%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 100%,36% 100%,36% 75%,24% 75%,24% 50%,12% 50%,12% 25%,0 25%)" }}>
+          <img src={clothFor(away)} alt="" className="absolute" style={{ right: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
+        </div>
+      <div className="relative p-4">
         <div className="mb-1 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
           {match.label}{match.group ? ` · ${t("Group")} ${match.group}` : ""}
         </div>
@@ -82,7 +89,8 @@ export default function Match() {
             {t("After extra time")}{soWinner ? <> · <span style={{ color: "var(--text)", fontWeight: 700 }}>{soWinner.name} {t("won")} {Math.max(soScore.home, soScore.away)}-{Math.min(soScore.home, soScore.away)} {t("on penalties")}</span></> : <> · {t("Shoot-out")} {soScore.home}-{soScore.away}</>}
           </div>
         )}
-      </Panel>
+      </div>
+      </section>
 
       {special ? (
         <SpecialView d={d} match={match} home={home} away={away} />
@@ -113,7 +121,7 @@ export default function Match() {
 
 function TeamCol({ d, team }: { d: Dataset; team: Team }) {
   return (
-    <Link to={`/team/${team.slug}`} className="flex flex-col items-center gap-2" style={{ color: "var(--text)" }}>
+    <Link to={`/team/${team.slug}`} className="mx-auto flex flex-col items-center gap-2 rounded-[20px]" style={{ color: "var(--text)", background: "var(--panel)", padding: "12px 16px", maxWidth: 150 }}>
       <span className="grid place-items-center" style={{ width: 60, height: 60, borderRadius: "50%", background: "var(--paper)" }}><Kit team={team} size={42} /></span>
       <span className="text-center text-sm font-bold leading-tight">{team.name}</span>
       <FormBulbs form={formOf(d, team.id)} />

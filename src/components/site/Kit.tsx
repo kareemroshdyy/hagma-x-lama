@@ -25,3 +25,9 @@ export function kitNumber(team: TeamLike): number {
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
   return (h % 40) + 1;
 }
+
+const CLOTHS = ["01", "09", "16", "17", "25"];
+/** A stable cloth-texture asset for a team (used as a backdrop flourish). */
+export function clothFor(team: TeamLike): string {
+  return asset(`kits/cloth${CLOTHS[kitNumber(team) % CLOTHS.length]}.svg`);
+}
