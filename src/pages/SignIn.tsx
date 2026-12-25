@@ -50,7 +50,7 @@ export default function SignIn() {
   return (
     <div className="mx-auto flex min-h-screen max-w-[420px] flex-col justify-center px-5" style={{ background: "var(--ground)" }}>
       <div className="mb-6 flex justify-center">
-        <img src={asset("brand/logos/lockup-on-dark.svg")} alt="Hagma x Lama" className="h-9 w-auto" />
+        <img src={asset("brand/logos/main-logo.webp")} alt="Hagma x Lama" className="w-auto" style={{ height: 72 }} />
       </div>
 
       <div className="rounded-[20px] p-6" style={{ background: "var(--panel)" }}>
