@@ -443,6 +443,9 @@ function H2HRow({ h, label, a }: { h: number | string; label: string; a: number 
 type LineMode = "rating" | "goals" | "assists";
 const HOME_POS = [{ l: 8, t: 50 }, { l: 20, t: 25 }, { l: 20, t: 75 }, { l: 32, t: 27 }, { l: 32, t: 73 }, { l: 43.5, t: 50 }];
 const AWAY_POS = [{ l: 92, t: 50 }, { l: 80, t: 25 }, { l: 80, t: 75 }, { l: 68, t: 27 }, { l: 68, t: 73 }, { l: 56.5, t: 50 }];
+// Vertical pitch (phone): home attacks down from the top, away up from the bottom.
+const HOME_POS_V = [{ l: 50, t: 8 }, { l: 72, t: 20 }, { l: 28, t: 20 }, { l: 79, t: 32 }, { l: 21, t: 32 }, { l: 50, t: 44 }];
+const AWAY_POS_V = [{ l: 50, t: 92 }, { l: 72, t: 80 }, { l: 28, t: 80 }, { l: 79, t: 68 }, { l: 21, t: 68 }, { l: 50, t: 56 }];
 
 function ratingColor(r: number): { bg: string; fg: string } {
   if (r >= 8) return { bg: "#f59c24", fg: "#1c3447" };
@@ -498,34 +501,28 @@ function LineupTab({ d, match, home, away, lineups, events, slugOf }: {
             </button>
           ))}
         </div>
-        {/* team headers */}
-        <div className="flex items-start justify-between px-4 pb-2">
+        {/* team headers (laptop: side by side across the top) */}
+        <div className="hidden items-start justify-between px-4 pb-2 lg:flex">
           <TeamLineHead d={d} team={home} />
           <TeamLineHead d={d} team={away} end />
         </div>
 
-        {/* Laptop pitch */}
+        {/* Laptop pitch (horizontal) */}
         <div className="relative hidden lg:block" style={{ height: 440, background: "#0b4a33", overflow: "hidden", borderRadius: "0 0 20px 20px" }}>
           <PitchLines />
           {homeXI.slice(0, 6).map((p, i) => <PitchPlayer key={p.player.id} line={p} team={home} pos={HOME_POS[i]} mode={mode} selected={selected?.player.id === p.player.id} onSelect={() => setSel(p.player.id)} />)}
           {awayXI.slice(0, 6).map((p, i) => <PitchPlayer key={p.player.id} line={p} team={away} pos={AWAY_POS[i]} mode={mode} selected={selected?.player.id === p.player.id} onSelect={() => setSel(p.player.id)} />)}
         </div>
 
-        {/* Phone: rated lists per team */}
+        {/* Phone: vertical pitch (home attacks down, away up) */}
         <div className="lg:hidden">
-          {[{ team: home, xi: homeXI }, { team: away, xi: awayXI }].map(({ team, xi }) => (
-            <div key={team.id}>
-              <div className="flex items-center gap-2 px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)" }}><Kit team={team} size={20} />{team.name}</div>
-              {xi.map((p) => (
-                <Link key={p.player.id} to={`/player/${p.player.slug}`} className="flex items-center gap-3 px-4" style={{ minHeight: 46, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
-                  <span className="tnum w-6 text-center text-xs font-black" style={{ color: "var(--muted-on-navy)" }}>{p.player.shirtNumber}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.player.displayName}{p.captain ? " (C)" : ""}</span>
-                  <Markers line={p} />
-                  <RatingPill line={p} mode={mode} />
-                </Link>
-              ))}
-            </div>
-          ))}
+          <div className="px-4 py-2"><TeamLineHead d={d} team={home} /></div>
+          <div className="relative" style={{ height: 760, background: "#0b4a33", overflow: "hidden" }}>
+            <VerticalPitchLines />
+            {homeXI.slice(0, 6).map((p, i) => <PitchPlayer key={p.player.id} line={p} team={home} pos={HOME_POS_V[i]} mode={mode} selected={selected?.player.id === p.player.id} onSelect={() => setSel(p.player.id)} />)}
+            {awayXI.slice(0, 6).map((p, i) => <PitchPlayer key={p.player.id} line={p} team={away} pos={AWAY_POS_V[i]} mode={mode} selected={selected?.player.id === p.player.id} onSelect={() => setSel(p.player.id)} />)}
+          </div>
+          <div className="px-4 py-2"><TeamLineHead d={d} team={away} /></div>
         </div>
       </Panel>
 
@@ -576,6 +573,14 @@ function PitchLines() {
     <svg viewBox="0 0 680 420" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
       <g fill="#0d5239"><rect x="0" width="68" height="420" /><rect x="136" width="68" height="420" /><rect x="272" width="68" height="420" /><rect x="408" width="68" height="420" /><rect x="544" width="68" height="420" /></g>
       <g fill="none" stroke="#fffef2" strokeOpacity=".45" strokeWidth="2.5"><rect x="14" y="14" width="652" height="392" /><path d="M340 14V406M14 130h80v160H14M666 130h-80v160h80" /><ellipse cx="340" cy="210" rx="44" ry="58" /></g>
+    </svg>
+  );
+}
+function VerticalPitchLines() {
+  return (
+    <svg viewBox="0 0 360 620" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
+      <g fill="#0d5239"><rect y="0" width="360" height="62" /><rect y="124" width="360" height="62" /><rect y="248" width="360" height="62" /><rect y="372" width="360" height="62" /><rect y="496" width="360" height="62" /></g>
+      <g fill="none" stroke="#fffef2" strokeOpacity=".45" strokeWidth="2.5"><rect x="14" y="14" width="332" height="592" /><path d="M14 310H346M110 14v70h140V14M110 606v-70h140v70" /><ellipse cx="180" cy="310" rx="48" ry="37" /></g>
     </svg>
   );
 }
