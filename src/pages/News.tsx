@@ -56,7 +56,7 @@ function ArticleCard({ a, lead }: { a: Article; lead?: boolean }) {
   return (
     <Link to={`/news/${a.slug}`} className="block overflow-hidden rounded-[20px]" style={{ background: "var(--panel)", color: "var(--text)" }}>
       <div className={lead ? "lg:flex" : ""}>
-        <div style={{ background: COVER }} className={lead ? "h-40 w-full lg:h-auto lg:w-[46%]" : "h-28 w-full"} />
+        <div style={{ background: a.cover ? `center / cover no-repeat url(${a.cover})` : COVER }} className={lead ? "h-40 w-full lg:h-auto lg:w-[46%]" : "h-28 w-full"} />
         <div className="flex-1 p-4 lg:p-5">
           <div className="flex items-center gap-2 text-[11px] font-bold" style={{ color: "var(--muted-on-navy)" }}>
             {a.pinned && <span className="rounded px-1.5 py-0.5" style={{ background: "var(--orange)", color: "var(--ink)" }}>{t("Pinned")}</span>}

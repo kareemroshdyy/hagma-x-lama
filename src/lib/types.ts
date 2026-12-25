@@ -114,6 +114,7 @@ export interface Match {
   period: MatchPeriod;
   clockMinute: number | null; // current displayed minute for live matches
   statusReason: string | null; // for postponed/abandoned/walkover
+  photo?: string | null; // optional match photo (public URL)
 }
 
 export interface Lineup {

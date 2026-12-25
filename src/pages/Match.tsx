@@ -78,6 +78,7 @@ export default function Match() {
   return (
     <div className="mx-auto w-full" style={{ maxWidth: 1280, padding: "20px 12px 48px" }}>
       <div className="mb-3"><BackButton /></div>
+      {match.photo && <img src={match.photo} alt="" className="mb-3 w-full rounded-[20px]" style={{ aspectRatio: "16 / 9", objectFit: "cover" }} />}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
         <div className="flex min-w-0 flex-col gap-4" style={{ flex: "999 1 640px" }}>
       {/* Scoreboard + attached tabs */}

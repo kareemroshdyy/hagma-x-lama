@@ -53,6 +53,8 @@ export default function Article() {
         </div>
       </header>
 
+      {article.cover && <img src={article.cover} alt="" className="w-full rounded-[20px]" style={{ aspectRatio: "16 / 9", objectFit: "cover" }} />}
+
       <div className="flex flex-col gap-3 text-[15px] leading-relaxed">
         {article.body.split("\n\n").map((para, i) => <p key={i} className="m-0">{para}</p>)}
       </div>

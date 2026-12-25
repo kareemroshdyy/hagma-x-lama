@@ -4,6 +4,7 @@ import { PageLoader } from "@/components/site/PageLoader";
 import { useAuth } from "@/lib/auth";
 import { fetchArticle, fetchTeamsWithCounts } from "@/lib/dashboard-queries";
 import { saveArticle, type ArticleInput } from "@/lib/dashboard-actions";
+import { ImageUpload } from "@/components/site/ImageUpload";
 import type { Article } from "@/lib/types";
 
 const CATEGORIES = ["news", "report", "preview", "feature"];
@@ -22,6 +23,7 @@ export function ArticleEdit() {
   const [excerpt, setExcerpt] = useState("");
   const [body, setBody] = useState("");
   const [category, setCategory] = useState<string>("news");
+  const [cover, setCover] = useState<string | null>(null);
   const [linkedTeamIds, setLinkedTeamIds] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,7 +34,7 @@ export function ArticleEdit() {
     fetchArticle(id).then((a) => {
       if (a) {
         setArticle(a); setTitle(a.title); setExcerpt(a.excerpt); setBody(a.body);
-        setCategory(a.category); setLinkedTeamIds(a.linkedTeamIds);
+        setCategory(a.category); setCover(a.cover); setLinkedTeamIds(a.linkedTeamIds);
       }
       setLoaded(true);
     });
@@ -47,7 +49,7 @@ export function ArticleEdit() {
     if (!title.trim()) { setErr("Give the article a title."); return; }
     setBusy(true);
     const input: ArticleInput = {
-      title, excerpt, body, category, linkedTeamIds,
+      title, excerpt, body, category, cover, linkedTeamIds,
       linkedPlayerIds: article?.linkedPlayerIds ?? [], linkedMatchIds: article?.linkedMatchIds ?? [],
     };
     const r = await saveArticle(id ?? null, input, user?.displayName ?? "Editorial");
@@ -67,6 +69,7 @@ export function ArticleEdit() {
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </Field>
+      <Field label="Cover image"><ImageUpload value={cover} onChange={setCover} folder="news" aspect="16 / 9" label="Upload a cover" /></Field>
       <Field label="Excerpt"><textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={2} className={inputCls} style={inputStyle} placeholder="One or two sentences shown in the list." /></Field>
       <Field label="Story"><textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className={inputCls} style={inputStyle} placeholder="Write the article. Blank lines separate paragraphs." /></Field>
       <Field label="Linked teams (shown on their pages)">

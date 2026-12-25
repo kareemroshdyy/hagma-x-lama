@@ -22,7 +22,7 @@ export const mapMatch = (r: any): Match & { officialId?: string | null } => ({
   round: r.round, label: r.label, homeTeamId: r.home_team_id, awayTeamId: r.away_team_id,
   kickoff: r.kickoff, pitch: r.pitch, officialName: r.official_name, status: r.status,
   period: r.period, clockMinute: r.clock_minute, statusReason: r.status_reason,
-  officialId: r.official_id ?? null,
+  officialId: r.official_id ?? null, photo: r.photo ?? null,
 });
 export const mapEvent = (r: any): MatchEvent => ({
   id: r.id, matchId: r.match_id, type: r.type, teamId: r.team_id, playerId: r.player_id,

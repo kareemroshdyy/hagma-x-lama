@@ -17,14 +17,19 @@ export async function reopenMatch(matchId: string): Promise<Result> {
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
+export async function setMatchPhoto(matchId: string, photo: string | null): Promise<Result> {
+  const { error } = await supabase.from("matches").update({ photo }).eq("id", matchId);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
 export interface ArticleInput {
-  title: string; excerpt: string; body: string; category: string;
+  title: string; excerpt: string; body: string; category: string; cover: string | null;
   linkedTeamIds: string[]; linkedPlayerIds: string[]; linkedMatchIds: string[];
 }
 
 export async function saveArticle(id: string | null, input: ArticleInput, authorName: string): Promise<Result & { id?: string }> {
   const payload = {
-    title: input.title, excerpt: input.excerpt, body: input.body, category: input.category,
+    title: input.title, excerpt: input.excerpt, body: input.body, category: input.category, cover: input.cover,
     linked_team_ids: input.linkedTeamIds, linked_player_ids: input.linkedPlayerIds, linked_match_ids: input.linkedMatchIds,
   };
   if (id) {

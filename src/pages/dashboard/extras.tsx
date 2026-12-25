@@ -11,6 +11,7 @@ import { ROLE_LABEL, type AppRole } from "@/lib/roles";
 import type { TournamentRules } from "@/lib/types";
 import { saveTournamentRules, setProfileRole, importRoster, type RosterRow, setRegistrationStatus, saveSponsor, clearSponsor, sendAlert, deleteAlert } from "@/lib/dashboard-actions";
 import { fetchStaff, type StaffProfile, fetchRegistrations, type RegistrationRow, fetchSponsors, type SponsorRow, fetchAlerts, type AlertRow } from "@/lib/dashboard-queries";
+import { ImageUpload } from "@/components/site/ImageUpload";
 import { DashPage, DashCard, Table, Th, Td, Chip, PrimaryBtn, GhostBtn, Banner } from "./dash";
 
 const isoDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
@@ -239,61 +240,74 @@ export function DashSettings() {
   );
 }
 
-/* ---------- Sponsors: a named sponsor per slot (sponsors table) ---------- */
+/* ---------- Sponsors: a named sponsor + logo per slot (sponsors table) ---------- */
 const SPONSOR_SLOTS = ["Main sponsor", "Match ball", "Team kits", "Referee shirts", "Gate", "Backdrop", "Centre banner", "Trophy stage"];
 export function DashSponsors() {
   const { dataset: d } = useData();
   const { user } = useAuth();
   const canEdit = user?.role === "organizer" || user?.role === "owner";
   const [sponsors, setSponsors] = useState<SponsorRow[] | null>(null);
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => { fetchSponsors().then(setSponsors); }, []);
   if (!sponsors) return <PageLoader />;
   const bySlot = new Map(sponsors.map((s) => [s.slot, s]));
-  const save = async (slot: string) => {
-    if (!d) return;
-    const name = (draft[slot] ?? "").trim();
-    if (!name) return;
-    setBusy(slot);
-    const res = await saveSponsor(d.tournament.id, slot, name, null);
-    setBusy(null);
-    if (res.ok) { setSponsors((ss) => [...(ss ?? []).filter((x) => x.slot !== slot), { slot, name, logo: null }]); setDraft((dd) => ({ ...dd, [slot]: "" })); }
-  };
-  const clear = async (slot: string) => {
-    if (!d) return;
-    setBusy(slot);
-    const res = await clearSponsor(d.tournament.id, slot);
-    setBusy(null);
-    if (res.ok) setSponsors((ss) => (ss ?? []).filter((x) => x.slot !== slot));
-  };
+  const upsert = (slot: string, row: SponsorRow | null) =>
+    setSponsors((ss) => { const rest = (ss ?? []).filter((x) => x.slot !== slot); return row ? [...rest, row] : rest; });
   return (
-    <DashPage title="Sponsors" subtitle="Where sponsor logos appear. Empty slots are dashed.">
+    <DashPage title="Sponsors" subtitle="A name and logo for each slot. Empty slots are dashed.">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {SPONSOR_SLOTS.map((slot) => {
-          const cur = bySlot.get(slot);
-          return (
-            <DashCard key={slot}>
-              <b className="block">{slot}</b>
-              {cur ? (
-                <div className="mt-2 flex items-center justify-between gap-2 rounded-[14px] px-3" style={{ minHeight: 56, background: "var(--raised)" }}>
-                  <span className="truncate font-semibold">{cur.name}</span>
-                  {canEdit && <GhostBtn danger disabled={busy === slot} onClick={() => clear(slot)}>Remove</GhostBtn>}
-                </div>
-              ) : canEdit ? (
-                <div className="mt-2 flex items-center gap-2">
-                  <input value={draft[slot] ?? ""} onChange={(e) => setDraft((dd) => ({ ...dd, [slot]: e.target.value }))} placeholder="Sponsor name" className="rounded-[12px] px-3 py-2 text-sm" style={{ flex: 1, minWidth: 0, background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
-                  <PrimaryBtn disabled={busy === slot || !(draft[slot] ?? "").trim()} onClick={() => save(slot)}>Add</PrimaryBtn>
-                </div>
-              ) : (
-                <div className="mt-2 grid place-items-center text-xs font-bold" style={{ minHeight: 56, border: "2px dashed var(--sky)", borderRadius: 14, color: "var(--sky)" }}>Empty</div>
-              )}
-            </DashCard>
-          );
-        })}
+        {SPONSOR_SLOTS.map((slot) => (
+          <SponsorSlot key={slot} slot={slot} current={bySlot.get(slot) ?? null} canEdit={canEdit} tournamentId={d?.tournament.id} onChange={(row) => upsert(slot, row)} />
+        ))}
       </div>
-      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Use one-colour logos in paper or ink. Names save to the sponsors table; logo upload comes later.</p>
+      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Use a clear logo on a plain background. Name and logo save to the sponsors table.</p>
     </DashPage>
+  );
+}
+
+function SponsorSlot({ slot, current, canEdit, tournamentId, onChange }: { slot: string; current: SponsorRow | null; canEdit: boolean; tournamentId?: string; onChange: (row: SponsorRow | null) => void }) {
+  const [name, setName] = useState(current?.name ?? "");
+  const [logo, setLogo] = useState<string | null>(current?.logo ?? null);
+  const [busy, setBusy] = useState(false);
+  const dirty = name.trim() !== (current?.name ?? "") || logo !== (current?.logo ?? null);
+  const save = async () => {
+    if (!tournamentId || !name.trim()) return;
+    setBusy(true);
+    const res = await saveSponsor(tournamentId, slot, name.trim(), logo);
+    setBusy(false);
+    if (res.ok) onChange({ slot, name: name.trim(), logo });
+  };
+  const remove = async () => {
+    if (!tournamentId) return;
+    setBusy(true);
+    const res = await clearSponsor(tournamentId, slot);
+    setBusy(false);
+    if (res.ok) { onChange(null); setName(""); setLogo(null); }
+  };
+  if (!canEdit) {
+    return (
+      <DashCard>
+        <b className="block">{slot}</b>
+        {current ? (
+          <div className="mt-2 flex items-center gap-3 rounded-[14px] p-2" style={{ background: "var(--raised)" }}>
+            {current.logo && <img src={current.logo} alt="" className="h-10 w-10 rounded-[8px]" style={{ objectFit: "cover" }} />}
+            <span className="truncate font-semibold">{current.name}</span>
+          </div>
+        ) : <div className="mt-2 grid place-items-center text-xs font-bold" style={{ minHeight: 56, border: "2px dashed var(--sky)", borderRadius: 14, color: "var(--sky)" }}>Empty</div>}
+      </DashCard>
+    );
+  }
+  return (
+    <DashCard>
+      <b className="block">{slot}</b>
+      <div className="mt-2 flex flex-col gap-2">
+        <div style={{ maxWidth: 150 }}><ImageUpload value={logo} onChange={setLogo} folder="sponsors" aspect="1 / 1" label="Upload logo" /></div>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Sponsor name" className="rounded-[12px] px-3 py-2 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
+        <div className="flex gap-2">
+          <PrimaryBtn disabled={busy || !name.trim() || !dirty} onClick={save}>{busy ? "Saving…" : current ? "Save" : "Add"}</PrimaryBtn>
+          {current && <GhostBtn danger disabled={busy} onClick={remove}>Remove</GhostBtn>}
+        </div>
+      </div>
+    </DashCard>
   );
 }
 
