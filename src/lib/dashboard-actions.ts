@@ -22,6 +22,35 @@ export async function setMatchPhoto(matchId: string, photo: string | null): Prom
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
+/** Move the whole schedule so the first match lands on `startDate` (YYYY-MM-DD),
+ *  shifting every match by the same number of days (times and spacing kept). */
+export async function shiftSchedule(startDate: string): Promise<Result & { shifted?: number }> {
+  const { data: ms, error } = await supabase.from("matches").select("id, kickoff, tournament_id").order("kickoff");
+  if (error) return { ok: false, error: error.message };
+  const rows = ms ?? [];
+  if (!rows.length) return { ok: false, error: "No matches to move yet." };
+  const first = new Date(rows[0].kickoff);
+  const firstMidnight = new Date(first.getFullYear(), first.getMonth(), first.getDate()).getTime();
+  const target = new Date(`${startDate}T00:00:00`).getTime();
+  if (Number.isNaN(target)) return { ok: false, error: "Pick a valid date." };
+  const deltaMs = target - firstMidnight;
+  if (deltaMs === 0) return { ok: true, shifted: 0 };
+
+  const results = await Promise.all(rows.map((r) => {
+    const nk = new Date(new Date(r.kickoff).getTime() + deltaMs).toISOString();
+    return supabase.from("matches").update({ kickoff: nk }).eq("id", r.id);
+  }));
+  const failed = results.find((x) => x.error);
+  if (failed?.error) return { ok: false, error: failed.error.message };
+
+  // Shift the tournament window too (best-effort; owner-only by RLS).
+  const last = new Date(new Date(rows[rows.length - 1].kickoff).getTime() + deltaMs);
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  await supabase.from("tournaments").update({ start_date: startDate, end_date: iso(last) }).eq("id", rows[0].tournament_id);
+
+  return { ok: true, shifted: rows.length };
+}
+
 export interface ArticleInput {
   title: string; excerpt: string; body: string; category: string; cover: string | null;
   linkedTeamIds: string[]; linkedPlayerIds: string[]; linkedMatchIds: string[];

@@ -9,7 +9,7 @@ import { byKickoff } from "@/lib/views";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, type AppRole } from "@/lib/roles";
 import type { TournamentRules } from "@/lib/types";
-import { saveTournamentRules, setProfileRole, importRoster, type RosterRow, setRegistrationStatus, saveSponsor, clearSponsor, sendAlert, deleteAlert } from "@/lib/dashboard-actions";
+import { saveTournamentRules, setProfileRole, importRoster, type RosterRow, setRegistrationStatus, saveSponsor, clearSponsor, sendAlert, deleteAlert, shiftSchedule } from "@/lib/dashboard-actions";
 import { fetchStaff, type StaffProfile, fetchRegistrations, type RegistrationRow, fetchSponsors, type SponsorRow, fetchAlerts, type AlertRow } from "@/lib/dashboard-queries";
 import { ImageUpload } from "@/components/site/ImageUpload";
 import { DashPage, DashCard, Table, Th, Td, Chip, PrimaryBtn, GhostBtn, Banner } from "./dash";
@@ -20,6 +20,12 @@ const dayLabel = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { we
 /* ---------- Schedule: nights and what is played ---------- */
 export function DashSchedule() {
   const { dataset: d } = useData();
+  const { user } = useAuth();
+  const canEdit = user?.role === "organizer" || user?.role === "owner";
+  const [open, setOpen] = useState(false);
+  const [start, setStart] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const nights = useMemo(() => {
     if (!d) return [];
     const all = [...d.matches].sort(byKickoff);
@@ -28,8 +34,17 @@ export function DashSchedule() {
     return [...map.entries()].map(([day, ms]) => ({ day, ms }));
   }, [d]);
   if (!d) return <PageLoader />;
+  const firstDay = nights[0]?.day ?? "";
+  const openEditor = () => { setStart(firstDay); setErr(null); setOpen(true); };
+  const save = async () => {
+    setBusy(true); setErr(null);
+    const res = await shiftSchedule(start);
+    setBusy(false);
+    if (res.ok) window.location.reload();
+    else setErr(res.error ?? "Could not move the schedule.");
+  };
   return (
-    <DashPage title="Schedule" subtitle={`${d.matches.length} matches across ${nights.length} nights.`} actions={<PrimaryBtn to="/dashboard/settings">Change dates</PrimaryBtn>}>
+    <DashPage title="Schedule" subtitle={`${d.matches.length} matches across ${nights.length} nights.`} actions={canEdit ? <PrimaryBtn onClick={openEditor}>Change dates</PrimaryBtn> : undefined}>
       <Table head={<><Th>Night</Th><Th>Date</Th><Th>What is played</Th><Th>Matches</Th></>}>
         {nights.map((n, i) => (
           <tr key={n.day}>
@@ -41,6 +56,22 @@ export function DashSchedule() {
         ))}
       </Table>
       <DashCard><b>Why the groups take turns</b><p className="m-0 mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>Every team gets a night off between its group matches.</p></DashCard>
+
+      {open && (
+        <div className="fixed inset-0 z-50 grid place-items-center p-4" style={{ background: "rgba(0,0,0,.55)" }} onClick={() => setOpen(false)}>
+          <div className="w-full max-w-sm rounded-[18px] p-5" style={{ background: "var(--panel)", border: "1px solid var(--navy-line)" }} onClick={(e) => e.stopPropagation()}>
+            <h2 className="m-0 text-lg font-black">Change the start date</h2>
+            <p className="m-0 mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>The whole schedule moves so the first match lands on this day — kick-off times and the gaps between nights stay the same.</p>
+            <label className="mt-3 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>First match day</label>
+            <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="mt-1 w-full rounded-[12px] px-3 py-2.5 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
+            {err && <p className="m-0 mt-2 text-sm font-semibold" style={{ color: "var(--live)" }}>{err}</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <GhostBtn onClick={() => setOpen(false)}>Cancel</GhostBtn>
+              <PrimaryBtn onClick={save} disabled={busy || !start}>{busy ? "Moving…" : "Move schedule"}</PrimaryBtn>
+            </div>
+          </div>
+        </div>
+      )}
     </DashPage>
   );
 }
