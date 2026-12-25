@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { asset } from "@/lib/asset";
 import { useLang } from "@/lib/i18n";
+import { PoweredBy } from "@/components/site/MainSponsor";
 
 /** Final footer: a pattern band, the campaign line, text links (reachable from
  *  every page) and the volume tag. No bottom nav — navigation is the menu. */
@@ -19,7 +20,7 @@ export function SiteFooter() {
         <Link to="/account" className="py-2.5">{t("Account")}</Link>
         <Link to="/help" className="py-2.5">{t("Help")}</Link>
         <a href="https://instagram.com/hagmaxlama" target="_blank" rel="noreferrer noopener" className="py-2.5">@hagmaxlama</a>
-        <span style={{ flex: "1 1 100%" }}>Hagma x Lama, {t("Volume 2")}</span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1" style={{ flex: "1 1 100%" }}>Hagma x Lama, {t("Volume 2")} <PoweredBy /></span>
       </div>
     </footer>
   );

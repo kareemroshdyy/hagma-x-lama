@@ -28,3 +28,20 @@ export function MainSponsor({ minHeight = 96, slot = "Main sponsor" }: { minHeig
     <div className="grid place-items-center text-sm font-bold" style={{ minHeight, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
   );
 }
+
+/** "Powered by <main sponsor>" credit — shows only when a main sponsor is set. */
+export function PoweredBy() {
+  const { t } = useLang();
+  const [sponsors, setSponsors] = useState<SponsorRow[] | null>(cache);
+  useEffect(() => { loadSponsors().then(setSponsors); }, []);
+  const s = sponsors?.find((x) => x.slot === "Main sponsor");
+  if (!s) return null;
+  return (
+    <span className="inline-flex items-center gap-2" style={{ color: "var(--muted-on-navy)" }}>
+      {t("Powered by")}
+      {s.logo
+        ? <img src={s.logo} alt={s.name} style={{ height: 22, maxWidth: 96, objectFit: "contain" }} />
+        : <b style={{ color: "var(--text)" }}>{s.name}</b>}
+    </span>
+  );
+}
