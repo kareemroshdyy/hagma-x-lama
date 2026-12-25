@@ -94,8 +94,10 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
     confirm; signed-out → Join / staff sign-in) and ~~Help~~ ✅ (`/help`: reload,
     how-it-works links, contact); both linked in the footer. ~~Search~~ ✅
     (`/search`: teams/players/news, ≥2 letters, grouped with empty hints; wired
-    to the top-bar field). Still to do: Following, Media, History, and real
-    (owner-approved) Privacy + Game-rules text.
+    to the top-bar field). ~~Following~~ ✅ (`/following`), ~~Media~~ ✅ (`/media`,
+    placeholder gallery by match), ~~History~~ ✅ (`/history`: champion, awards,
+    records, Volume-1 note). Still to do: real (owner-approved) Privacy +
+    Game-rules text (that's #14 content).
 12. **Share image** per match (1080×1920, both languages, auto at full time).
 13. **Finish Arabic**: Account/SignIn + any remaining labels; Egyptian-Arabic
     review of every screen; Arabic article fields in the editor.

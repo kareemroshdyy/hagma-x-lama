@@ -27,6 +27,9 @@ import RatingRules from "@/pages/RatingRules";
 import Insights from "@/pages/Insights";
 import Help from "@/pages/Help";
 import Search from "@/pages/Search";
+import Following from "@/pages/Following";
+import Media from "@/pages/Media";
+import History from "@/pages/History";
 import NotFound from "@/pages/NotFound";
 import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
@@ -72,6 +75,9 @@ export default function App() {
           <Route path="/insights" element={<Insights />} />
           <Route path="/help" element={<Help />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/following" element={<Following />} />
+          <Route path="/media" element={<Media />} />
+          <Route path="/history" element={<History />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 

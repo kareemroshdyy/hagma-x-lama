@@ -90,6 +90,7 @@ export default function Account() {
 
       <Panel pad={false}>
         <AccountRow to="/my-team" title={t("Your tournament")} value={team ? team.name : t("Pick a team")} kit={team} sub={t("Your team. Tap to change it.")} />
+        <AccountRow to="/following" title={t("Following")} value={t("Teams and your latest")} />
         <AccountRow to="/alerts" title={t("Alerts")} value={t("Manage your alerts")} />
         <AccountRow to="/leaderboard" title={t("Fan games")} value={rank && rank.place ? `${rank.points} ${t("points")}, ${t("rank")} ${rank.place} ${t("of")} ${rank.total}` : `${rank?.points ?? 0} ${t("points")}`} />
       </Panel>

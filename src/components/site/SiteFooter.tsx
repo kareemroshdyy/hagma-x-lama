@@ -12,6 +12,8 @@ export function SiteFooter() {
       <div className="mx-auto flex w-full max-w-[1000px] flex-wrap px-4 pb-8 pt-5" style={{ gap: "4px 20px", color: "var(--muted-on-navy)", fontSize: 14 }}>
         <b lang="ar" dir="rtl" style={{ flex: "1 1 100%", textAlign: "start", fontSize: 26, lineHeight: "44px", color: "var(--text)" }}>لمتنا بتكبر</b>
         <Link to="/play" className="py-2.5">{t("Captains")}</Link>
+        <Link to="/history" className="py-2.5">{t("History")}</Link>
+        <Link to="/media" className="py-2.5">{t("Photos")}</Link>
         <Link to="/privacy" className="py-2.5">{t("Privacy")}</Link>
         <Link to="/rules" className="py-2.5">{t("Game rules")}</Link>
         <Link to="/account" className="py-2.5">{t("Account")}</Link>
