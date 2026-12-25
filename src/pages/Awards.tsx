@@ -63,14 +63,17 @@ function AwardBlock({ d, title, rows }: { d: ReturnType<typeof useData>["dataset
           const body = (
             <>
               <span className="tnum w-4 text-center text-xs font-black" style={{ color: i === 0 ? "var(--orange)" : "var(--muted-on-navy)" }}>{i + 1}</span>
-              <Kit team={team} size={24} />
-              <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p ? p.displayName : team.name}{p && <span className="ms-1 text-xs font-normal" style={{ color: "var(--muted-on-navy)" }}>{team.shortName}</span>}</span>
-              <b className="tnum text-sm" style={{ color: "var(--orange)" }}>{r.value}</b>
+              <Kit team={team} size={28} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{p ? p.displayName : team.name}</span>
+                {p && <span className="block truncate text-xs" style={{ color: "var(--muted-on-navy)" }}>{team.name}</span>}
+              </span>
+              <b className="tnum text-base" style={{ color: "var(--orange)" }}>{r.value}</b>
             </>
           );
           return p
-            ? <Link key={r.playerId} to={`/player/${p.slug}`} className="flex items-center gap-2.5 px-4" style={{ minHeight: 46, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>{body}</Link>
-            : <Link key={r.teamId} to={`/team/${team.slug}`} className="flex items-center gap-2.5 px-4" style={{ minHeight: 46, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>{body}</Link>;
+            ? <Link key={r.playerId} to={`/player/${p.slug}`} className="flex items-center gap-2.5 px-4" style={{ minHeight: 56, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>{body}</Link>
+            : <Link key={r.teamId} to={`/team/${team.slug}`} className="flex items-center gap-2.5 px-4" style={{ minHeight: 56, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>{body}</Link>;
         })}
       </div>
     </Panel>
