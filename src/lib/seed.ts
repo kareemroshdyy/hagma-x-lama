@@ -188,7 +188,9 @@ export function buildSeed(now: number = Date.now()): SeedData {
   // Matches -------------------------------------------------------------
   // Group fixtures: a round-robin (circle method) over each group of 20, capped
   // to a handful of matchdays so every team has played and has games to come.
-  const GROUP_ROUNDS = 5;
+  const GROUP_ROUNDS = 4;   // 4 matchdays per group
+  const TODAY_NIGHT = 5;    // which group night (0-based) is "today"
+  const REST_DAYS = 2;      // rest between the group stage and the Round of 16
   const roundRobin = (count: number, rounds: number): [number, number][][] => {
     let order = Array.from({ length: count }, (_, i) => i);
     const out: [number, number][][] = [];
@@ -209,11 +211,12 @@ export function buildSeed(now: number = Date.now()): SeedData {
   const pitches = ["Pitch 1", "Pitch 2"];
 
   let mi = 0;
-  // Matchday ri: ri 0..2 in the past (finished), 3 today, 4 tomorrow.
+  // Groups alternate nights: A plays nights 0,2,4,6 and B plays 1,3,5,7.
   (["A", "B"] as const).forEach((g) => {
     const gt = groupTeams(g);
     roundRobin(gt.length, GROUP_ROUNDS).forEach((round, ri) => {
-      const base = now + (ri - 3) * DAY;
+      const night = ri * 2 + (g === "A" ? 0 : 1);
+      const base = now + (night - TODAY_NIGHT) * DAY;
       round.forEach(([a, b], slot) => {
         const hour = 17 + Math.floor(slot / pitches.length); // 17..21 across two pitches
         const kickoff = new Date(base).setHours(hour, (slot % pitches.length) * 30, 0, 0);
@@ -361,11 +364,12 @@ export function buildSeed(now: number = Date.now()): SeedData {
     }
   };
 
+  const nightOf = (m: Match) => (m.round - 1) * 2 + (m.group === "A" ? 0 : 1);
   const groupMatches = matches.filter((m) => m.stage === "group");
-  const liveMatch = groupMatches.find((m) => m.round === 4 && m.group === "A"); // one live tonight
+  const liveMatch = groupMatches.find((m) => nightOf(m) === TODAY_NIGHT); // one live tonight
   groupMatches.forEach((m) => {
     const slotLive = m === liveMatch;
-    const played = m.round <= 3 || slotLive; // matchdays 1–3 finished
+    const played = nightOf(m) < TODAY_NIGHT || slotLive; // earlier nights are finished
     if (!played) {
       // upcoming — leave as scheduled
       return;
@@ -401,26 +405,30 @@ export function buildSeed(now: number = Date.now()): SeedData {
   const qA = standings("A", teams, matches, events, rules, 8).slice(0, 8).map((s) => s.teamId);
   const qB = standings("B", teams, matches, events, rules, 8).slice(0, 8).map((s) => s.teamId);
   const koAt = (dayOffset: number, hour: number) => new Date(now + dayOffset * DAY).setHours(hour, 0, 0, 0);
+  const lastGroupNight = GROUP_ROUNDS * 2 - 1;                 // night 7
+  const groupEnd = lastGroupNight - TODAY_NIGHT;               // days from now to the last group night
+  const r16Day = groupEnd + REST_DAYS + 1;                     // Round of 16 after the rest
+  const qfSfDay = r16Day + 3;                                  // Quarter-finals + Semi-finals, same day
+  const finalDay = qfSfDay + 2;                                // Final + Third place, same day
 
-  // Each pair lists the better seed first (so it "advances" to fill later rounds).
-  const r16Pairs: [string, string][] = [
-    [qA[0], qB[7]], [qA[3], qB[4]], [qA[2], qB[5]], [qA[1], qB[6]],
-    [qB[0], qA[7]], [qB[3], qA[4]], [qB[2], qA[5]], [qB[1], qA[6]],
-  ];
-  r16Pairs.forEach(([h, a], i) => matches.push(makeKo("r16", `Round of 16 · ${i + 1}`, h, a, koAt(i < 4 ? 6 : 7, 18 + (i % 4)), pitches[i % 2])));
+  // Round of 16: 1st of group A plays 8th of group B, 2nd plays 7th, … 8th plays 1st.
+  const r16Pairs: [string, string][] = qA.map((id, i) => [id, qB[7 - i]]);
+  r16Pairs.forEach(([h, a], i) => matches.push(makeKo("r16", `Round of 16 · ${i + 1}`, h, a, koAt(i < 4 ? r16Day : r16Day + 1, 18 + (i % 4)), pitches[i % 2])));
 
+  // Later rounds fill with the top seed as a provisional team; the UI shows
+  // "Winner" until each tie is played.
   const r16W = r16Pairs.map((p) => p[0]);
   const qfPairs: [string, string][] = [[r16W[0], r16W[1]], [r16W[2], r16W[3]], [r16W[4], r16W[5]], [r16W[6], r16W[7]]];
-  qfPairs.forEach(([h, a], i) => matches.push(makeKo("quarter", `Quarter-final ${i + 1}`, h, a, koAt(8, 18 + i), pitches[i % 2])));
+  qfPairs.forEach(([h, a], i) => matches.push(makeKo("quarter", `Quarter-final ${i + 1}`, h, a, koAt(qfSfDay, 17 + i), pitches[i % 2])));
 
   const qfW = qfPairs.map((p) => p[0]);
   const sfPairs: [string, string][] = [[qfW[0], qfW[1]], [qfW[2], qfW[3]]];
-  sfPairs.forEach(([h, a], i) => matches.push(makeKo("semi", `Semi-final ${i + 1}`, h, a, koAt(9, 19 + i), "Pitch 1")));
+  sfPairs.forEach(([h, a], i) => matches.push(makeKo("semi", `Semi-final ${i + 1}`, h, a, koAt(qfSfDay, 21 + i), "Pitch 1")));
 
-  const sfW = sfPairs.map((p) => p[0]);
-  const sfL = sfPairs.map((p) => p[1]);
-  matches.push(makeKo("third_place", "Third place", sfL[0], sfL[1], koAt(10, 18), "Pitch 1"));
-  matches.push(makeKo("final", "Final", sfW[0], sfW[1], koAt(10, 21), "Pitch 1"));
+  const sfW = [qfW[0], qfW[2]];
+  const sfL = [qfW[1], qfW[3]];
+  matches.push(makeKo("third_place", "Third place", sfL[0], sfL[1], koAt(finalDay, 18), "Pitch 1"));
+  matches.push(makeKo("final", "Final", sfW[0], sfW[1], koAt(finalDay, 21), "Pitch 1"));
 
   // Articles ------------------------------------------------------------
   const articles: Article[] = [
