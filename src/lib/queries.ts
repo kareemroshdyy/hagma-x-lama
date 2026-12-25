@@ -10,6 +10,7 @@ export const mapTeam = (r: any): Team => ({
   id: r.id, name: r.name, shortName: r.short_name, slug: r.slug, logo: r.logo,
   colors: { primary: r.color_primary, secondary: r.color_secondary },
   group: r.group_label, captainPlayerId: r.captain_id,
+  kit: r.kit ?? undefined,
 });
 export const mapPlayer = (r: any): Player => ({
   id: r.id, teamId: r.team_id, displayName: r.display_name, slug: r.slug,

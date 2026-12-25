@@ -82,6 +82,9 @@ export interface Team {
   colors: { primary: string; secondary: string };
   group: Group;
   captainPlayerId: string | null;
+  // The kit (1..40) this team wears. Each team has its own; drives the shirt
+  // and the matching khayameya background pattern.
+  kit?: number;
 }
 
 export interface Player {

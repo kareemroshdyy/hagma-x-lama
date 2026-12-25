@@ -103,6 +103,7 @@ async function main() {
       color_primary: t.colors.primary,
       color_secondary: t.colors.secondary,
       group_label: t.group,
+      kit: t.kit ?? null,
       captain_id: null,
     })),
   );

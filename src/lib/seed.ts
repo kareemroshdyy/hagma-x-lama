@@ -51,21 +51,58 @@ const DAY = 24 * 60 * 60 * 1000;
 const MIN = 60 * 1000;
 
 // --- static inputs ----------------------------------------------------------
-const TEAM_DEFS: {
-  name: string;
-  short: string;
-  group: "A" | "B";
-  primary: string;
-  secondary: string;
-}[] = [
-  { name: "Desert Falcons", short: "FAL", group: "A", primary: "#e11d48", secondary: "#881337" },
-  { name: "Nile Sharks", short: "SHK", group: "A", primary: "#0ea5e9", secondary: "#0c4a6e" },
-  { name: "Cairo Lions", short: "LIO", group: "A", primary: "#f59e0b", secondary: "#78350f" },
-  { name: "Giza Eagles", short: "EAG", group: "A", primary: "#10b981", secondary: "#064e3b" },
-  { name: "Delta Wolves", short: "WLV", group: "B", primary: "#6366f1", secondary: "#312e81" },
-  { name: "Coastal Panthers", short: "PAN", group: "B", primary: "#a855f7", secondary: "#581c87" },
-  { name: "Sinai Cobras", short: "COB", group: "B", primary: "#22c55e", secondary: "#14532d" },
-  { name: "Luxor Titans", short: "TIT", group: "B", primary: "#f43f5e", secondary: "#9f1239" },
+// Forty teams, twenty in each group. Each team wears its own kit (1..40, set by
+// order below) with its own khayameya background pattern.
+const TEAM_DEFS: { name: string; short: string; group: "A" | "B" }[] = [
+  // Group A (kits 1–20)
+  { name: "Desert Falcons", short: "FAL", group: "A" },
+  { name: "Nile Sharks", short: "SHK", group: "A" },
+  { name: "Cairo Lions", short: "LIO", group: "A" },
+  { name: "Giza Eagles", short: "EAG", group: "A" },
+  { name: "Maadi Stars", short: "MAA", group: "A" },
+  { name: "Zamalek Kings", short: "ZMK", group: "A" },
+  { name: "Heliopolis Hawks", short: "HEL", group: "A" },
+  { name: "Shubra Bulls", short: "SHB", group: "A" },
+  { name: "Dokki Dragons", short: "DOK", group: "A" },
+  { name: "Nasr Scorpions", short: "NSR", group: "A" },
+  { name: "Rehab Rockets", short: "RHB", group: "A" },
+  { name: "Mohandessin Mavericks", short: "MOH", group: "A" },
+  { name: "Sayeda Spartans", short: "SAY", group: "A" },
+  { name: "Garden Gladiators", short: "GDN", group: "A" },
+  { name: "Abbassia Arrows", short: "ABB", group: "A" },
+  { name: "Agouza Owls", short: "AGZ", group: "A" },
+  { name: "Haram Panthers", short: "HRM", group: "A" },
+  { name: "Faisal Foxes", short: "FSL", group: "A" },
+  { name: "Manial Comets", short: "MNL", group: "A" },
+  { name: "Zeitoun Vipers", short: "ZTN", group: "A" },
+  // Group B (kits 21–40)
+  { name: "Delta Wolves", short: "WLV", group: "B" },
+  { name: "Coastal Cobras", short: "COB", group: "B" },
+  { name: "Sinai Serpents", short: "SIN", group: "B" },
+  { name: "Luxor Titans", short: "TIT", group: "B" },
+  { name: "Aswan Pharaohs", short: "ASW", group: "B" },
+  { name: "Alexandria Waves", short: "ALX", group: "B" },
+  { name: "Mansoura Lancers", short: "MAN", group: "B" },
+  { name: "Tanta Tigers", short: "TAN", group: "B" },
+  { name: "Suez Storm", short: "SUZ", group: "B" },
+  { name: "Ismailia Dolphins", short: "ISM", group: "B" },
+  { name: "Port Said Pirates", short: "PRT", group: "B" },
+  { name: "Fayoum Phoenix", short: "FAY", group: "B" },
+  { name: "Minya Mustangs", short: "MNY", group: "B" },
+  { name: "Assiut Cheetahs", short: "ASY", group: "B" },
+  { name: "Sohag Stallions", short: "SOH", group: "B" },
+  { name: "Qena Crusaders", short: "QEN", group: "B" },
+  { name: "Beni Suef Bears", short: "BNS", group: "B" },
+  { name: "Damietta Gulls", short: "DMT", group: "B" },
+  { name: "Hurghada Rays", short: "HRG", group: "B" },
+  { name: "Siwa Nomads", short: "SIW", group: "B" },
+];
+
+// Shirt colours cycle through the brand palette (the kit pattern carries the
+// real look; these are just the team's accent pair).
+const PALETTE: [string, string][] = [
+  ["#a81f27", "#8c2a1d"], ["#f59c24", "#e0702b"], ["#edce51", "#d9822b"], ["#99bfe0", "#1f5f80"],
+  ["#0a7a3b", "#5cb35a"], ["#073f5e", "#1c3447"], ["#f5edaa", "#edce51"], ["#c4302f", "#8c2a1d"],
 ];
 
 const FIRST_NAMES = [
@@ -98,9 +135,10 @@ export function buildSeed(now: number = Date.now()): SeedData {
     shortName: d.short,
     slug: slugify(d.name),
     logo: null,
-    colors: { primary: d.primary, secondary: d.secondary },
+    colors: { primary: PALETTE[i % PALETTE.length][0], secondary: PALETTE[i % PALETTE.length][1] },
     group: d.group,
     captainPlayerId: playerId(i, 0),
+    kit: i + 1, // each team wears its own kit (1..40)
   }));
 
   // Players + squads ----------------------------------------------------
@@ -130,13 +168,22 @@ export function buildSeed(now: number = Date.now()): SeedData {
   const playersByTeam = (id: string) => players.filter((p) => p.teamId === id);
 
   // Matches -------------------------------------------------------------
-  // Group round-robin for 4 teams -> 3 matchdays, pairings:
-  // MD1: (0v3),(1v2) ; MD2: (0v2),(3v1) ; MD3: (0v1),(2v3)
-  const rrPairs = [
-    [[0, 3], [1, 2]],
-    [[0, 2], [3, 1]],
-    [[0, 1], [2, 3]],
-  ];
+  // Group fixtures: a round-robin (circle method) over each group of 20, capped
+  // to a handful of matchdays so every team has played and has games to come.
+  const GROUP_ROUNDS = 5;
+  const roundRobin = (count: number, rounds: number): [number, number][][] => {
+    let order = Array.from({ length: count }, (_, i) => i);
+    const out: [number, number][][] = [];
+    for (let r = 0; r < rounds; r++) {
+      const pairs: [number, number][] = [];
+      for (let i = 0; i < count / 2; i++) pairs.push([order[i], order[count - 1 - i]]);
+      out.push(pairs);
+      const rest = order.slice(1);
+      rest.unshift(rest.pop()!); // rotate all but the first
+      order = [order[0], ...rest];
+    }
+    return out;
+  };
   const groupTeams = (g: "A" | "B") => teams.filter((t) => t.group === g);
 
   const matches: Match[] = [];
@@ -144,15 +191,14 @@ export function buildSeed(now: number = Date.now()): SeedData {
   const pitches = ["Pitch 1", "Pitch 2"];
 
   let mi = 0;
-  // Group matchdays: MD1 two days ago, MD2 yesterday, MD3 today.
-  const mdOffset = [-2 * DAY, -1 * DAY, 0];
+  // Matchday ri: ri 0..2 in the past (finished), 3 today, 4 tomorrow.
   (["A", "B"] as const).forEach((g) => {
     const gt = groupTeams(g);
-    rrPairs.forEach((round, ri) => {
+    roundRobin(gt.length, GROUP_ROUNDS).forEach((round, ri) => {
+      const base = now + (ri - 3) * DAY;
       round.forEach(([a, b], slot) => {
-        const base = now + mdOffset[ri];
-        // stagger kickoffs through the evening
-        const kickoff = new Date(base).setHours(19 + slot, 0, 0, 0);
+        const hour = 17 + Math.floor(slot / pitches.length); // 17..21 across two pitches
+        const kickoff = new Date(base).setHours(hour, (slot % pitches.length) * 30, 0, 0);
         matches.push({
           id: matchId(mi),
           tournamentId: "t-hxl-v2",
@@ -164,7 +210,7 @@ export function buildSeed(now: number = Date.now()): SeedData {
           awayTeamId: gt[b].id,
           kickoff: new Date(kickoff).toISOString(),
           pitch: pitches[slot % pitches.length],
-          officialName: officials[(mi + ri) % officials.length],
+          officialName: officials[mi % officials.length],
           status: "scheduled",
           period: "pre",
           clockMinute: null,
@@ -207,10 +253,11 @@ export function buildSeed(now: number = Date.now()): SeedData {
   const tomorrow830 = new Date(now + DAY).setHours(20, 30, 0, 0);
   const dayAfter8 = new Date(now + 2 * DAY).setHours(20, 0, 0, 0);
   const dayAfter6 = new Date(now + 2 * DAY).setHours(18, 0, 0, 0);
-  const semi1 = makeKo("semi", "Semi-final 1", teamId(0), teamId(5), tomorrow7, "Pitch 1");
-  const semi2 = makeKo("semi", "Semi-final 2", teamId(4), teamId(1), tomorrow830, "Pitch 1");
-  const third = makeKo("third_place", "Third place", teamId(1), teamId(5), dayAfter6, "Pitch 1");
-  const final = makeKo("final", "Final", teamId(0), teamId(4), dayAfter8, "Pitch 1");
+  // Group A = teams 0..19, Group B = teams 20..39. Provisional: A1 v B2, B1 v A2.
+  const semi1 = makeKo("semi", "Semi-final 1", teamId(0), teamId(21), tomorrow7, "Pitch 1");
+  const semi2 = makeKo("semi", "Semi-final 2", teamId(20), teamId(1), tomorrow830, "Pitch 1");
+  const third = makeKo("third_place", "Third place", teamId(1), teamId(21), dayAfter6, "Pitch 1");
+  const final = makeKo("final", "Final", teamId(0), teamId(20), dayAfter8, "Pitch 1");
   matches.push(semi1, semi2, third, final);
 
   // --- Lineups + events for played/live matches ------------------------
@@ -308,12 +355,12 @@ export function buildSeed(now: number = Date.now()): SeedData {
   };
 
   const groupMatches = matches.filter((m) => m.stage === "group");
+  const liveMatch = groupMatches.find((m) => m.round === 4 && m.group === "A"); // one live tonight
   groupMatches.forEach((m) => {
-    const isMd3 = m.round === 3;
-    const slotLive = isMd3 && m.group === "A" && m.homeTeamId === teamId(0); // one live match
-    const played = m.round <= 2 || slotLive;
+    const slotLive = m === liveMatch;
+    const played = m.round <= 3 || slotLive; // matchdays 1–3 finished
     if (!played) {
-      // upcoming today — set a realistic later kickoff
+      // upcoming — leave as scheduled
       return;
     }
     addLineup(m, m.homeTeamId);
@@ -344,12 +391,12 @@ export function buildSeed(now: number = Date.now()): SeedData {
     {
       id: "article-1",
       slug: "volume-2-kicks-off-in-ramadan",
-      title: "Volume 2 kicks off: eight teams, one trophy",
+      title: "Volume 2 kicks off: forty teams, one trophy",
       excerpt:
-        "The second edition of Hagma x Lama returns bigger, with two groups and a knockout finish under the floodlights.",
+        "The second edition of Hagma x Lama returns bigger, with two groups of twenty and a knockout finish under the floodlights.",
       body:
-        "Hagma x Lama Volume 2 is here. Eight teams split into two groups of four, " +
-        "with the top two from each advancing to the semi-finals. Every goal, card " +
+        "Hagma x Lama Volume 2 is here. Forty teams split into two groups of twenty, " +
+        "with the best advancing to the knockouts. Every goal, card " +
         "and result lands on this site live — no more asking for the score.\n\n" +
         "Follow your team, predict the scores and climb the leaderboard.",
       cover: null,
