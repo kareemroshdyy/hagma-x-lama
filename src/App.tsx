@@ -21,6 +21,10 @@ import Scenarios from "@/pages/Scenarios";
 import MyTeam from "@/pages/MyTeam";
 import Alerts from "@/pages/Alerts";
 import Leaderboard from "@/pages/Leaderboard";
+import Awards from "@/pages/Awards";
+import TeamRound from "@/pages/TeamRound";
+import RatingRules from "@/pages/RatingRules";
+import Insights from "@/pages/Insights";
 import NotFound from "@/pages/NotFound";
 import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
@@ -60,6 +64,10 @@ export default function App() {
           <Route path="/my-team" element={<MyTeam />} />
           <Route path="/alerts" element={<Alerts />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/awards" element={<Awards />} />
+          <Route path="/team-of-the-round" element={<TeamRound />} />
+          <Route path="/rating-rules" element={<RatingRules />} />
+          <Route path="/insights" element={<Insights />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 

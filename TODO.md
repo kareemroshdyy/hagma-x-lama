@@ -83,10 +83,12 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
    every public page (Home, Match, Table, Stats, Bracket…) updates with no
    refresh. Exposes a `live` flag. No-op in seed mode. Later: targeted
    per-match subscriptions, realtime in the console/dashboard and leaderboard.
-10. **Insight screens**: match facts ("unbeaten in 4" etc.), goal timing, goal
-    involvement, Awards race, What-teams-need/Scenarios (route the built page),
-    Insights, Compare, Team of the round, How-ratings-work, player ratings on
-    the lineup.
+10. ~~**Insight screens**~~ ✅ largely done — `src/lib/insights.ts` helpers +
+    pages: Awards race (`/awards`), Team of the round (`/team-of-the-round`),
+    How ratings work (`/rating-rules`), Insights hub (`/insights`: form, match
+    facts, goal timing, goal involvement). Player ratings already on the lineup
+    pitch; Scenarios already routed. Linked from the Home sidebar + Stats page.
+    Still to add: **Compare** (two players/teams side by side); insight i18n.
 11. **Account/help screens**: Fan account (name/team/language/sign-out/delete),
     Search (players/teams/news, ≥2 letters, AR+EN), Following, Media, History.
     Fill Privacy + Game-rules with real (owner-approved) text + contact.

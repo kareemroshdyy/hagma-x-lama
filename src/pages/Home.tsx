@@ -116,6 +116,9 @@ export default function Home() {
             <SideLink to="/table" label={t("Groups A and B")} />
             <SideLink to="/bracket" label={t("Round of 16")} />
             <SideLink to="/stats" label={t("Player stats")} />
+            <SideLink to="/team-of-the-round" label={t("Team of the round")} />
+            <SideLink to="/awards" label={t("Awards")} />
+            <SideLink to="/insights" label={t("Insights")} />
             <SideLink to="/scenarios" label={t("What teams need")} />
             <SideLink to="/news" label={t("News")} />
           </section>

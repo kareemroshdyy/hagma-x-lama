@@ -31,6 +31,7 @@ export default function Stats() {
 
   return (
     <WebPage title="Player stats" subtitle="Updated live.">
+      <InsightLinks />
       {star && <MostGoals d={d} line={star.s} value={star.v} />}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
         <RankPanel d={d} title="Goals" rows={goals} />
@@ -40,6 +41,23 @@ export default function Stats() {
         <CardsPanel d={d} lines={lines} />
       </div>
     </WebPage>
+  );
+}
+
+function InsightLinks() {
+  const { t } = useLang();
+  const links = [
+    { to: "/awards", label: "Awards race" },
+    { to: "/team-of-the-round", label: "Team of the round" },
+    { to: "/insights", label: "Insights" },
+    { to: "/rating-rules", label: "How ratings work" },
+  ];
+  return (
+    <div className="flex flex-wrap gap-2">
+      {links.map((l) => (
+        <Link key={l.to} to={l.to} className="rounded-full px-3.5 py-1.5 text-xs font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t(l.label)}</Link>
+      ))}
+    </div>
   );
 }
 
