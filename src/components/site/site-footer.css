@@ -1,0 +1,260 @@
+/* Hagma x Lama footer.
+   The night scene scales like one picture: every size in it is a number times --u.
+   Phone design is 390 wide, laptop design is 1366 wide. */
+
+.hxl-footer {
+  --hxl-night: var(--panel, #0a3247);
+  --hxl-orange: var(--orange, #f59c24);
+  --hxl-mustard: var(--mustard, #edce51);
+  --hxl-cream: var(--cream, #f5edaa);
+  --hxl-paper: var(--text, #fffef2);
+  --hxl-ink: var(--ink, #1c3447);
+  --hxl-grass: var(--pitch, #0b4a33);
+  --hxl-grass-light: var(--pitch-stripe, #0d5239);
+
+  container-type: inline-size;
+  overflow: hidden;
+  color: var(--hxl-paper);
+  font-family: var(--font-en, "Poppins", "Alexandria", sans-serif);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.hxl-footer:dir(rtl) { font-family: var(--font-ar, "Alexandria", "Poppins", sans-serif); }
+.hxl-footer *, .hxl-footer *::before { box-sizing: border-box; }
+.hxl-footer a { color: inherit; text-decoration: none; }
+.hxl-footer a:focus-visible { outline: 3px solid var(--hxl-mustard); outline-offset: 3px; border-radius: 6px; }
+.hxl-footer h2 { margin: 0 0 4px; font-size: 20px; line-height: 28px; font-weight: 900; color: var(--hxl-mustard); }
+.hxl-footer ul { list-style: none; margin: 0; padding: 0; }
+
+/* ---------- Night scene ---------- */
+.hxl-scene {
+  --u: calc(min(100cqw, 480px) / 390);
+  position: relative;
+  height: calc(270 * var(--u));
+  background: var(--hxl-lights) top center / 265px 60px repeat-x, var(--hxl-night);
+}
+.hxl-boards, .hxl-touchline { position: absolute; inset-inline: 0; }
+.hxl-boards {
+  bottom: calc(34 * var(--u));
+  height: calc(56 * var(--u));
+  background: var(--hxl-pattern) center / calc(112 * var(--u)) calc(112 * var(--u));
+}
+.hxl-touchline {
+  bottom: 0;
+  height: calc(34 * var(--u));
+  background: var(--hxl-grass-light);
+  border-top: 4px solid var(--hxl-paper);
+}
+.hxl-stage { position: absolute; inset-block: 0; inset-inline: 0; margin-inline: auto; width: min(100%, 480px); }
+.hxl-stage { isolation: isolate; }
+.hxl-stage > * { position: absolute; }
+.hxl-stage img { display: block; }
+
+.hxl-moon { top: calc(66 * var(--u)); inset-inline-start: 8%; width: calc(62 * var(--u)); height: auto; }
+.hxl-goal { bottom: calc(20 * var(--u)); inset-inline-end: calc(4 * var(--u)); width: calc(96 * var(--u)); height: auto; }
+.hxl-trail { pointer-events: none; inset: 0; width: 100%; height: 100%; }
+.hxl-trail path {
+  fill: none;
+  stroke: var(--hxl-mustard);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+  vector-effect: non-scaling-stroke;
+}
+.hxl-trail--wide { display: none; }
+.hxl-footer:dir(rtl) .hxl-trail { transform: scaleX(-1); }
+
+.hxl-cannon { bottom: calc(8 * var(--u)); inset-inline-start: calc(2 * var(--u)); width: calc(92 * var(--u)); }
+.hxl-cannon img { width: 100%; height: auto; transform: scaleX(-1); }
+.hxl-footer:dir(rtl) .hxl-cannon img { transform: none; }
+
+.hxl-ball {
+  --size: calc(30 * var(--u));
+  inset-inline-start: 68.1%;
+  top: 33.7%;
+  width: var(--size);
+  height: var(--size);
+  margin-top: calc(var(--size) / -2);
+  margin-inline-start: calc(var(--size) / -2);
+}
+
+/* Main sponsor board */
+.hxl-sponsor {
+  bottom: calc(60 * var(--u));
+  inset-inline: 0;
+  margin-inline: auto;
+  width: calc(222 * var(--u));
+  height: calc(92 * var(--u));
+  padding: calc(8 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+  text-align: center;
+  background: var(--hxl-paper);
+  color: var(--hxl-ink) !important;
+  border: calc(5 * var(--u)) solid var(--hxl-orange);
+  border-radius: calc(16 * var(--u));
+}
+.hxl-sponsor::before { /* the two posts */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 100%;
+  inset-inline: 17%;
+  height: calc(26 * var(--u));
+  border-inline: calc(8 * var(--u)) solid var(--hxl-ink);
+}
+.hxl-sponsor small { font-size: calc(12 * var(--u)); line-height: 1.4; font-weight: 600; }
+.hxl-sponsor img { max-width: 100%; min-height: 0; flex: 0 1 auto; max-height: calc(46 * var(--u)); object-fit: contain; }
+.hxl-sponsor b { font-size: calc(21 * var(--u)); line-height: 1.3; font-weight: 900; }
+
+/* The shot. The class is added by the script and removed when the ball lands. */
+.hxl-scene.is-shooting .hxl-ball { animation: hxl-shot 1.7s linear; }
+.hxl-scene.is-shooting .hxl-cannon { animation: hxl-recoil 0.5s ease-out; }
+
+/* ---------- Pitch with the links ---------- */
+.hxl-pitch {
+  position: relative;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, var(--hxl-grass) 0 65px, var(--hxl-grass-light) 65px 130px);
+}
+.hxl-pitch::before { /* centre circle */
+  content: "";
+  position: absolute;
+  bottom: -150px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: 300px;
+  height: 300px;
+  border: 4px solid #2a7556;
+  border-radius: 50%;
+}
+.hxl-inner { position: relative; max-width: 1280px; margin-inline: auto; padding: 26px 16px 18px; }
+.hxl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; }
+.hxl-logo, .hxl-contact { grid-column: 1 / -1; }
+.hxl-logo { justify-self: center; width: 230px; }
+.hxl-logo img { display: block; width: 100%; height: auto; }
+.hxl-grid li a { display: flex; align-items: center; min-height: 44px; padding-block: 6px; line-height: 1.3; font-weight: 600; }
+.hxl-grid li a:hover, .hxl-small a:hover { color: var(--hxl-mustard); }
+
+.hxl-contact { display: flex; flex-direction: column; gap: 12px; }
+.hxl-contact h2 { margin: 0; }
+.hxl-button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding-block: 8px;
+  padding-inline: 18px 22px;
+  border-radius: 32px;
+  background: var(--hxl-cream);
+  color: var(--hxl-ink) !important;
+  line-height: 20px;
+}
+.hxl-button:hover { background: var(--hxl-paper); }
+.hxl-button:focus-visible { border-radius: 32px !important; }
+.hxl-button--instagram { background: var(--hxl-orange); }
+.hxl-button--instagram:hover { background: var(--hxl-mustard); }
+.hxl-button svg { flex: none; }
+.hxl-button span span { display: block; font-size: 13px; font-weight: 600; }
+.hxl-button bdi { font-size: 17px; font-weight: 900; overflow-wrap: anywhere; }
+
+.hxl-end { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 40px; margin-top: 18px; }
+.hxl-slogan {
+  font-family: "Alexandria", sans-serif;
+  font-weight: 900;
+  font-size: clamp(48px, 14.8cqw, 58px);
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--hxl-cream);
+}
+.hxl-small { font-size: 14px; }
+.hxl-small nav { display: flex; gap: 20px; }
+.hxl-small nav a { padding-block: 12px; font-weight: 600; }
+
+/* ---------- Tablet and laptop ---------- */
+@container (min-width: 640px) {
+  .hxl-scene { --u: calc(min(100cqw, 1366px) / 1366); height: calc(340 * var(--u)); background-size: calc(265 * max(var(--u), 0.6px)) auto, auto; }
+  .hxl-boards { bottom: calc(40 * var(--u)); }
+  .hxl-touchline { height: calc(40 * var(--u)); }
+  .hxl-stage { width: min(100%, 1366px); }
+  .hxl-moon { top: calc(76 * var(--u)); inset-inline-start: 21%; width: calc(120 * var(--u)); }
+  .hxl-goal { bottom: calc(24 * var(--u)); inset-inline-end: 4%; width: calc(220 * var(--u)); }
+  .hxl-trail--narrow { display: none; }
+  .hxl-trail--wide { display: block; }
+  .hxl-trail path { stroke-width: 4px; stroke-dasharray: 1 13; }
+  .hxl-cannon { bottom: calc(6 * var(--u)); inset-inline-start: 5%; width: calc(190 * var(--u)); }
+  .hxl-ball { --size: calc(46 * var(--u)); inset-inline-start: 66.7%; top: 28.5%; }
+  .hxl-sponsor {
+    bottom: calc(64 * var(--u));
+    width: calc(500 * var(--u));
+    height: calc(138 * var(--u));
+    padding: calc(10 * var(--u));
+    border-width: calc(8 * var(--u));
+    border-radius: calc(22 * var(--u));
+  }
+  .hxl-sponsor::before { height: calc(34 * var(--u)); border-inline-width: calc(14 * var(--u)); }
+  .hxl-sponsor small { font-size: max(11px, calc(15 * var(--u))); }
+  .hxl-sponsor img { max-height: calc(82 * var(--u)); }
+  .hxl-sponsor b { font-size: calc(34 * var(--u)); }
+  .hxl-scene.is-shooting .hxl-ball { animation-name: hxl-shot-wide; }
+
+  .hxl-pitch { background: repeating-linear-gradient(90deg, var(--hxl-grass) 0 128px, var(--hxl-grass-light) 128px 256px); }
+  .hxl-pitch::before { bottom: -260px; width: 520px; height: 520px; }
+  .hxl-inner { padding: 40px 24px 22px; }
+  .hxl-logo, .hxl-contact { grid-column: auto; }
+  .hxl-logo { justify-self: start; width: 260px; }
+  .hxl-contact { order: -1; }
+  .hxl-logo { order: -2; }
+  .hxl-slogan { font-size: clamp(58px, 8.2cqw, 112px); line-height: 1.34; }
+}
+@container (min-width: 1040px) {
+  .hxl-grid { grid-template-columns: 300px 1fr 1fr 320px; gap: 28px; align-items: start; }
+  .hxl-logo { width: 300px; }
+  .hxl-contact { order: 0; }
+  .hxl-games { padding-inline-start: 28px; }
+  .hxl-grid li a { min-height: 38px; }
+  .hxl-end { margin-top: 22px; }
+}
+
+@keyframes hxl-shot {
+  0% { inset-inline-start: 21.0%; top: 72.0%; }
+  8.3% { inset-inline-start: 26.3%; top: 57.5%; }
+  16.7% { inset-inline-start: 31.7%; top: 45.6%; }
+  25% { inset-inline-start: 37.1%; top: 36.4%; }
+  33.3% { inset-inline-start: 42.6%; top: 29.8%; }
+  41.7% { inset-inline-start: 48.0%; top: 25.8%; }
+  50% { inset-inline-start: 53.5%; top: 24.5%; }
+  58.3% { inset-inline-start: 59.0%; top: 25.8%; }
+  66.7% { inset-inline-start: 64.6%; top: 29.8%; }
+  75% { inset-inline-start: 70.1%; top: 36.4%; }
+  83.3% { inset-inline-start: 75.7%; top: 45.6%; }
+  91.7% { inset-inline-start: 81.3%; top: 57.5%; }
+  100% { inset-inline-start: 87%; top: 72%; }
+}
+
+@keyframes hxl-shot-wide {
+  0% { inset-inline-start: 17.2%; top: 60.0%; }
+  8.3% { inset-inline-start: 22.9%; top: 46.2%; }
+  16.7% { inset-inline-start: 28.6%; top: 35.0%; }
+  25% { inset-inline-start: 34.4%; top: 26.5%; }
+  33.3% { inset-inline-start: 40.1%; top: 20.7%; }
+  41.7% { inset-inline-start: 45.8%; top: 17.5%; }
+  50% { inset-inline-start: 51.5%; top: 17.0%; }
+  58.3% { inset-inline-start: 57.3%; top: 19.2%; }
+  66.7% { inset-inline-start: 63.0%; top: 24.0%; }
+  75% { inset-inline-start: 68.8%; top: 31.5%; }
+  83.3% { inset-inline-start: 74.5%; top: 41.7%; }
+  91.7% { inset-inline-start: 80.3%; top: 54.5%; }
+  100% { inset-inline-start: 86%; top: 70%; }
+}
+
+@keyframes hxl-recoil {
+  12% { translate: 0 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hxl-scene .hxl-ball, .hxl-scene .hxl-cannon { animation: none !important; }
+}
