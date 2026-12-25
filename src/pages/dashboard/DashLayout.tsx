@@ -41,13 +41,13 @@ export function DashLayout() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1120px] gap-4 px-4 py-4 lg:grid-cols-[200px_1fr]">
-        <aside className="lg:sticky lg:top-[72px] lg:self-start">
-          <nav className="no-scrollbar flex gap-1 overflow-x-auto lg:flex-col" aria-label="Dashboard">
+      <div className="mx-auto grid max-w-[1120px] gap-4 px-4 py-4 sm:grid-cols-[210px_1fr]">
+        <aside className="sm:sticky sm:top-[72px] sm:self-start sm:rounded-[18px] sm:bg-[var(--panel)] sm:p-2">
+          <nav className="no-scrollbar flex gap-1 overflow-x-auto sm:flex-col sm:overflow-visible" aria-label="Dashboard">
             {items.map((i) => (
               <NavLink key={i.to} to={i.to} end={i.end}
-                className="shrink-0 rounded-[12px] px-3 py-2 text-sm font-bold"
-                style={({ isActive }) => ({ background: isActive ? "var(--panel)" : "transparent", color: isActive ? "var(--orange)" : "var(--muted-on-navy)" })}>
+                className="shrink-0 rounded-[12px] px-3 py-2 text-sm font-bold sm:shrink"
+                style={({ isActive }) => ({ background: isActive ? "var(--raised)" : "transparent", color: isActive ? "var(--orange)" : "var(--muted-on-navy)" })}>
                 {i.label}
               </NavLink>
             ))}
