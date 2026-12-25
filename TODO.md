@@ -89,9 +89,12 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
     facts, goal timing, goal involvement). Player ratings already on the lineup
     pitch; Scenarios already routed. Linked from the Home sidebar + Stats page.
     Still to add: **Compare** (two players/teams side by side); insight i18n.
-11. **Account/help screens**: Fan account (name/team/language/sign-out/delete),
-    Search (players/teams/news, ≥2 letters, AR+EN), Following, Media, History.
-    Fill Privacy + Game-rules with real (owner-approved) text + contact.
+11. **Account/help screens** — ~~Fan account~~ ✅ (`/account`: name, email, language
+    toggle, team, alerts, fan-games points/rank, sign out, delete account with
+    confirm; signed-out → Join / staff sign-in) and ~~Help~~ ✅ (`/help`: reload,
+    how-it-works links, contact); both linked in the footer. Still to do: Search
+    (players/teams/news, ≥2 letters, AR+EN), Following, Media, History, and real
+    (owner-approved) Privacy + Game-rules text.
 12. **Share image** per match (1080×1920, both languages, auto at full time).
 13. **Finish Arabic**: Account/SignIn + any remaining labels; Egyptian-Arabic
     review of every screen; Arabic article fields in the editor.

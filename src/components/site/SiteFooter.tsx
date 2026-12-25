@@ -14,6 +14,8 @@ export function SiteFooter() {
         <Link to="/play" className="py-2.5">{t("Captains")}</Link>
         <Link to="/privacy" className="py-2.5">{t("Privacy")}</Link>
         <Link to="/rules" className="py-2.5">{t("Game rules")}</Link>
+        <Link to="/account" className="py-2.5">{t("Account")}</Link>
+        <Link to="/help" className="py-2.5">{t("Help")}</Link>
         <a href="https://instagram.com/hagmaxlama" target="_blank" rel="noreferrer noopener" className="py-2.5">@hagmaxlama</a>
         <span style={{ flex: "1 1 100%" }}>Hagma x Lama, {t("Volume 2")}</span>
       </div>
