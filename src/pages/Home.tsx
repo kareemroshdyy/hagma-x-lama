@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Team } from "@/lib/types";
 import { useData } from "@/components/DataProvider";
-import { Kit } from "@/components/site/Kit";
+import { Kit, ClothStrip } from "@/components/site/Kit";
 import Champion, { finishedFinal } from "@/pages/Champion";
 import { PageLoader } from "@/components/site/PageLoader";
 import { asset } from "@/lib/asset";
@@ -182,10 +182,10 @@ function Hero({ view }: { view: MatchView }) {
   return (
     <Link to={`/match/${match.id}`} className="block overflow-hidden rounded-[20px]" style={{ color: "var(--text)" }}>
       <section style={{ background: "var(--panel)" }}>
-        <div aria-hidden style={{ height: 36, background: `linear-gradient(90deg, ${home.colors.primary} 0 50%, ${away.colors.primary} 50% 100%)`, opacity: 0.5 }} />
-        <div className="flex items-end justify-between" style={{ padding: "0 16px 14px", marginTop: -14 }}>
+        <ClothStrip home={home} away={away} />
+        <div className="relative flex items-end justify-between" style={{ padding: "0 16px 14px" }}>
           <KitCircle team={home} name={home.shortName} />
-          <div className="flex-1 pt-8 text-center">
+          <div className="flex-1 text-center" style={{ paddingTop: 58 }}>
             <span dir="ltr" className="flex justify-center gap-2.5" style={{ fontWeight: 900, fontSize: 56, lineHeight: 1, letterSpacing: "-0.03em" }}>
               {showScore && score ? <><span>{score.home}</span><span>-</span><span>{score.away}</span></> : <span style={{ fontSize: 30 }}>{kickoffTime(match.kickoff)}</span>}
             </span>

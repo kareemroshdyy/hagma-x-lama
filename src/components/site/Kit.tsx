@@ -25,3 +25,28 @@ export function kitNumber(team: TeamLike): number {
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
   return (h % 40) + 1;
 }
+
+// Only these khayameya cloths ship as assets; each team maps to a stable one.
+const CLOTHS = [1, 9, 16, 17, 25];
+function clothFor(team: TeamLike): string {
+  const key = team.slug || team.id || "";
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return asset(`kits/cloth${String(CLOTHS[h % CLOTHS.length]).padStart(2, "0")}.svg`);
+}
+
+/** The decorative khayameya strip behind two crests (home start side, away end
+ *  side), as in the WebMatch/WebHome headers. Sits 84px tall with the crest row
+ *  pulled up over it via marginBottom: -48. */
+export function ClothStrip({ home, away }: { home: TeamLike; away: TeamLike }) {
+  return (
+    <div aria-hidden className="relative" style={{ height: 84, marginBottom: -48, overflow: "hidden" }}>
+      <div className="absolute inset-y-0" style={{ insetInlineStart: 0, width: "58%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 25%,88% 25%,88% 50%,76% 50%,76% 75%,64% 75%,64% 100%,0 100%)" }}>
+        <img src={clothFor(home)} alt="" className="absolute" style={{ insetInlineStart: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
+      </div>
+      <div className="absolute inset-y-0" style={{ insetInlineEnd: 0, width: "58%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 100%,36% 100%,36% 75%,24% 75%,24% 50%,12% 50%,12% 25%,0 25%)" }}>
+        <img src={clothFor(away)} alt="" className="absolute" style={{ insetInlineEnd: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
+      </div>
+    </div>
+  );
+}

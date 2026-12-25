@@ -4,7 +4,7 @@ import { useData } from "@/components/DataProvider";
 import { useAuth } from "@/lib/auth";
 import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
-import { Kit } from "@/components/site/Kit";
+import { Kit, ClothStrip } from "@/components/site/Kit";
 import { ShareCard } from "@/components/site/ShareCard";
 import type { ShareData } from "@/lib/shareCard";
 import { CardMark } from "@/components/ui";
@@ -52,6 +52,14 @@ export default function Match() {
   const soWinner = soWinnerId ? teamById(d, soWinnerId) : null;
   const activeTab: Tab = tab ?? (hasSO ? "shootout" : "facts");
 
+  const statusBadge = isLive ? <Badge live>{match.clockMinute != null ? `${match.clockMinute}'` : t("Live")}</Badge>
+    : match.status === "finished" ? <Badge>{t("FT")}</Badge>
+    : match.status === "scheduled" ? <Badge>{countdown(match.kickoff, t)}</Badge>
+    : match.status === "walkover" ? <Badge>{t("Walkover")}</Badge>
+    : match.status === "postponed" ? <Badge>{t("Postponed")}</Badge>
+    : match.status === "abandoned" ? <Badge live>{t("Abandoned")}{match.clockMinute != null ? ` ${match.clockMinute}'` : ""}</Badge>
+    : <Badge>{match.status}</Badge>;
+
   const canShare = played && headerScore != null;
   const shareData: ShareData | null = canShare ? {
     label: `${match.label}${match.group ? ` · ${t("Group")} ${match.group}` : ""}`,
@@ -73,48 +81,64 @@ export default function Match() {
       {/* Scoreboard + attached tabs */}
       <div>
       <section className={`relative overflow-hidden rounded-t-[20px] ${special ? "rounded-b-[20px]" : ""}`} style={{ background: "var(--panel)" }}>
-      <div className="relative p-4">
-        <div className="mb-1 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
-          {match.label}{match.group ? ` · ${t("Group")} ${match.group}` : ""}
-        </div>
-        <div className="grid items-end" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
-          <TeamCol d={d} team={home} />
-          <div className="px-2 text-center">
-            {headerScore ? (
-              <div dir="ltr" className="font-black" style={{ fontSize: 44, lineHeight: 1 }}>{headerScore.home}<span style={{ color: "var(--muted-on-navy)", margin: "0 6px" }}>-</span>{headerScore.away}</div>
-            ) : (
-              <div className="font-bold" style={{ fontSize: 24 }}>{kickoffTime(match.kickoff)}</div>
-            )}
-            <div className="mt-1.5 flex justify-center">
-              {isLive ? <Badge live>{match.clockMinute != null ? `${match.clockMinute}'` : t("Live")}</Badge>
-                : match.status === "finished" ? <Badge>{t("FT")}</Badge>
-                : match.status === "scheduled" ? <Badge>{countdown(match.kickoff, t)}</Badge>
-                : match.status === "walkover" ? <Badge>{t("Walkover")}</Badge>
-                : match.status === "postponed" ? <Badge>{t("Postponed")}</Badge>
-                : match.status === "abandoned" ? <Badge live>{t("Abandoned")}{match.clockMinute != null ? ` ${match.clockMinute}'` : ""}</Badge>
-                : <Badge>{match.status}</Badge>}
+        {/* Phone header (WebMatch): cloth strip behind big crests */}
+        <div className="lg:hidden">
+          <ClothStrip home={home} away={away} />
+          <div className="relative flex items-end justify-between" style={{ padding: "0 16px 12px" }}>
+            <PhoneCrest team={home} />
+            <div className="flex-1 text-center" style={{ paddingTop: 58 }}>
+              {headerScore ? (
+                <div dir="ltr" className="flex justify-center font-black" style={{ gap: 10, fontSize: 60, lineHeight: 1, letterSpacing: "-0.03em" }}><span>{headerScore.home}</span><span>-</span><span>{headerScore.away}</span></div>
+              ) : (
+                <div className="font-bold" style={{ fontSize: 28 }}>{kickoffTime(match.kickoff)}</div>
+              )}
+              <div className="mt-2 flex justify-center">{statusBadge}</div>
             </div>
+            <PhoneCrest team={away} />
           </div>
-          <TeamCol d={d} team={away} />
+        </div>
+        {/* Laptop header: crests with form, centred score */}
+        <div className="relative hidden p-4 lg:block">
+          <div className="mb-1 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
+            {match.label}{match.group ? ` · ${t("Group")} ${match.group}` : ""}
+          </div>
+          <div className="grid items-end" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
+            <TeamCol d={d} team={home} />
+            <div className="px-2 text-center">
+              {headerScore ? (
+                <div dir="ltr" className="font-black" style={{ fontSize: 56, lineHeight: 1 }}>{headerScore.home}<span style={{ color: "var(--muted-on-navy)", margin: "0 8px" }}>-</span>{headerScore.away}</div>
+              ) : (
+                <div className="font-bold" style={{ fontSize: 24 }}>{kickoffTime(match.kickoff)}</div>
+              )}
+              <div className="mt-1.5 flex justify-center">{statusBadge}</div>
+            </div>
+            <TeamCol d={d} team={away} />
+          </div>
         </div>
         {hasSO && soScore && (
-          <div className="mt-2 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
+          <div className="relative px-4 pb-3 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
             {t("After extra time")}{soWinner ? <> · <span style={{ color: "var(--text)", fontWeight: 700 }}>{soWinner.name} {t("won")} {Math.max(soScore.home, soScore.away)}-{Math.min(soScore.home, soScore.away)} {t("on penalties")}</span></> : <> · {t("Shoot-out")} {soScore.home}-{soScore.away}</>}
           </div>
         )}
-      </div>
       </section>
       {!special && (
-        <div className="flex flex-wrap items-center rounded-b-[20px] px-2.5" style={{ background: "var(--panel)", borderTop: "1px solid var(--navy-line)" }}>
+        <>
+        <div className="flex items-center rounded-b-[20px] px-2 lg:px-2.5" style={{ background: "var(--panel)", borderTop: "1px solid var(--navy-line)" }}>
           {[...(hasSO ? [{ key: "shootout" as Tab, label: "Shoot-out" }] : []), { key: "facts" as Tab, label: "Facts" }, { key: "lineup" as Tab, label: "Lineup" }, { key: "stats" as Tab, label: "Stats" }, { key: "table" as Tab, label: "Table" }].map((tb) => {
             const on = activeTab === tb.key;
-            return <button key={tb.key} onClick={() => setTab(tb.key)} aria-pressed={on} style={{ minHeight: 48, padding: "0 14px", fontWeight: 700, fontSize: 15, whiteSpace: "nowrap", color: on ? "var(--text)" : "var(--muted-on-navy)", borderBottom: `4px solid ${on ? "var(--orange)" : "transparent"}`, borderTop: "4px solid transparent" }}>{t(tb.label)}</button>;
+            return <button key={tb.key} onClick={() => setTab(tb.key)} aria-pressed={on} className="flex-1 lg:flex-none" style={{ minHeight: 48, padding: "0 10px", fontWeight: 700, fontSize: 15, whiteSpace: "nowrap", color: on ? "var(--text)" : "var(--muted-on-navy)", borderBottom: `4px solid ${on ? "var(--orange)" : "transparent"}`, borderTop: "4px solid transparent" }}>{t(tb.label)}</button>;
           })}
-          <span className="ms-auto my-1.5 flex items-center gap-2">
+          <span className="ms-auto my-1.5 hidden items-center gap-2 lg:flex">
             {shareData && <button onClick={() => setShareOpen(true)} className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Share")}</button>}
             <Link to="/alerts" className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Follow match")}</Link>
           </span>
         </div>
+        {/* Phone actions row */}
+        <div className="mt-2 flex gap-2 lg:hidden">
+          {shareData && <button onClick={() => setShareOpen(true)} className="flex-1 rounded-full py-2.5 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Share")}</button>}
+          <Link to="/alerts" className="flex-1 rounded-full py-2.5 text-center text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Follow match")}</Link>
+        </div>
+        </>
       )}
       </div>
 
@@ -146,6 +170,15 @@ function TeamCol({ d, team }: { d: Dataset; team: Team }) {
       <span className="grid place-items-center" style={{ width: 60, height: 60, borderRadius: "50%", background: "var(--paper)" }}><Kit team={team} size={42} /></span>
       <span className="text-center text-sm font-bold leading-tight">{team.name}</span>
       <FormBulbs form={formOf(d, team.id)} />
+    </Link>
+  );
+}
+
+function PhoneCrest({ team }: { team: Team }) {
+  return (
+    <Link to={`/team/${team.slug}`} className="flex flex-col items-center gap-2" style={{ width: 96, color: "var(--text)", fontWeight: 700, fontSize: 16 }}>
+      <span className="grid place-items-center" style={{ width: 72, height: 72, borderRadius: "50%", background: "var(--paper)", flex: "none" }}><Kit team={team} size={52} /></span>
+      <span className="text-center leading-tight">{team.name}</span>
     </Link>
   );
 }
