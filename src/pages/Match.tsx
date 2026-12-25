@@ -656,7 +656,9 @@ function Markers({ line }: { line: PlayerLine }) {
   if (line.goals === 0 && line.assists === 0 && line.yellow === 0 && line.red === 0) return null;
   return (
     <span className="inline-flex items-center gap-0.5">
-      {Array.from({ length: line.goals }).map((_, i) => <span key={`g${i}`} aria-label="goal">⚽</span>)}
+      {Array.from({ length: line.goals }).map((_, i) => (
+        <svg key={`g${i}`} width="14" height="14" viewBox="0 0 24 24" role="img" aria-label="goal" style={{ display: "block" }}><circle cx="12" cy="12" r="10.5" fill="#fffef2" stroke="#1c3447" strokeWidth="2" /><path d="M12 7l4.7 3.4-1.8 5.6H9.1l-1.8-5.6z" fill="#1c3447" /></svg>
+      ))}
       {line.assists > 0 && <span className="grid place-items-center rounded-full text-[9px] font-black" style={{ width: 14, height: 14, background: "var(--sky)", color: "var(--ink)" }}>A</span>}
       {line.yellow > 0 && <span aria-label="yellow" style={{ width: 9, height: 13, borderRadius: 2, background: "#edce51", display: "inline-block" }} />}
       {line.red > 0 && <span aria-label="red" style={{ width: 9, height: 13, borderRadius: 2, background: "var(--live)", display: "inline-block" }} />}

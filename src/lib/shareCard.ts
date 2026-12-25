@@ -60,7 +60,7 @@ export async function drawMatchCard(canvas: HTMLCanvasElement, d: ShareData) {
   c.fillText("SCORERS", 120, 1020);
   c.fillStyle = C.text; c.font = "600 38px Poppins, Arial, sans-serif";
   let y = 1090;
-  for (const s of d.scorers.slice(0, 10)) { c.fillText("⚽  " + s, 120, y); y += 62; }
+  for (const s of d.scorers.slice(0, 10)) { c.fillText(s, 120, y); y += 62; }
   if (d.scorers.length === 0) { c.fillStyle = C.muted; c.fillText("—", 120, y); }
 
   // footer
