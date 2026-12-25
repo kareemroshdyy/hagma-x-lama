@@ -16,7 +16,9 @@ import type {
   Position,
   Team,
   Tournament,
+  TournamentRules,
 } from "./types";
+import { standings } from "./compute";
 
 export interface SeedData {
   tournament: Tournament;
@@ -167,6 +169,22 @@ export function buildSeed(now: number = Date.now()): SeedData {
 
   const playersByTeam = (id: string) => players.filter((p) => p.teamId === id);
 
+  const rules: TournamentRules = {
+    winPoints: 3,
+    drawPoints: 1,
+    lossPoints: 0,
+    tieBreakers: ["head_to_head", "goal_difference", "goals_for", "fewest_card_points", "drawing_of_lots"],
+    yellowCardPoints: 1,
+    redCardPoints: 3,
+    yellowsForSuspension: 2,
+    yellowsClearedAfterGroups: true,
+    walkoverScore: [3, 0],
+    squadSize: 8,
+    startersOnPitch: 6,
+    substitutes: 2,
+    minPlayersToStart: 4,
+  };
+
   // Matches -------------------------------------------------------------
   // Group fixtures: a round-robin (circle method) over each group of 20, capped
   // to a handful of matchdays so every team has played and has games to come.
@@ -247,18 +265,7 @@ export function buildSeed(now: number = Date.now()): SeedData {
     statusReason: null,
   });
 
-  // Semifinal pairings are provisional until groups settle; seed with
-  // plausible qualifiers (A1 v B2, B1 v A2). These will show as the bracket.
-  const tomorrow7 = new Date(now + DAY).setHours(19, 0, 0, 0);
-  const tomorrow830 = new Date(now + DAY).setHours(20, 30, 0, 0);
-  const dayAfter8 = new Date(now + 2 * DAY).setHours(20, 0, 0, 0);
-  const dayAfter6 = new Date(now + 2 * DAY).setHours(18, 0, 0, 0);
-  // Group A = teams 0..19, Group B = teams 20..39. Provisional: A1 v B2, B1 v A2.
-  const semi1 = makeKo("semi", "Semi-final 1", teamId(0), teamId(21), tomorrow7, "Pitch 1");
-  const semi2 = makeKo("semi", "Semi-final 2", teamId(20), teamId(1), tomorrow830, "Pitch 1");
-  const third = makeKo("third_place", "Third place", teamId(1), teamId(21), dayAfter6, "Pitch 1");
-  const final = makeKo("final", "Final", teamId(0), teamId(20), dayAfter8, "Pitch 1");
-  matches.push(semi1, semi2, third, final);
+  // (The knockout bracket is built after group results below, from standings.)
 
   // --- Lineups + events for played/live matches ------------------------
   const lineups: Lineup[] = [];
@@ -386,6 +393,35 @@ export function buildSeed(now: number = Date.now()): SeedData {
     }
   });
 
+  // Knockout bracket ----------------------------------------------------
+  // Top 8 of each group seed the Round of 16, crossed so the two group winners
+  // can only meet in the final. Later rounds are created with provisional teams
+  // (the better seed) so the fixtures exist; the bracket shows "Winner" until a
+  // tie is played.
+  const qA = standings("A", teams, matches, events, rules, 8).slice(0, 8).map((s) => s.teamId);
+  const qB = standings("B", teams, matches, events, rules, 8).slice(0, 8).map((s) => s.teamId);
+  const koAt = (dayOffset: number, hour: number) => new Date(now + dayOffset * DAY).setHours(hour, 0, 0, 0);
+
+  // Each pair lists the better seed first (so it "advances" to fill later rounds).
+  const r16Pairs: [string, string][] = [
+    [qA[0], qB[7]], [qA[3], qB[4]], [qA[2], qB[5]], [qA[1], qB[6]],
+    [qB[0], qA[7]], [qB[3], qA[4]], [qB[2], qA[5]], [qB[1], qA[6]],
+  ];
+  r16Pairs.forEach(([h, a], i) => matches.push(makeKo("r16", `Round of 16 · ${i + 1}`, h, a, koAt(i < 4 ? 6 : 7, 18 + (i % 4)), pitches[i % 2])));
+
+  const r16W = r16Pairs.map((p) => p[0]);
+  const qfPairs: [string, string][] = [[r16W[0], r16W[1]], [r16W[2], r16W[3]], [r16W[4], r16W[5]], [r16W[6], r16W[7]]];
+  qfPairs.forEach(([h, a], i) => matches.push(makeKo("quarter", `Quarter-final ${i + 1}`, h, a, koAt(8, 18 + i), pitches[i % 2])));
+
+  const qfW = qfPairs.map((p) => p[0]);
+  const sfPairs: [string, string][] = [[qfW[0], qfW[1]], [qfW[2], qfW[3]]];
+  sfPairs.forEach(([h, a], i) => matches.push(makeKo("semi", `Semi-final ${i + 1}`, h, a, koAt(9, 19 + i), "Pitch 1")));
+
+  const sfW = sfPairs.map((p) => p[0]);
+  const sfL = sfPairs.map((p) => p[1]);
+  matches.push(makeKo("third_place", "Third place", sfL[0], sfL[1], koAt(10, 18), "Pitch 1"));
+  matches.push(makeKo("final", "Final", sfW[0], sfW[1], koAt(10, 21), "Pitch 1"));
+
   // Articles ------------------------------------------------------------
   const articles: Article[] = [
     {
@@ -457,27 +493,7 @@ export function buildSeed(now: number = Date.now()): SeedData {
     startDate: "2027-02-08",
     endDate: "2027-02-22",
     format: "Six-a-side · two groups · knockouts",
-    rules: {
-      winPoints: 3,
-      drawPoints: 1,
-      lossPoints: 0,
-      tieBreakers: [
-        "head_to_head",
-        "goal_difference",
-        "goals_for",
-        "fewest_card_points",
-        "drawing_of_lots",
-      ],
-      yellowCardPoints: 1,
-      redCardPoints: 3,
-      yellowsForSuspension: 2,
-      yellowsClearedAfterGroups: true,
-      walkoverScore: [3, 0],
-      squadSize: 8,
-      startersOnPitch: 6,
-      substitutes: 2,
-      minPlayersToStart: 4,
-    },
+    rules,
   };
 
   return { tournament, teams, players, matches, lineups, events, articles };

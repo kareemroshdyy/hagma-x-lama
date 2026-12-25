@@ -23,7 +23,7 @@ export type MatchPeriod =
   | "penalties"
   | "full_time";
 
-export type Stage = "group" | "semi" | "third_place" | "final";
+export type Stage = "group" | "r16" | "quarter" | "semi" | "third_place" | "final";
 
 export type GoalKind = "open_play" | "penalty" | "free_kick" | "own_goal";
 
