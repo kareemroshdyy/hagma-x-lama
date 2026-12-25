@@ -102,6 +102,13 @@ const EXTRA: Record<string, string> = {
   "Second half": "الشوط التاني",
   "Extra time": "وقت إضافي",
   "Penalties": "ضربات ترجيح",
+  // lineup pitch
+  "Show on each player": "اعرض على كل لاعب",
+  "Live rating": "التقييم المباشر",
+  "Full profile": "الملف الكامل",
+  "On the bench": "على الدكة",
+  "Sent off": "طُرد",
+  "Substitute": "بديل",
   // shoot-out
   "Shoot-out": "ركلات الترجيح",
   "After extra time": "بعد الوقت الإضافي",

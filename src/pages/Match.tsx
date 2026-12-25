@@ -13,7 +13,7 @@ import { matchScore, playerMatchRating, shootoutKicks, shootoutScore, shootoutWi
 import { eventsForMatch, lineupsForMatch, matchById, playerById, teamById, type Dataset } from "@/lib/dataset";
 import { goalKindLabel, kickoffDay, kickoffTime } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
-import type { Lineup, MatchEvent, Match as MatchT, Team } from "@/lib/types";
+import type { Lineup, MatchEvent, Match as MatchT, Player, Team } from "@/lib/types";
 
 type Tab = "shootout" | "facts" | "lineup" | "stats" | "table";
 
@@ -93,7 +93,7 @@ export default function Match() {
 
           {activeTab === "shootout" && <ShootoutView d={d} match={match} home={home} away={away} />}
           {activeTab === "facts" && <Facts d={d} match={match} home={home} away={away} events={events} nameOf={nameOf} slugOf={slugOf} />}
-          {activeTab === "lineup" && <LineupTab d={d} home={home} away={away} lineups={lineups} nameOf={nameOf} slugOf={slugOf} />}
+          {activeTab === "lineup" && <LineupTab d={d} match={match} home={home} away={away} lineups={lineups} events={events} slugOf={slugOf} />}
           {activeTab === "stats" && <StatsTab d={d} match={match} home={home} away={away} events={events} score={score} />}
           {activeTab === "table" && <TableTab d={d} match={match} home={home} away={away} />}
         </>
@@ -233,31 +233,179 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-/* ---- Lineup ---- */
-function LineupTab({ d, home, away, lineups, nameOf, slugOf }: {
-  d: Dataset; home: Team; away: Team; lineups: Lineup[];
-  nameOf: (id: string | null) => string; slugOf: (id: string | null) => string;
+/* ---- Lineup (pitch) ---- */
+type LineMode = "rating" | "goals" | "assists";
+const HOME_POS = [{ l: 8, t: 50 }, { l: 20, t: 25 }, { l: 20, t: 75 }, { l: 32, t: 27 }, { l: 32, t: 73 }, { l: 43.5, t: 50 }];
+const AWAY_POS = [{ l: 92, t: 50 }, { l: 80, t: 25 }, { l: 80, t: 75 }, { l: 68, t: 27 }, { l: 68, t: 73 }, { l: 56.5, t: 50 }];
+
+function ratingColor(r: number): { bg: string; fg: string } {
+  if (r >= 8) return { bg: "#f59c24", fg: "#1c3447" };
+  if (r >= 7) return { bg: "#0a9a48", fg: "#04140b" };
+  if (r >= 6) return { bg: "#edce51", fg: "#1c3447" };
+  return { bg: "#ef5a49", fg: "#1c0a07" };
+}
+
+interface PlayerLine { player: Player; rating: number | null; goals: number; assists: number; yellow: number; red: number; gk: boolean; captain: boolean; }
+
+function LineupTab({ d, match, home, away, lineups, events, slugOf }: {
+  d: Dataset; match: MatchT; home: Team; away: Team; lineups: Lineup[]; events: MatchEvent[];
+  slugOf: (id: string | null) => string;
 }) {
   const { t } = useLang();
+  const [mode, setMode] = useState<LineMode>("rating");
+  const [sel, setSel] = useState<string | null>(null);
+
+  const lineFor = (l: Lineup): PlayerLine | null => {
+    const player = playerById(d, l.playerId);
+    if (!player) return null;
+    let goals = 0, assists = 0, yellow = 0, red = 0;
+    for (const e of events) {
+      if (e.type === "goal" && e.playerId === l.playerId && e.goalKind !== "own_goal") goals++;
+      if (e.type === "goal" && e.assistPlayerId === l.playerId) assists++;
+      if ((e.type === "yellow_card" || e.type === "second_yellow") && e.playerId === l.playerId) yellow++;
+      if (e.type === "red_card" && e.playerId === l.playerId) red++;
+    }
+    const appeared = ["live", "finished", "walkover"].includes(match.status);
+    return { player, rating: playerMatchRating(l.playerId, player, match, events, appeared), goals, assists, yellow, red, gk: l.isGoalkeeper, captain: l.isCaptain };
+  };
+  const starters = (team: Team) => lineups.filter((l) => l.teamId === team.id && l.role === "starter")
+    .map(lineFor).filter((x): x is PlayerLine => !!x)
+    .sort((a, b) => (b.gk ? 1 : 0) - (a.gk ? 1 : 0) || (a.player.shirtNumber ?? 99) - (b.player.shirtNumber ?? 99));
+  const bench = (team: Team) => lineups.filter((l) => l.teamId === team.id && l.role !== "starter")
+    .map(lineFor).filter((x): x is PlayerLine => !!x);
+
   if (lineups.length === 0) return <Panel><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Lineups appear once the official confirms them.")}</p></Panel>;
+
+  const homeXI = starters(home), awayXI = starters(away);
+  const selected = [...homeXI, ...awayXI].find((p) => p.player.id === sel)
+    ?? [...homeXI, ...awayXI].filter((p) => p.rating != null).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0]
+    ?? homeXI[0];
+
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
-      {[home, away].map((team) => (
-        <Panel key={team.id} pad={false}>
-          <div className="flex items-center gap-2 px-4 py-3"><Kit team={team} size={22} /><b>{team.name}</b></div>
-          <div className="grid grid-cols-3 gap-2 px-3 pb-4 pt-2" style={{ background: `linear-gradient(var(--pitch),var(--pitch-stripe))` }}>
-            {lineups.filter((l) => l.teamId === team.id && l.role === "starter").map((l) => (
-              <Link key={l.playerId} to={`/player/${slugOf(l.playerId)}`} className="flex flex-col items-center gap-1 pt-2 text-center" style={{ color: "var(--text)" }}>
-                <Kit team={team} size={40} />
-                <span className="truncate text-[11px] font-bold" style={{ maxWidth: 88 }}>{nameOf(l.playerId)}</span>
-                <span className="text-[10px]" style={{ color: "var(--muted-on-navy)" }}>{playerById(d, l.playerId)?.shirtNumber}{l.isGoalkeeper ? " · GK" : ""}{l.isCaptain ? " · C" : ""}</span>
-              </Link>
-            ))}
+    <div className="flex flex-col gap-4">
+      <Panel pad={false}>
+        <div role="group" aria-label={t("Show on each player")} className="flex gap-1.5 p-3">
+          {(["rating", "goals", "assists"] as LineMode[]).map((m) => (
+            <button key={m} onClick={() => setMode(m)} className="rounded-full px-4 py-2 text-sm font-bold"
+              style={{ background: mode === m ? "var(--orange)" : "var(--raised)", color: mode === m ? "var(--ink)" : "var(--text)" }}>
+              {t(m === "rating" ? "Live rating" : m === "goals" ? "Goals" : "Assists")}
+            </button>
+          ))}
+        </div>
+        {/* team headers */}
+        <div className="flex items-center justify-between px-4 pb-2 text-sm font-bold">
+          <span className="flex items-center gap-2"><Kit team={home} size={26} />{home.shortName}</span>
+          <span className="flex items-center gap-2">{away.shortName}<Kit team={away} size={26} /></span>
+        </div>
+
+        {/* Laptop pitch */}
+        <div className="relative hidden lg:block" style={{ height: 440, background: "#0b4a33", overflow: "hidden", borderRadius: "0 0 20px 20px" }}>
+          <PitchLines />
+          {homeXI.slice(0, 6).map((p, i) => <PitchPlayer key={p.player.id} line={p} team={home} pos={HOME_POS[i]} mode={mode} selected={selected?.player.id === p.player.id} onSelect={() => setSel(p.player.id)} />)}
+          {awayXI.slice(0, 6).map((p, i) => <PitchPlayer key={p.player.id} line={p} team={away} pos={AWAY_POS[i]} mode={mode} selected={selected?.player.id === p.player.id} onSelect={() => setSel(p.player.id)} />)}
+        </div>
+
+        {/* Phone: rated lists per team */}
+        <div className="lg:hidden">
+          {[{ team: home, xi: homeXI }, { team: away, xi: awayXI }].map(({ team, xi }) => (
+            <div key={team.id}>
+              <div className="flex items-center gap-2 px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)" }}><Kit team={team} size={20} />{team.name}</div>
+              {xi.map((p) => (
+                <Link key={p.player.id} to={`/player/${p.player.slug}`} className="flex items-center gap-3 px-4" style={{ minHeight: 46, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
+                  <span className="tnum w-6 text-center text-xs font-black" style={{ color: "var(--muted-on-navy)" }}>{p.player.shirtNumber}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.player.displayName}{p.captain ? " (C)" : ""}</span>
+                  <Markers line={p} />
+                  <RatingPill line={p} mode={mode} />
+                </Link>
+              ))}
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      {/* Selected player (laptop) */}
+      {selected && (
+        <Panel>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="grid place-items-center" style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--paper)", flex: "none" }}><Kit team={selected.player.teamId === home.id ? home : away} size={46} /></span>
+            <div className="flex-1" style={{ minWidth: 150 }}>
+              <div className="text-xl font-black">{selected.player.displayName}</div>
+              <div className="text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Number")} {selected.player.shirtNumber} · {selected.player.position}{selected.captain ? ` · ${t("Captain")}` : ""} · {(selected.player.teamId === home.id ? home : away).name}</div>
+            </div>
+            <div className="flex flex-1 gap-2" style={{ maxWidth: 420 }}>
+              <StatTile v={selected.rating != null ? selected.rating.toFixed(1) : "—"} l={t("Tonight")} hi />
+              <StatTile v={selected.goals} l={t("Goals")} />
+              <StatTile v={selected.assists} l={t("Assists")} />
+            </div>
           </div>
+          <Link to={`/player/${slugOf(selected.player.id)}`} className="mt-3 inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>{t("Full profile")} →</Link>
         </Panel>
-      ))}
+      )}
+
+      {/* Bench */}
+      <Panel>
+        <h3 className="m-0 mb-1 font-black" style={{ fontSize: 16 }}>{t("On the bench")}</h3>
+        <div className="grid gap-x-6 lg:grid-cols-2">
+          {[home, away].map((team) => (
+            <div key={team.id}>
+              {bench(team).length === 0 && <p className="m-0 py-2 text-sm" style={{ color: "var(--muted-on-navy)" }}>—</p>}
+              {bench(team).map((p) => (
+                <Link key={p.player.id} to={`/player/${p.player.slug}`} className="flex items-center gap-2.5" style={{ minHeight: 44, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
+                  <Kit team={team} size={24} />
+                  <b className="tnum w-6 text-center text-xs" style={{ color: "var(--muted-on-navy)" }}>{p.player.shirtNumber}</b>
+                  <span className="flex-1 truncate text-sm font-semibold">{p.player.displayName}</span>
+                  {p.red > 0 ? <span className="text-xs" style={{ color: "var(--muted-on-navy)" }}>{t("Sent off")}</span> : <span className="text-xs" style={{ color: "var(--muted-on-navy)" }}>{t("Substitute")}</span>}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </div>
+      </Panel>
     </div>
   );
+}
+
+function PitchLines() {
+  return (
+    <svg viewBox="0 0 680 420" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
+      <g fill="#0d5239"><rect x="0" width="68" height="420" /><rect x="136" width="68" height="420" /><rect x="272" width="68" height="420" /><rect x="408" width="68" height="420" /><rect x="544" width="68" height="420" /></g>
+      <g fill="none" stroke="#fffef2" strokeOpacity=".45" strokeWidth="2.5"><rect x="14" y="14" width="652" height="392" /><path d="M340 14V406M14 130h80v160H14M666 130h-80v160h80" /><ellipse cx="340" cy="210" rx="44" ry="58" /></g>
+    </svg>
+  );
+}
+function PitchPlayer({ line, team, pos, mode, selected, onSelect }: { line: PlayerLine; team: Team; pos: { l: number; t: number }; mode: LineMode; selected: boolean; onSelect: () => void }) {
+  return (
+    <button onClick={onSelect} className="absolute flex flex-col items-center" style={{ left: `${pos.l}%`, top: `${pos.t}%`, transform: "translate(-50%,-50%)", width: 92, color: "var(--text)" }}>
+      <span className="relative block" style={{ width: 54, height: 54, padding: 3, borderRadius: 18, border: `3px solid ${selected ? "var(--orange)" : "transparent"}` }}>
+        <Kit team={team} size={48} />
+        <RatingPill line={line} mode={mode} corner />
+        <span className="absolute left-1/2" style={{ bottom: -3, transform: "translateX(-50%)" }}><Markers line={line} /></span>
+      </span>
+      <span className="mt-1 truncate rounded-[9px] px-1.5 text-[13px] font-semibold" style={{ background: "#06291b", maxWidth: 92 }}>{line.player.displayName}{line.captain ? " (C)" : ""}</span>
+    </button>
+  );
+}
+function RatingPill({ line, mode, corner }: { line: PlayerLine; mode: LineMode; corner?: boolean }) {
+  const val = mode === "goals" ? line.goals : mode === "assists" ? line.assists : line.rating;
+  const show = mode === "rating" ? (line.rating != null ? line.rating.toFixed(1) : "—") : String(val ?? 0);
+  const c = mode === "rating" && line.rating != null ? ratingColor(line.rating)
+    : (val ?? 0) > 0 ? { bg: "var(--orange)", fg: "var(--ink)" } : { bg: "var(--raised)", fg: "var(--muted-on-navy)" };
+  const cornerStyle = corner ? { position: "absolute" as const, top: -5, insetInlineStart: -13 } : {};
+  return <span className="tnum rounded-full px-1.5 text-center text-[13px] font-bold" style={{ minWidth: 30, padding: "2px 6px", background: c.bg, color: c.fg, ...cornerStyle }}>{show}</span>;
+}
+function Markers({ line }: { line: PlayerLine }) {
+  if (line.goals === 0 && line.assists === 0 && line.yellow === 0 && line.red === 0) return null;
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {Array.from({ length: line.goals }).map((_, i) => <span key={`g${i}`} aria-label="goal">⚽</span>)}
+      {line.assists > 0 && <span className="grid place-items-center rounded-full text-[9px] font-black" style={{ width: 14, height: 14, background: "var(--sky)", color: "var(--ink)" }}>A</span>}
+      {line.yellow > 0 && <span aria-label="yellow" style={{ width: 9, height: 13, borderRadius: 2, background: "#edce51", display: "inline-block" }} />}
+      {line.red > 0 && <span aria-label="red" style={{ width: 9, height: 13, borderRadius: 2, background: "var(--live)", display: "inline-block" }} />}
+    </span>
+  );
+}
+function StatTile({ v, l, hi }: { v: number | string; l: string; hi?: boolean }) {
+  return <div className="flex-1 rounded-[14px] px-1.5 py-2 text-center text-[13px]" style={{ background: hi ? "var(--orange)" : "var(--raised)", color: hi ? "var(--ink)" : "var(--text)" }}><b className="block text-xl font-black">{v}</b>{l}</div>;
 }
 
 /* ---- Stats ---- */
