@@ -56,3 +56,19 @@ Demo staff (password `Hagma2027!`): `organizer@hagmalama.app` (owner),
 - `src/lib/**` — `supabase` client, `queries`/`*-queries` (reads),
   `*-actions` (writes), `offline` (queue), `compute`, `seed`, `types`
 - `public/brand/**` — logos, patterns, string-lights, ball, cannon
+
+## Sign-in (Supabase Auth)
+
+Audiences: **fans** (predict/vote/follow), **captains** (manage their team's
+squad at `/captain`), and **staff** (console/dashboard). Methods: magic link,
+password, and Google.
+
+Onboarding uses an **email allowlist** (no server): the owner adds an email +
+role (+ team for a captain) in Dashboard → Accounts. On that person's first
+sign-in, `handle_new_user` reads `access_invites` and applies the role/team.
+
+To make the methods work, configure in the Supabase dashboard:
+- **Auth → Email**: enable (default sender or SMTP) for magic links + password reset.
+- **Auth → Providers → Google**: enable with a Client ID/secret.
+- **Auth → URL Configuration**: Site URL + redirect allowlist must include
+  `https://kareemroshdyy.github.io/hagma-x-lama/` and `http://localhost:3000`.
