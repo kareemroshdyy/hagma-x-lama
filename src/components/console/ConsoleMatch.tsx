@@ -6,6 +6,9 @@ import { useLang } from "@/lib/i18n";
 import type { ConsoleMatchData } from "@/lib/console-queries";
 import type { GoalKind, MatchEvent, Player } from "@/lib/types";
 import { flush, pendingForMatch } from "@/lib/offline";
+import { isOrganizer } from "@/lib/roles";
+import { fetchOfficials, type Official } from "@/lib/dashboard-queries";
+import { assignOfficial } from "@/lib/dashboard-actions";
 import {
   deleteEventOp, markSpecial, recordCard, recordGoal, recordShootoutKick, setPeriod, startMatch, submitMatch,
 } from "@/lib/console-actions";
@@ -19,8 +22,12 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
   const [online, setOnline] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [officials, setOfficials] = useState<Official[]>([]);
+  const [handoverOpen, setHandoverOpen] = useState(false);
+  const canHandover = !!user && (isOrganizer(user.role) || match.officialId === user.id);
 
   useEffect(() => setEvents(data.events.filter((e) => !e.cancelled)), [data.events]);
+  useEffect(() => { if (canHandover) fetchOfficials().then(setOfficials); }, [canHandover]);
 
   const refreshPending = () => pendingForMatch(match.id).then(setPending);
   useEffect(() => { refreshPending(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -93,9 +100,10 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
   return (
     <div className="flex flex-col gap-4">
       {notSynced && (
-        <div className="flex items-center justify-between rounded-[16px] px-3 py-2.5 text-xs font-bold" style={{ background: online ? "var(--raised)" : "var(--live)", color: "var(--text)" }}>
+        <div className="flex items-center gap-2 rounded-[16px] px-3 py-2.5 text-xs font-bold" style={{ background: online ? "var(--raised)" : "var(--live)", color: "var(--text)" }}>
           <span>{online ? `${t("Syncing")} ${pending}…` : t("Offline — saved on this device")}</span>
           {pending > 0 && <span className="font-black" style={{ color: "var(--orange)" }}>{t("Not synced")}: {pending}</span>}
+          {online && pending > 0 && <button onClick={() => flush().then(refreshPending)} className="ms-auto rounded-full px-3 py-1 font-bold" style={{ background: "var(--orange)", color: "var(--ink)" }}>{t("Retry")}</button>}
         </div>
       )}
       {err && <div className="rounded-[16px] px-3 py-2.5 text-xs font-bold" style={{ background: "var(--live)", color: "var(--text)" }}>{err}</div>}
@@ -115,6 +123,13 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
           <ScoreTeam team={away} />
         </div>
       </div>
+
+      {canHandover && !finished && !special && (
+        <div className="flex items-center gap-2 rounded-[16px] px-3 py-2.5 text-xs" style={{ background: "var(--panel)", color: "var(--muted-on-navy)" }}>
+          <span>{t("Official")}: <b style={{ color: "var(--text)" }}>{match.officialName || t("Nobody yet")}</b></span>
+          <button onClick={() => setHandoverOpen(true)} className="ms-auto rounded-full px-3.5 py-1.5 font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Hand over")}</button>
+        </div>
+      )}
 
       {scheduled && (
         <>
@@ -180,7 +195,23 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
         </>
       )}
 
-      {finished && <div className="rounded-[16px] px-3 py-2.5 text-xs" style={{ background: "var(--panel)", color: "var(--muted-on-navy)" }}>{t("Result submitted. Only an organizer can correct it now.")}</div>}
+      {finished && (
+        <section>
+          <div className="mb-2 rounded-[16px] px-3 py-2.5 text-xs" style={{ background: "var(--panel)", color: "var(--muted-on-navy)" }}>{t("Result submitted. Only an organizer can correct it now.")}</div>
+          <h2 className="m-0 mb-2 text-base font-black">{t("Match report")}</h2>
+          <div className="flex flex-col gap-1.5 rounded-[16px] p-4 text-sm" style={{ background: "var(--panel)" }}>
+            <div className="font-black">{home.shortName} {homeGoals}-{awayGoals} {away.shortName}</div>
+            {events.filter((e) => e.type === "goal").length === 0 ? (
+              <span style={{ color: "var(--muted-on-navy)" }}>{t("No goals.")}</span>
+            ) : events.filter((e) => e.type === "goal").map((e) => (
+              <div key={e.id} className="flex items-center gap-2"><span className="tnum w-8 text-xs font-bold" style={{ color: "var(--muted-on-navy)" }}>{e.minute}&apos;</span><span className="flex-1">{nameOf(e.playerId)} <span className="text-[11px]" style={{ color: "var(--muted-on-navy)" }}>{e.teamId === home.id ? home.shortName : away.shortName}</span></span></div>
+            ))}
+            {events.some((e) => e.type === "yellow_card" || e.type === "red_card" || e.type === "second_yellow") && (
+              <div className="mt-1 flex flex-wrap items-center gap-2" style={{ color: "var(--muted-on-navy)" }}>{t("Cards")}: {events.filter((e) => e.type !== "goal" && e.type.includes("card")).map((e) => <span key={e.id} className="inline-flex items-center gap-1">{eventIcon(e.type)} {nameOf(e.playerId)}</span>)}</div>
+            )}
+          </div>
+        </section>
+      )}
       {special && <div className="rounded-[16px] px-3 py-2.5 text-xs" style={{ background: "var(--panel)", color: "var(--muted-on-navy)" }}>{t(capitalize(match.status))}{match.statusReason ? ` — ${match.statusReason.replace(/^\[(home|away)\]\s*/i, "")}` : ""}</div>}
 
       {/* Timeline */}
@@ -241,7 +272,33 @@ export function ConsoleMatch({ data, onReload }: { data: ConsoleMatchData; onRel
           onSave={(status, reason, winner) => { setStatusSheet(false); control(() => markSpecial(match.id, status, reason, winner)); }}
         />
       )}
+      {handoverOpen && (
+        <HandoverSheet
+          officials={officials} current={match.officialId ?? null}
+          onClose={() => setHandoverOpen(false)}
+          onSave={(id) => { setHandoverOpen(false); control(() => assignOfficial(match.id, id)); }}
+        />
+      )}
     </div>
+  );
+}
+
+function HandoverSheet({ officials, current, onClose, onSave }: {
+  officials: Official[]; current: string | null; onClose: () => void; onSave: (id: string | null) => void;
+}) {
+  const { t } = useLang();
+  const [pick, setPick] = useState<string | null>(current);
+  return (
+    <Modal title={t("Hand over the match")} onClose={onClose}>
+      <p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Pass recording to another official. They take over from the next event.")}</p>
+      <div className="flex flex-col gap-1.5">
+        <button onClick={() => setPick(null)} className="rounded-[14px] px-3 py-2.5 text-start text-sm font-bold" style={{ background: pick === null ? "var(--orange)" : "var(--raised)", color: pick === null ? "var(--ink)" : "var(--muted-on-navy)" }}>{t("Nobody yet")}</button>
+        {officials.map((o) => (
+          <button key={o.id} onClick={() => setPick(o.id)} className="rounded-[14px] px-3 py-2.5 text-start text-sm font-bold" style={{ background: pick === o.id ? "var(--orange)" : "var(--raised)", color: pick === o.id ? "var(--ink)" : "var(--text)" }}>{o.name}</button>
+        ))}
+      </div>
+      <ConfirmRow disabled={pick === current} confirmLabel={t("Hand over")} onConfirm={() => onSave(pick)} onClose={onClose} />
+    </Modal>
   );
 }
 
@@ -419,7 +476,12 @@ function eventWord(type: string): string {
   return "event";
 }
 function eventIcon(type: string) {
-  if (type === "goal") return <span title="Goal">⚽</span>;
+  if (type === "goal") return (
+    <svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Goal" style={{ display: "block" }}>
+      <circle cx="12" cy="12" r="10.5" fill="#fffef2" stroke="#1c3447" strokeWidth="2" />
+      <path d="M12 7l4.7 3.4-1.8 5.6H9.1l-1.8-5.6z" fill="#1c3447" />
+    </svg>
+  );
   if (type === "red_card") return <CardMark type="red" />;
   if (type === "yellow_card" || type === "second_yellow") return <CardMark type="yellow" />;
   return <span style={{ color: "var(--muted-on-navy)" }}>•</span>;
