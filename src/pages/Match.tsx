@@ -4,7 +4,7 @@ import { useData } from "@/components/DataProvider";
 import { useAuth } from "@/lib/auth";
 import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
-import { Kit, clothFor } from "@/components/site/Kit";
+import { Kit } from "@/components/site/Kit";
 import { ShareCard } from "@/components/site/ShareCard";
 import type { ShareData } from "@/lib/shareCard";
 import { CardMark } from "@/components/ui";
@@ -73,12 +73,6 @@ export default function Match() {
       {/* Scoreboard + attached tabs */}
       <div>
       <section className={`relative overflow-hidden rounded-t-[20px] ${special ? "rounded-b-[20px]" : ""}`} style={{ background: "var(--panel)" }}>
-        <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ left: 0, width: "34%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 25%,88% 25%,88% 50%,76% 50%,76% 75%,64% 75%,64% 100%,0 100%)" }}>
-          <img src={clothFor(home)} alt="" className="absolute" style={{ left: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
-        </div>
-        <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ right: 0, width: "34%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 100%,36% 100%,36% 75%,24% 75%,24% 50%,12% 50%,12% 25%,0 25%)" }}>
-          <img src={clothFor(away)} alt="" className="absolute" style={{ right: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
-        </div>
       <div className="relative p-4">
         <div className="mb-1 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
           {match.label}{match.group ? ` · ${t("Group")} ${match.group}` : ""}
