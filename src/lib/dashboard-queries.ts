@@ -9,6 +9,18 @@ export async function fetchOfficials(): Promise<Official[]> {
   return (data ?? []).map((r) => ({ id: r.id, name: r.display_name ?? "Official" }));
 }
 
+export interface StaffProfile { id: string; name: string; role: string; }
+export async function fetchStaff(): Promise<StaffProfile[]> {
+  const { data } = await supabase.from("profiles").select("id, display_name, role").neq("role", "fan").order("role");
+  return (data ?? []).map((r) => ({ id: r.id, name: r.display_name ?? "—", role: r.role }));
+}
+
+export interface ManualSuspension { id: string; playerId: string; reason: string; matchesBanned: number; }
+export async function fetchManualSuspensions(): Promise<ManualSuspension[]> {
+  const { data } = await supabase.from("suspensions").select("id, player_id, reason, matches_banned").eq("manual", true);
+  return (data ?? []).map((r) => ({ id: r.id, playerId: r.player_id, reason: r.reason, matchesBanned: r.matches_banned }));
+}
+
 export interface FixtureRow {
   match: Match & { officialId?: string | null };
   home: Team;

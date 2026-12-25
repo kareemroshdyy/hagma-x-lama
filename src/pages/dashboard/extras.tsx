@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useData } from "@/components/DataProvider";
 import { Kit } from "@/components/site/Kit";
 import { PageLoader } from "@/components/site/PageLoader";
@@ -6,6 +6,11 @@ import { standings, playerStats, topScorers } from "@/lib/compute";
 import { lineupIndex, teamById } from "@/lib/dataset";
 import { kickoffDay, kickoffTime } from "@/lib/format";
 import { byKickoff } from "@/lib/views";
+import { useAuth } from "@/lib/auth";
+import { ROLE_LABEL, type AppRole } from "@/lib/roles";
+import type { TournamentRules } from "@/lib/types";
+import { saveTournamentRules, setProfileRole, importRoster, type RosterRow } from "@/lib/dashboard-actions";
+import { fetchStaff, type StaffProfile } from "@/lib/dashboard-queries";
 import { DashPage, DashCard, Table, Th, Td, Chip, PrimaryBtn, GhostBtn, Banner } from "./dash";
 
 const isoDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
@@ -113,46 +118,95 @@ export function DashDraw() {
   );
 }
 
-/* ---------- Import: bulk add teams/players ---------- */
+/* ---------- Import: bulk add teams/players (organizer writes teams+players) ---------- */
 export function DashImport() {
+  const { dataset: d } = useData();
+  const { user } = useAuth();
+  const canImport = user?.role === "organizer" || user?.role === "owner";
   const [text, setText] = useState("");
-  const rows = text.trim() ? text.trim().split("\n").length : 0;
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const parsed = useMemo<RosterRow[]>(() =>
+    text.trim().split("\n").map((line) => line.split(",").map((c) => c.trim())).filter((c) => c[0])
+      .map((c) => ({ team: c[0] ?? "", player: c[1] ?? "", number: c[2] ? Number(c[2]) : null, position: c[3] ?? "" })),
+  [text]);
+  const rows = parsed.length;
+  const run = async () => {
+    if (!d) return;
+    setBusy(true); setStatus(null);
+    const res = await importRoster(d.tournament.id, parsed);
+    setBusy(false);
+    setStatus(res.ok ? `Added ${res.teams} team(s) and ${res.players} player(s).` : res.error ?? "Import failed.");
+    if (res.ok) setText("");
+  };
   return (
     <DashPage title="Import" subtitle="Paste a CSV of teams and players, or upload a file.">
       <DashCard>
         <label className="mb-2 block text-sm font-semibold">Paste CSV (team, player, number, position)</label>
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} className="w-full rounded-[14px] p-3 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} placeholder={"Rehab, Omar S., 9, Forward\nRehab, Tarek F., 1, Goalkeeper"} />
         <div className="mt-3 flex items-center gap-3">
-          <PrimaryBtn disabled={rows === 0}>Preview {rows > 0 ? `(${rows} rows)` : ""}</PrimaryBtn>
-          <GhostBtn>Upload a file</GhostBtn>
+          <PrimaryBtn onClick={run} disabled={rows === 0 || busy || !canImport}>{busy ? "Importing…" : `Import${rows > 0 ? ` ${rows} row${rows > 1 ? "s" : ""}` : ""}`}</PrimaryBtn>
+          <GhostBtn disabled>Upload a file</GhostBtn>
         </div>
+        {!canImport && <p className="m-0 mt-2 text-xs" style={{ color: "var(--muted-on-navy)" }}>Organizers only.</p>}
+        {status && <p className="m-0 mt-2 text-sm font-semibold" style={{ color: status.startsWith("Added") ? "#5fbf6a" : "var(--live)" }}>{status}</p>}
       </DashCard>
-      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Importing writes to the teams and players tables once connected; preview checks the rows first.</p>
+      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Teams are matched by name and created when missing; players are added to their team. Positions understand GK, defender, midfielder and forward.</p>
     </DashPage>
   );
 }
 
-/* ---------- Settings: tournament rules ---------- */
+/* ---------- Settings: tournament rules (owner writes to tournaments.rules) ---------- */
 export function DashSettings() {
   const { dataset: d } = useData();
+  const { user } = useAuth();
+  const isOwner = user?.role === "owner";
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  useEffect(() => {
+    if (!d) return;
+    const r = d.tournament.rules;
+    setForm({
+      winPoints: String(r.winPoints), drawPoints: String(r.drawPoints), lossPoints: String(r.lossPoints),
+      squadSize: String(r.squadSize), startersOnPitch: String(r.startersOnPitch), minPlayersToStart: String(r.minPlayersToStart),
+      yellowsForSuspension: String(r.yellowsForSuspension), walkoverHome: String(r.walkoverScore[0]), walkoverAway: String(r.walkoverScore[1]),
+    });
+  }, [d]);
   if (!d) return <PageLoader />;
   const r = d.tournament.rules;
-  const Field = ({ label, value }: { label: string; value: string | number }) => (
+  const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const num = (k: string, fb: number) => { const n = Number(form[k]); return Number.isFinite(n) && form[k] !== "" ? n : fb; };
+  const field = (label: string, k: string) => (
     <label className="flex flex-col gap-1.5 text-sm font-semibold">{label}
-      <input defaultValue={String(value)} className="rounded-[14px] px-3 text-base font-normal" style={{ minHeight: 46, background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
+      <input value={form[k] ?? ""} inputMode="numeric" disabled={!isOwner} onChange={(e) => set(k, e.target.value)} className="rounded-[14px] px-3 text-base font-normal" style={{ minHeight: 46, background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)", opacity: isOwner ? 1 : 0.6 }} />
     </label>
   );
+  const save = async () => {
+    setSaving(true); setStatus(null);
+    const rules: TournamentRules = {
+      ...r,
+      winPoints: num("winPoints", r.winPoints), drawPoints: num("drawPoints", r.drawPoints), lossPoints: num("lossPoints", r.lossPoints),
+      squadSize: num("squadSize", r.squadSize), startersOnPitch: num("startersOnPitch", r.startersOnPitch), minPlayersToStart: num("minPlayersToStart", r.minPlayersToStart),
+      yellowsForSuspension: num("yellowsForSuspension", r.yellowsForSuspension),
+      walkoverScore: [num("walkoverHome", r.walkoverScore[0]), num("walkoverAway", r.walkoverScore[1])],
+    };
+    const res = await saveTournamentRules(d.tournament.id, rules);
+    setSaving(false);
+    setStatus(res.ok ? "Saved." : res.error ?? "Could not save.");
+  };
   return (
-    <DashPage title="Tournament settings" subtitle="Owner only. Rules lock when the first match starts." actions={<PrimaryBtn disabled>Save settings</PrimaryBtn>}>
+    <DashPage title="Tournament settings" subtitle="Owner only. Rules lock when the first match starts." actions={<PrimaryBtn onClick={save} disabled={!isOwner || saving}>{saving ? "Saving…" : "Save settings"}</PrimaryBtn>}>
+      {!isOwner && <Banner>Only the owner can change the rules — you can review them here.</Banner>}
       <div className="grid gap-4 lg:grid-cols-2">
         <DashCard>
           <h2 className="m-0 mb-3 text-lg font-black">Match rules</h2>
           <div className="grid grid-cols-3 gap-3">
-            <Field label="Win" value={r.winPoints} /><Field label="Draw" value={r.drawPoints} /><Field label="Loss" value={r.lossPoints} />
-            <Field label="Squad size" value={r.squadSize} /><Field label="On the pitch" value={r.startersOnPitch} /><Field label="Least to start" value={r.minPlayersToStart} />
+            {field("Win", "winPoints")}{field("Draw", "drawPoints")}{field("Loss", "lossPoints")}
+            {field("Squad size", "squadSize")}{field("On the pitch", "startersOnPitch")}{field("Least to start", "minPlayersToStart")}
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <Field label="Yellows before a ban" value={r.yellowsForSuspension} /><Field label="Walkover score" value={`${r.walkoverScore[0]}-${r.walkoverScore[1]}`} />
+          <div className="mt-3 grid grid-cols-3 gap-3">
+            {field("Yellows before a ban", "yellowsForSuspension")}{field("Walkover home", "walkoverHome")}{field("Walkover away", "walkoverAway")}
           </div>
         </DashCard>
         <DashCard>
@@ -164,7 +218,7 @@ export function DashSettings() {
           ))}
         </DashCard>
       </div>
-      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Saving settings writes to the tournament row once connected.</p>
+      {status && <p className="m-0 text-sm font-semibold" style={{ color: status === "Saved." ? "#5fbf6a" : "var(--live)" }}>{status}</p>}
     </DashPage>
   );
 }
@@ -225,21 +279,46 @@ export function DashReports() {
   );
 }
 
-/* ---------- Accounts: staff ---------- */
-const STAFF = [
-  { name: "Kareem R.", role: "Owner" },
-  { name: "Official 1", role: "Referee" },
-  { name: "Official 2", role: "Referee" },
-];
+/* ---------- Accounts: staff (owner changes roles via profiles) ---------- */
+const ROLE_OPTIONS: AppRole[] = ["match_official", "stats_tracker", "news_editor", "organizer", "owner"];
 export function DashAccounts() {
+  const { user } = useAuth();
+  const isOwner = user?.role === "owner";
+  const [staff, setStaff] = useState<StaffProfile[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  useEffect(() => { fetchStaff().then(setStaff); }, []);
+  const change = async (id: string, role: string) => {
+    setBusy(id); setStatus(null);
+    const res = await setProfileRole(id, role);
+    setBusy(null);
+    if (res.ok) setStaff((s) => s?.map((p) => (p.id === id ? { ...p, role } : p)) ?? s);
+    else setStatus(res.error ?? "Could not change the role.");
+  };
+  if (!staff) return <PageLoader />;
   return (
     <DashPage title="Accounts" subtitle="Organizers and match officials." actions={<PrimaryBtn disabled>Invite staff</PrimaryBtn>}>
-      <Table head={<><Th>Name</Th><Th>Role</Th><Th>Action</Th></>}>
-        {STAFF.map((s) => (
-          <tr key={s.name}><Td className="font-semibold">{s.name}</Td><Td><Chip tone={s.role === "Owner" ? "warn" : "mute"}>{s.role}</Chip></Td><Td><GhostBtn>Manage</GhostBtn></Td></tr>
-        ))}
-      </Table>
-      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Inviting and role changes write to the profiles table once connected. Personal accounts only.</p>
+      {!isOwner && <Banner>Only the owner can change roles — you can review the staff here.</Banner>}
+      {staff.length === 0 ? (
+        <DashCard><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>No staff accounts yet. People become staff when the owner gives them a role.</p></DashCard>
+      ) : (
+        <Table head={<><Th>Name</Th><Th>Role</Th></>}>
+          {staff.map((s) => (
+            <tr key={s.id}>
+              <Td className="font-semibold">{s.name}</Td>
+              <Td>
+                {isOwner ? (
+                  <select value={s.role} disabled={busy === s.id} onChange={(e) => change(s.id, e.target.value)} className="rounded-[12px] px-3 py-2 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }}>
+                    {ROLE_OPTIONS.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+                  </select>
+                ) : <Chip tone={s.role === "owner" ? "warn" : "mute"}>{ROLE_LABEL[s.role as AppRole] ?? s.role}</Chip>}
+              </Td>
+            </tr>
+          ))}
+        </Table>
+      )}
+      {status && <p className="m-0 text-sm font-semibold" style={{ color: "var(--live)" }}>{status}</p>}
+      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Role changes save to the profiles table. Inviting a new person still needs an email invite from the owner. Personal accounts only.</p>
     </DashPage>
   );
 }

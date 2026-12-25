@@ -67,6 +67,6 @@ export function Table({ head, children }: { head: ReactNode; children: ReactNode
 export function Th({ children, className = "" }: { children?: ReactNode; className?: string }) {
   return <th className={`px-3 py-2.5 text-start font-black ${className}`}>{children}</th>;
 }
-export function Td({ children, className = "", style }: { children?: ReactNode; className?: string; style?: CSSProperties }) {
-  return <td className={`px-3 py-2.5 align-middle ${className}`} style={{ borderTop: "1px solid var(--navy-line)", ...style }}>{children}</td>;
+export function Td({ children, className = "", style, colSpan }: { children?: ReactNode; className?: string; style?: CSSProperties; colSpan?: number }) {
+  return <td colSpan={colSpan} className={`px-3 py-2.5 align-middle ${className}`} style={{ borderTop: "1px solid var(--navy-line)", ...style }}>{children}</td>;
 }

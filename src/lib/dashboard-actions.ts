@@ -51,5 +51,80 @@ export async function deleteArticle(id: string): Promise<Result> {
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
+// ---------------------------------------------------------------------------
+// Tournament settings (owner only; RLS enforces it).
+// ---------------------------------------------------------------------------
+export async function saveTournamentRules(id: string, rules: unknown): Promise<Result> {
+  const { error } = await supabase.from("tournaments").update({ rules }).eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Staff roles (owner only).
+// ---------------------------------------------------------------------------
+export async function setProfileRole(id: string, role: string): Promise<Result> {
+  const { error } = await supabase.from("profiles").update({ role }).eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Teams (organizer).
+// ---------------------------------------------------------------------------
+export async function saveTeam(id: string, patch: { name: string; shortName: string; group: string | null }): Promise<Result> {
+  const { error } = await supabase.from("teams").update({ name: patch.name, short_name: patch.shortName, group_label: patch.group }).eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Discipline: manual suspensions (organizer). Card-based bans are derived
+// automatically; these are overrides the organizer adds or lifts by hand.
+// ---------------------------------------------------------------------------
+export async function addSuspension(tournamentId: string, playerId: string, reason: string, matchesBanned: number): Promise<Result> {
+  const { error } = await supabase.from("suspensions").insert({ tournament_id: tournamentId, player_id: playerId, reason, matches_banned: matchesBanned, manual: true });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+export async function clearSuspension(id: string): Promise<Result> {
+  const { error } = await supabase.from("suspensions").delete().eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Import: bulk add teams + players from parsed CSV rows (organizer). Teams are
+// matched by name (case-insensitive) and created when missing.
+// ---------------------------------------------------------------------------
+export interface RosterRow { team: string; player: string; number: number | null; position: string }
+const POS: Record<string, string> = { goalkeeper: "GK", gk: "GK", keeper: "GK", defender: "DEF", def: "DEF", back: "DEF", midfielder: "MID", mid: "MID", winger: "FWD", forward: "FWD", striker: "FWD", fwd: "FWD" };
+
+export async function importRoster(tournamentId: string, rows: RosterRow[]): Promise<Result & { teams: number; players: number }> {
+  void tournamentId;
+  const { data: existing, error: readErr } = await supabase.from("teams").select("id, name");
+  if (readErr) return { ok: false, error: readErr.message, teams: 0, players: 0 };
+  const byName = new Map((existing ?? []).map((t) => [String(t.name).toLowerCase(), t.id as string]));
+
+  let newTeams = 0, newPlayers = 0;
+  const wantedTeams = [...new Set(rows.map((r) => r.team.trim()).filter(Boolean))];
+  for (const name of wantedTeams) {
+    if (byName.has(name.toLowerCase())) continue;
+    const slug = `${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`;
+    const { data, error } = await supabase.from("teams").insert({ name, short_name: name.slice(0, 12), slug }).select("id").single();
+    if (error) return { ok: false, error: error.message, teams: newTeams, players: newPlayers };
+    byName.set(name.toLowerCase(), data.id); newTeams++;
+  }
+
+  const players = rows.filter((r) => r.player.trim()).map((r) => ({
+    team_id: byName.get(r.team.trim().toLowerCase()) ?? null,
+    display_name: r.player.trim(),
+    slug: `${slugify(r.player)}-${Math.random().toString(36).slice(2, 6)}`,
+    shirt_number: r.number,
+    position: POS[r.position.trim().toLowerCase()] ?? "MID",
+  }));
+  if (players.length) {
+    const { error } = await supabase.from("players").insert(players);
+    if (error) return { ok: false, error: error.message, teams: newTeams, players: newPlayers };
+    newPlayers = players.length;
+  }
+  return { ok: true, teams: newTeams, players: newPlayers };
+}
+
 // re-export so editors can grab the author name
 export { useAuth };
