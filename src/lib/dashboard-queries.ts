@@ -9,6 +9,12 @@ export async function fetchOfficials(): Promise<Official[]> {
   return (data ?? []).map((r) => ({ id: r.id, name: r.display_name ?? "Official" }));
 }
 
+export interface InviteRow { email: string; role: string; teamId: string | null; }
+export async function fetchInvites(): Promise<InviteRow[]> {
+  const { data } = await supabase.from("access_invites").select("email, role, team_id").order("created_at", { ascending: false });
+  return (data ?? []).map((r) => ({ email: r.email, role: r.role, teamId: r.team_id }));
+}
+
 export interface StaffProfile { id: string; name: string; role: string; }
 export async function fetchStaff(): Promise<StaffProfile[]> {
   const { data } = await supabase.from("profiles").select("id, display_name, role").neq("role", "fan").order("role");

@@ -7,6 +7,7 @@ export interface AuthUser {
   email: string | null;
   displayName: string;
   role: AppRole;
+  teamId: string | null; // the captain's team (null for other roles)
 }
 
 interface AuthCtx {
@@ -26,7 +27,7 @@ const Ctx = createContext<AuthCtx>({
 async function loadProfile(id: string, email: string | null): Promise<AuthUser> {
   const { data } = await supabase
     .from("profiles")
-    .select("display_name, role")
+    .select("display_name, role, team_id")
     .eq("id", id)
     .single();
   return {
@@ -34,6 +35,7 @@ async function loadProfile(id: string, email: string | null): Promise<AuthUser> 
     email,
     displayName: data?.display_name ?? email?.split("@")[0] ?? "User",
     role: (data?.role as AppRole) ?? "fan",
+    teamId: (data?.team_id as string | null) ?? null,
   };
 }
 

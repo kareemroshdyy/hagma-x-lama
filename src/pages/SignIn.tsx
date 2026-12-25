@@ -45,6 +45,14 @@ export default function SignIn() {
     // redirect handled by the effect once the session loads
   };
 
+  const resetPw = async () => {
+    if (!email) { setError("Enter your email first, then tap Forgot password."); return; }
+    setError(null); setPending(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + import.meta.env.BASE_URL + "reset-password" });
+    setPending(false);
+    if (error) setError(error.message); else setSent(true);
+  };
+
   const fill = (addr: string) => { setUsePassword(true); setEmail(addr); setPassword("Hagma2027!"); };
 
   return (
@@ -60,7 +68,7 @@ export default function SignIn() {
         {denied && <p className="mt-3 rounded-[14px] px-3 py-2.5 text-xs font-bold" style={{ background: "var(--orange)", color: "var(--ink)" }}>That account doesn&apos;t have access to this area.</p>}
         {error && <p className="mt-3 rounded-[14px] px-3 py-2.5 text-xs font-bold" style={{ background: "var(--live)", color: "var(--text)" }}>{error}</p>}
 
-        {fan && !sent && !usePassword && (
+        {!sent && !usePassword && (
           <>
             <button onClick={google} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold" style={{ background: "var(--text)", color: "var(--ink)" }}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7C21.8 19 23 15.9 23 12.3z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.8H1.8v3C3.7 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.6 14.6a7.2 7.2 0 0 1 0-4.6v-3H1.8a12 12 0 0 0 0 10.6l3.8-3z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.2.6 4.4 1.7l3.3-3.3C17.7 1.2 15.1 0 12 0 7.5 0 3.7 2.7 1.8 6.6l3.8 3C6.5 6.8 9 4.8 12 4.8z"/></svg>
@@ -73,7 +81,7 @@ export default function SignIn() {
         {sent ? (
           <div className="mt-4 rounded-[16px] p-4 text-center" style={{ background: "var(--raised)" }}>
             <div className="text-base font-black">Check your email</div>
-            <p className="mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>We sent a sign-in link to <b style={{ color: "var(--text)" }}>{email}</b>. Open it on this device.</p>
+            <p className="mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>We sent a link to <b style={{ color: "var(--text)" }}>{email}</b>. Open it on this device.</p>
             <button onClick={() => setSent(false)} className="mt-3 text-sm font-bold" style={{ color: "var(--orange)" }}>Use a different email</button>
           </div>
         ) : usePassword ? (
@@ -81,7 +89,10 @@ export default function SignIn() {
             <Field label="Email address"><input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={input} style={inputStyle} placeholder="you@hagmalama.app" /></Field>
             <Field label="Password"><input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={input} style={inputStyle} placeholder="••••••••" /></Field>
             <button type="submit" disabled={pending} className={btn} style={btnStyle}>{pending ? "Signing in…" : "Sign in"}</button>
-            <button type="button" onClick={() => setUsePassword(false)} className="text-sm font-bold" style={{ color: "var(--muted-on-navy)" }}>Use a sign-in link instead</button>
+            <div className="flex items-center justify-between">
+              <button type="button" onClick={() => setUsePassword(false)} className="text-sm font-bold" style={{ color: "var(--muted-on-navy)" }}>Use a sign-in link instead</button>
+              <button type="button" onClick={resetPw} className="text-sm font-bold" style={{ color: "var(--orange)" }}>Forgot password?</button>
+            </div>
           </form>
         ) : (
           <form onSubmit={sendLink} className="mt-4 flex flex-col gap-3">

@@ -101,6 +101,18 @@ export async function setProfileRole(id: string, role: string): Promise<Result> 
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
+// Email allowlist: who becomes what on first sign-in (owner only).
+export async function addInvite(email: string, role: string, teamId: string | null): Promise<Result> {
+  const clean = email.trim().toLowerCase();
+  if (!clean) return { ok: false, error: "Enter an email." };
+  const { error } = await supabase.from("access_invites").upsert({ email: clean, role, team_id: teamId }, { onConflict: "email" });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+export async function removeInvite(email: string): Promise<Result> {
+  const { error } = await supabase.from("access_invites").delete().eq("email", email);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
 // ---------------------------------------------------------------------------
 // Teams (organizer).
 // ---------------------------------------------------------------------------

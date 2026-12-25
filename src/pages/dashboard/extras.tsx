@@ -9,8 +9,8 @@ import { byKickoff } from "@/lib/views";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, type AppRole } from "@/lib/roles";
 import type { TournamentRules } from "@/lib/types";
-import { saveTournamentRules, setProfileRole, importRoster, type RosterRow, setRegistrationStatus, saveSponsor, clearSponsor, sendAlert, deleteAlert, shiftSchedule } from "@/lib/dashboard-actions";
-import { fetchStaff, type StaffProfile, fetchRegistrations, type RegistrationRow, fetchSponsors, type SponsorRow, fetchAlerts, type AlertRow } from "@/lib/dashboard-queries";
+import { saveTournamentRules, setProfileRole, importRoster, type RosterRow, setRegistrationStatus, saveSponsor, clearSponsor, sendAlert, deleteAlert, shiftSchedule, addInvite, removeInvite } from "@/lib/dashboard-actions";
+import { fetchStaff, type StaffProfile, fetchRegistrations, type RegistrationRow, fetchSponsors, type SponsorRow, fetchAlerts, type AlertRow, fetchInvites, type InviteRow } from "@/lib/dashboard-queries";
 import { ImageUpload } from "@/components/site/ImageUpload";
 import { DashPage, DashCard, Table, Th, Td, Chip, PrimaryBtn, GhostBtn, Banner } from "./dash";
 
@@ -385,28 +385,80 @@ export function DashReports() {
   );
 }
 
-/* ---------- Accounts: staff (owner changes roles via profiles) ---------- */
+/* ---------- Accounts: invite by email (allowlist) + change roles ---------- */
 const ROLE_OPTIONS: AppRole[] = ["match_official", "stats_tracker", "news_editor", "organizer", "owner"];
+const INVITE_ROLES: AppRole[] = ["captain", "match_official", "stats_tracker", "news_editor", "organizer", "owner"];
+const selectCls = "rounded-[12px] px-3 py-2 text-sm";
+const selectStyle = { background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" } as const;
+
 export function DashAccounts() {
+  const { dataset: d } = useData();
   const { user } = useAuth();
   const isOwner = user?.role === "owner";
   const [staff, setStaff] = useState<StaffProfile[] | null>(null);
+  const [invites, setInvites] = useState<InviteRow[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  useEffect(() => { fetchStaff().then(setStaff); }, []);
-  const change = async (id: string, role: string) => {
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<AppRole>("captain");
+  const [teamId, setTeamId] = useState("");
+  useEffect(() => { fetchStaff().then(setStaff); fetchInvites().then(setInvites); }, []);
+
+  const change = async (id: string, newRole: string) => {
     setBusy(id); setStatus(null);
-    const res = await setProfileRole(id, role);
+    const res = await setProfileRole(id, newRole);
     setBusy(null);
-    if (res.ok) setStaff((s) => s?.map((p) => (p.id === id ? { ...p, role } : p)) ?? s);
+    if (res.ok) setStaff((s) => s?.map((p) => (p.id === id ? { ...p, role: newRole } : p)) ?? s);
     else setStatus(res.error ?? "Could not change the role.");
   };
+  const invite = async () => {
+    setBusy("invite"); setStatus(null);
+    const res = await addInvite(email, role, role === "captain" ? (teamId || null) : null);
+    setBusy(null);
+    if (res.ok) { setEmail(""); setStatus("Invite added — they get the role when they first sign in."); fetchInvites().then(setInvites); }
+    else setStatus(res.error ?? "Could not add the invite.");
+  };
+  const unInvite = async (em: string) => { const res = await removeInvite(em); if (res.ok) setInvites((i) => i?.filter((x) => x.email !== em) ?? i); };
+  const teamName = (id: string | null) => d?.teams.find((t) => t.id === id)?.name ?? "";
+
   if (!staff) return <PageLoader />;
   return (
-    <DashPage title="Accounts" subtitle="Organizers and match officials." actions={<PrimaryBtn disabled>Invite staff</PrimaryBtn>}>
-      {!isOwner && <Banner>Only the owner can change roles — you can review the staff here.</Banner>}
+    <DashPage title="Accounts" subtitle="Invite staff and captains by email, and change roles.">
+      {!isOwner && <Banner>Only the owner can manage access — you can review it here.</Banner>}
+
+      {isOwner && (
+        <DashCard>
+          <h2 className="m-0 text-base font-black">Invite by email</h2>
+          <p className="m-0 mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>Add an email and role; that person gets the role automatically the first time they sign in with it. Captains are linked to a team.</p>
+          <div className="mt-3 flex flex-wrap items-end gap-2">
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@email.com" className="rounded-[12px] px-3 py-2 text-sm" style={{ ...selectStyle, flex: "1 1 200px" }} />
+            <select value={role} onChange={(e) => setRole(e.target.value as AppRole)} className={selectCls} style={selectStyle}>
+              {INVITE_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+            </select>
+            {role === "captain" && (
+              <select value={teamId} onChange={(e) => setTeamId(e.target.value)} className={selectCls} style={selectStyle}>
+                <option value="">Choose team…</option>
+                {d?.teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            )}
+            <PrimaryBtn onClick={invite} disabled={busy === "invite" || !email.trim() || (role === "captain" && !teamId)}>{busy === "invite" ? "Adding…" : "Add invite"}</PrimaryBtn>
+          </div>
+          {invites && invites.length > 0 && (
+            <div className="mt-3">
+              {invites.map((iv) => (
+                <div key={iv.email} className="flex items-center gap-2 py-2" style={{ borderTop: "1px solid var(--navy-line)" }}>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{iv.email}</span>
+                  <Chip tone="mute">{ROLE_LABEL[iv.role as AppRole] ?? iv.role}{iv.teamId ? ` · ${teamName(iv.teamId)}` : ""}</Chip>
+                  <GhostBtn danger onClick={() => unInvite(iv.email)}>Remove</GhostBtn>
+                </div>
+              ))}
+            </div>
+          )}
+        </DashCard>
+      )}
+
       {staff.length === 0 ? (
-        <DashCard><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>No staff accounts yet. People become staff when the owner gives them a role.</p></DashCard>
+        <DashCard><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>No staff accounts yet. People become staff when they sign in with an invited email, or when the owner gives them a role.</p></DashCard>
       ) : (
         <Table head={<><Th>Name</Th><Th>Role</Th></>}>
           {staff.map((s) => (
@@ -414,7 +466,7 @@ export function DashAccounts() {
               <Td className="font-semibold">{s.name}</Td>
               <Td>
                 {isOwner ? (
-                  <select value={s.role} disabled={busy === s.id} onChange={(e) => change(s.id, e.target.value)} className="rounded-[12px] px-3 py-2 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }}>
+                  <select value={s.role} disabled={busy === s.id} onChange={(e) => change(s.id, e.target.value)} className={selectCls} style={selectStyle}>
                     {ROLE_OPTIONS.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                   </select>
                 ) : <Chip tone={s.role === "owner" ? "warn" : "mute"}>{ROLE_LABEL[s.role as AppRole] ?? s.role}</Chip>}
@@ -423,8 +475,8 @@ export function DashAccounts() {
           ))}
         </Table>
       )}
-      {status && <p className="m-0 text-sm font-semibold" style={{ color: "var(--live)" }}>{status}</p>}
-      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Role changes save to the profiles table. Inviting a new person still needs an email invite from the owner. Personal accounts only.</p>
+      {status && <p className="m-0 text-sm font-semibold" style={{ color: status.startsWith("Invite") ? "#5fbf6a" : "var(--live)" }}>{status}</p>}
+      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Allowlist invites and role changes save to Supabase. Personal accounts only.</p>
     </DashPage>
   );
 }

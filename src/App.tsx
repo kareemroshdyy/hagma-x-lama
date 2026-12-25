@@ -1,6 +1,9 @@
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth";
 import { RequireRole } from "@/components/RequireRole";
+import { ScrollToTop } from "@/components/ScrollToTop";
+import ResetPassword from "@/pages/ResetPassword";
+import CaptainSquad from "@/pages/captain/CaptainSquad";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import Home from "@/pages/Home";
 import Matches from "@/pages/Matches";
@@ -57,6 +60,7 @@ import { DashSchedule, DashRegistrations, DashSquad, DashDraw, DashImport, DashS
 export default function App() {
   return (
     <AuthProvider>
+      <ScrollToTop />
       <Routes>
         <Route element={<SiteLayout />}>
           <Route path="/" element={<Home />} />
@@ -101,6 +105,16 @@ export default function App() {
 
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/join" element={<SignIn />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+
+        <Route
+          path="/captain"
+          element={
+            <RequireRole roles={["captain", "organizer", "owner"]}>
+              <CaptainSquad />
+            </RequireRole>
+          }
+        />
 
         <Route
           path="/console"
