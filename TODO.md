@@ -22,9 +22,11 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
 
 1. ~~**Champion / Home-after-the-final** page~~ ✅ done (`/champion`; shows on
    Home when the final is decided). Photos + best-predictor pending fan data.
-2. **Bespoke laptop layouts** for the pages that currently only widen: News,
-   Article, Play, Bracket, Account, legal, and special/insight screens
-   (match `Lap*` designs).
+2. ~~**Bespoke laptop layouts**~~ ✅ largely done — News (flat lead + card grid),
+   Matches (2-col with scorers/news sidebar), Bracket (horizontal tree), Play
+   (2-up predictions); `WebPage` gained a `wide` option. Match page got the full
+   3-column layout + pitch lineup + cloth header. Still thin on laptop:
+   Article, Account, legal (they just widen) and the insight screens (#10).
 3. ~~**Web-app interface** (installed PWA)~~ ✅ done — standalone (or `?app=1`)
    shell: bottom bar (Matches/Table/My team/Play/Alerts), first-open team
    picker, My team screen, Alerts (toggles + tonight feed). Chosen team +
