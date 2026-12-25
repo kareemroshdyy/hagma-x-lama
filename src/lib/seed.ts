@@ -407,13 +407,14 @@ export function buildSeed(now: number = Date.now()): SeedData {
   const koAt = (dayOffset: number, hour: number) => new Date(now + dayOffset * DAY).setHours(hour, 0, 0, 0);
   const lastGroupNight = GROUP_ROUNDS * 2 - 1;                 // night 7
   const groupEnd = lastGroupNight - TODAY_NIGHT;               // days from now to the last group night
-  const r16Day = groupEnd + REST_DAYS + 1;                     // Round of 16 after the rest
-  const qfSfDay = r16Day + 3;                                  // Quarter-finals + Semi-finals, same day
+  const r16Day = groupEnd + REST_DAYS + 1;                     // Round of 16 (all in one day) after the rest
+  const qfSfDay = r16Day + 2;                                  // Quarter-finals + Semi-finals, same day
   const finalDay = qfSfDay + 2;                                // Final + Third place, same day
 
   // Round of 16: 1st of group A plays 8th of group B, 2nd plays 7th, … 8th plays 1st.
+  // All eight ties are played on the same day, across the two pitches.
   const r16Pairs: [string, string][] = qA.map((id, i) => [id, qB[7 - i]]);
-  r16Pairs.forEach(([h, a], i) => matches.push(makeKo("r16", `Round of 16 · ${i + 1}`, h, a, koAt(i < 4 ? r16Day : r16Day + 1, 18 + (i % 4)), pitches[i % 2])));
+  r16Pairs.forEach(([h, a], i) => matches.push(makeKo("r16", `Round of 16 · ${i + 1}`, h, a, koAt(r16Day, 17 + Math.floor(i / 2)), pitches[i % 2])));
 
   // Later rounds fill with the top seed as a provisional team; the UI shows
   // "Winner" until each tie is played.
