@@ -4,6 +4,7 @@ import { RequireRole } from "@/components/RequireRole";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import ResetPassword from "@/pages/ResetPassword";
 import CaptainSquad from "@/pages/captain/CaptainSquad";
+import Register from "@/pages/Register";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import Home from "@/pages/Home";
 import Matches from "@/pages/Matches";
@@ -100,6 +101,7 @@ export default function App() {
           <Route path="/history" element={<History />} />
           <Route path="/compare" element={<Compare />} />
           <Route path="/captains" element={<CaptainForm />} />
+          <Route path="/register" element={<Register />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 

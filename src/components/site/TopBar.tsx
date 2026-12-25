@@ -11,6 +11,7 @@ const NAV = [
   { to: "/stats", label: "Stats" },
   { to: "/news", label: "News" },
   { to: "/play", label: "Play" },
+  { to: "/register", label: "Register" },
 ];
 
 const MENU = [
@@ -22,6 +23,7 @@ const MENU = [
   { to: "/news", label: "News" },
   { to: "/play", label: "Fan games" },
   { to: "/awards", label: "Awards" },
+  { to: "/register", label: "Register your team" },
 ];
 
 export function TopBar({ app = false }: { app?: boolean }) {

@@ -1,0 +1,280 @@
+/* Hagma x Lama team registration.
+   Everything is built like the logo: an orange block, a thick navy outline, stepped corners,
+   brick and cream inside, on a Ramadan night with string lights. */
+
+.hxl-reg {
+  --night: var(--ground, #04202f);
+  --navy: #063e5e; /* the outline of the logo */
+  --orange-c: var(--orange, #f59c24);
+  --brick: #a81f27;
+  --cream-c: var(--cream, #f5edaa);
+  --white: #fffef2;
+  --ink-c: #0c2636;
+  --mustard-c: var(--mustard, #edce51);
+  --muted-c: var(--muted, #a9c6d8);
+
+  container-type: inline-size;
+  overflow-x: clip;
+  background: var(--night);
+  color: var(--white);
+  font: 400 16px/1.5 "Poppins", "Alexandria", sans-serif;
+}
+.hxl-reg:dir(rtl), .hxl-reg [lang="ar"] { font-family: "Alexandria", "Poppins", sans-serif; }
+.hxl-reg *, .hxl-reg *::before, .hxl-reg *::after { box-sizing: border-box; }
+.hxl-reg :where(h1, h2, h3, p, ol, fieldset, legend) { margin: 0; padding: 0; border: 0; min-width: 0; }
+.hxl-reg :where(ol) { list-style: none; }
+.hxl-reg :is(input, button) { font: inherit; color: inherit; border-radius: 0; }
+.hxl-reg :where(button) { background: none; border: 0; padding: 0; cursor: pointer; }
+.hxl-reg :is(input, button, a):focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+.hxl-reg h2 { font-size: 30px; line-height: 1.3; font-weight: 900; }
+
+/* The stepped block. --edge is the outline, --fill the inside. */
+.hxl-title-block, .hxl-slots > li, .hxl-send-button, .hxl-back-page {
+  --s: 12px;
+  --b: 7px;
+  position: relative;
+  isolation: isolate;
+}
+.hxl-title-block::before, .hxl-title-block::after,
+.hxl-slots > li::before, .hxl-slots > li::after,
+.hxl-send-button::before, .hxl-send-button::after,
+.hxl-back-page::before, .hxl-back-page::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--edge, var(--navy));
+  clip-path: polygon(
+    calc(var(--s) * 3) 0, 100% 0,
+    100% calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s)) 100%,
+    calc(var(--s) * 2) 100%, calc(var(--s) * 2) calc(100% - var(--s)), 0 calc(100% - var(--s)),
+    0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 3) var(--s)
+  );
+}
+.hxl-title-block::after, .hxl-slots > li::after, .hxl-send-button::after, .hxl-back-page::after { inset: var(--b); background: var(--fill, var(--orange-c)); }
+
+/* ---------- Night, lights and the pattern ---------- */
+.hxl-cover {
+  position: relative;
+  padding: 86px 12px 30px;
+  background: url("/footer/lights.svg") top center / 265px 60px repeat-x, linear-gradient(#0a3247 0 0) top / 100% 64px no-repeat, url("/footer/pattern.svg") center / 150px 150px, #0a3247;
+}
+.hxl-title-block { --s: 16px; --b: 9px; --edge: var(--night); --fill: var(--orange-c); padding: 38px 34px 40px; color: var(--ink-c); }
+.hxl-cover h1 { font-size: 40px; line-height: 1.05; font-weight: 900; letter-spacing: -0.02em; color: var(--brick); text-wrap: balance; }
+.hxl-reg:dir(rtl) h1 { line-height: 1.35; letter-spacing: 0; }
+.hxl-cover p { margin-top: 10px; font-size: 16px; font-weight: 600; }
+.hxl-cover > img { display: none; }
+.hxl-album { max-width: 1320px; margin-inline: auto; padding: 28px 12px 56px; }
+
+/* ---------- Fields ---------- */
+.hxl-field label, .hxl-reg legend { display: block; margin-bottom: 3px; font-size: 13px; line-height: 20px; font-weight: 700; }
+.hxl-reg:dir(rtl) :is(.hxl-field label, legend) { line-height: 24px; }
+.hxl-field input {
+  display: block;
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-c);
+  background: var(--cream-c);
+  border: 3px solid var(--cream-c);
+}
+.hxl-field input:focus { outline: 0; background: var(--white); border-color: var(--ink-c); }
+.hxl-field input[aria-invalid="true"] { border-color: var(--brick); }
+.hxl-error { width: fit-content; margin-top: 4px; padding: 3px 6px; background: var(--brick); color: var(--white); font-size: 13px; line-height: 18px; font-weight: 700; }
+.hxl-error--big { margin-top: 14px; padding: 10px 14px; font-size: 16px; line-height: 24px; }
+
+.hxl-team { display: grid; gap: 16px; }
+.hxl-team label { font-size: 15px; }
+.hxl-team input { height: 64px; padding-inline: 18px; font-size: 28px; font-weight: 900; }
+.hxl-team input:focus { border-color: var(--orange-c); }
+.hxl-team input::selection { background: var(--orange-c); }
+
+/* ---------- The squad ---------- */
+.hxl-squad-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 38px 0 12px; }
+.hxl-squad-title span { font-weight: 700; color: var(--mustard-c); }
+.hxl-slots { display: grid; gap: 14px; }
+.hxl-slots > li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 10px 14px;
+  align-content: start;
+  padding: 20px 24px 28px;
+  color: var(--ink-c);
+}
+.hxl-slot-title { grid-column: 1 / -1; min-height: 32px; padding-inline-start: 16px; display: flex; align-items: center; justify-content: space-between; }
+.hxl-slot-title h3 { font-size: 18px; line-height: 1.4; font-weight: 900; }
+.hxl-slot-title button { min-height: 32px; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+.hxl-photo { min-width: 0; }
+.hxl-sticker { position: relative; display: block; aspect-ratio: 4 / 5; background: var(--brick); color: var(--cream-c); cursor: pointer; }
+.hxl-sticker > svg { display: block; width: 100%; height: 100%; }
+.hxl-sticker > input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.hxl-sticker > span { position: absolute; inset-inline: 0; bottom: 0; padding: 7px 4px; background: var(--navy); color: var(--white); font-size: 14px; line-height: 20px; font-weight: 700; text-align: center; }
+.hxl-sticker:hover > span { background: var(--ink-c); }
+.hxl-sticker:focus-within { outline: 3px solid var(--ink-c); outline-offset: 2px; }
+.hxl-sticker.is-wrong { outline: 3px solid var(--brick); outline-offset: 2px; }
+.hxl-sticker > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hxl-sticker.is-stuck { background: var(--navy); }
+.hxl-sticker.is-stuck > span { inset-inline: auto 0; padding: 3px 9px; font-size: 13px; }
+
+.hxl-names { display: grid; gap: 6px; align-content: start; }
+.hxl-role { grid-column: 1 / -1; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
+.hxl-role .hxl-field input { padding: 0; font-size: 22px; font-weight: 900; text-align: center; }
+.hxl-positions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; height: 46px; }
+.hxl-positions label { position: relative; margin: 0; }
+.hxl-positions input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.hxl-positions span { display: grid; place-items: center; height: 46px; background: var(--cream-c); font-size: 13px; font-weight: 700; }
+.hxl-positions label:hover span { background: var(--white); }
+.hxl-positions input:checked + span { background: var(--navy); color: var(--white); }
+.hxl-positions input:focus-visible + span { outline: 3px solid var(--ink-c); outline-offset: 2px; }
+fieldset.is-wrong .hxl-positions span { box-shadow: inset 0 0 0 3px var(--brick); }
+
+/* Places 7 and 8 are only an outline until someone takes them. */
+.hxl-slots > .hxl-empty { --edge: var(--navy); --fill: var(--night); display: block; padding: 14px 24px; color: var(--white); }
+.hxl-empty button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; text-align: start; }
+.hxl-empty b { min-width: 36px; font-size: 40px; line-height: 1; font-weight: 900; color: var(--orange-c); }
+.hxl-empty span { font-size: 17px; font-weight: 700; }
+.hxl-empty small { font-size: 14px; color: var(--muted-c); }
+.hxl-slots > .hxl-empty:hover { --edge: var(--orange-c); }
+
+/* ---------- Last part ---------- */
+.hxl-back-page { --edge: var(--navy); --fill: #0a3247; --s: 16px; display: grid; gap: 28px; margin-top: 30px; padding: 34px 26px 40px; }
+.hxl-contact-fields { display: grid; gap: 14px; margin-top: 12px; }
+.hxl-back-page .hxl-field input:focus { border-color: var(--orange-c); }
+.hxl-consent { display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; font-weight: 600; cursor: pointer; }
+.hxl-consent input { flex: none; appearance: none; width: 30px; height: 30px; margin: 0; background: var(--cream-c); border: 3px solid var(--cream-c); }
+.hxl-consent input:checked { background: var(--orange-c) url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12.500l5.500 5.500L20 7" fill="none" stroke="%230c2636" stroke-width="4"/></svg>') center / 100%; border-color: var(--orange-c); }
+.hxl-consent input[aria-invalid="true"] { border-color: var(--brick); }
+.hxl-back-page a, .hxl-back-page p button { display: inline-block; min-height: 32px; font-weight: 700; color: var(--mustard-c); text-underline-offset: 4px; }
+.hxl-back-page p button { text-decoration: underline; margin-inline-end: 12px; }
+.hxl-back-page a { margin-top: 12px; }
+.hxl-back-page section > p:not(.hxl-error) { margin-top: 12px; color: var(--muted-c); }
+
+.hxl-send-button {
+  --edge: var(--ink-c);
+  --fill: var(--brick);
+  --s: 11px;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 86px;
+  padding: 14px 40px;
+  color: var(--cream-c);
+  font-size: 25px;
+  font-weight: 900;
+  text-decoration: none;
+}
+.hxl-reg button.hxl-send-button { font-size: 25px; font-weight: 900; color: var(--cream-c); }
+.hxl-send-button:hover { --fill: #c42a33; }
+.hxl-send-button:focus-visible { --edge: var(--white); outline: 0 !important; }
+.hxl-send-button:disabled { --fill: var(--navy); cursor: wait; }
+
+/* ---------- Sent: the team on the pitch ---------- */
+.hxl-reference b { display: block; width: fit-content; font-size: 32px; line-height: 1.2; font-weight: 900; color: var(--ink-c); }
+.hxl-album--sent { max-width: none; background: repeating-linear-gradient(90deg, #0b4a33 0 128px, #0d5239 128px 256px); border-top: 5px solid var(--white); }
+.hxl-album--sent > * { max-width: 1240px; margin-inline: auto; }
+.hxl-team-title { margin-bottom: 18px; font-size: 40px !important; line-height: 1.2 !important; overflow-wrap: anywhere; color: var(--cream-c); }
+.hxl-slots--done { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 30px; }
+.hxl-slots--done > li { --s: 9px; --b: 5px; display: block; padding: 18px 16px 20px; }
+.hxl-slots--done .hxl-sticker { cursor: default; margin-bottom: 10px; }
+.hxl-shirt-number { position: absolute; bottom: 0; inset-inline-start: 0; min-width: 42px; padding: 2px 8px; background: var(--cream-c); color: var(--brick); font-size: 24px; line-height: 34px; font-weight: 900; text-align: center; }
+.hxl-slots--done h3 { font-size: 17px; line-height: 1.3; font-weight: 900; }
+.hxl-slots--done strong { display: inline-block; margin-inline-start: 6px; padding: 0 7px; background: var(--brick); color: var(--white); font-size: 13px; }
+
+/* ---------- Phone ---------- */
+.hxl-strip { display: none; }
+@container (max-width: 619.98px) {
+  .hxl-cover { padding: 62px 12px 26px; }
+  .hxl-cover > img { display: block; position: relative; z-index: 1; width: 176px; height: auto; margin: 0 auto -34px; }
+  .hxl-cover { display: flex; flex-direction: column; }
+  .hxl-cover > img { order: -1; }
+  .hxl-title-block { padding: 56px 30px 38px; text-align: center; }
+  .hxl-reference b { margin-inline: auto; }
+  .hxl-album { padding-top: 24px; }
+  .hxl-slots > li { scroll-margin-top: 12px; }
+  .hxl-slots:not(.hxl-slots--done) > li { padding: 20px 22px 28px; grid-template-columns: 116px minmax(0, 1fr); }
+  .hxl-field input, .hxl-positions, .hxl-positions span { height: 50px; }
+  .hxl-team input { height: 64px; }
+  .hxl-slot-title button { min-height: 44px; margin-block: -6px; padding-inline-start: 12px; }
+  .hxl-positions span { font-size: 14px; }
+  .hxl-reg:dir(rtl) .hxl-positions span { font-size: 13px; }
+  .hxl-back-page { padding: 34px 28px 42px; }
+  .hxl-back-page a { min-height: 44px; line-height: 44px; }
+  .hxl-back-page p button { display: inline; min-height: 0; padding-block: 12px; }
+
+  /* Always in reach of the thumb: who is finished, and what is next. */
+  .hxl-strip {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin: 18px -12px 0;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--orange-c);
+    border-top: 7px solid var(--navy);
+    /* Comes back a moment later, so it never lands under a finger that is tapping something else. */
+    transition: visibility 0s 0.4s;
+  }
+  .hxl-strip ol { flex: 1; display: flex; gap: 3px; min-width: 0; }
+  .hxl-strip li { flex: 1; min-width: 0; max-width: 46px; }
+  .hxl-strip li button { position: relative; display: grid; place-items: center; width: 100%; height: 48px; overflow: hidden; background: var(--cream-c); color: var(--ink-c); font-size: 17px; font-weight: 900; }
+  .hxl-strip li button.is-wrong { background: var(--brick); color: var(--white); }
+  .hxl-strip li button.is-done { background: var(--navy); color: var(--white); }
+  .hxl-strip li img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hxl-strip li button:not(.is-done) img { opacity: 0.45; }
+  .hxl-strip li button.is-wrong img { opacity: 0.35; }
+  .hxl-strip li button.is-done::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: var(--mustard-c); }
+  .hxl-reg button.hxl-strip-next { flex: none; min-width: 78px; padding: 0 12px; background: var(--brick); color: var(--cream-c); font-size: 17px; font-weight: 900; }
+  .hxl-strip button:focus-visible { outline-color: var(--ink-c); outline-offset: -3px; }
+  /* Make room while the phone keyboard is open. */
+  .hxl-squad-part:has(.hxl-field input:focus) .hxl-strip { visibility: hidden; transition-delay: 0s; }
+}
+
+@container (max-width: 350px) {
+  .hxl-slots:not(.hxl-slots--done) > li { padding-inline: 16px; }
+  .hxl-role { grid-template-columns: 46px minmax(0, 1fr); gap: 8px; }
+  .hxl-positions { gap: 2px; }
+  .hxl-reg:dir(rtl) .hxl-positions span { font-size: 12px; }
+  .hxl-send-button { padding-inline: 24px; }
+  .hxl-reg button.hxl-send-button { font-size: 21px; }
+}
+
+@container (min-width: 620px) {
+  .hxl-cover { padding: 100px 28px 44px; }
+  .hxl-title-block { padding: 50px 54px 54px; max-width: 760px; }
+  .hxl-cover h1 { font-size: 64px; }
+  .hxl-cover p { font-size: 18px; }
+  .hxl-album { padding: 36px 28px 72px; }
+  .hxl-team { grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+  .hxl-team > .hxl-error { grid-column: 1 / -1; }
+  .hxl-slots { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .hxl-contact-fields { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .hxl-slots--done { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .hxl-send-button { width: auto; min-width: 340px; }
+}
+@container (min-width: 1080px) {
+  .hxl-cover { padding: 100px max(40px, calc((100cqw - 1240px) / 2)) 50px; display: flex; justify-content: space-between; align-items: center; gap: 60px; }
+  .hxl-title-block { --s: 22px; --b: 12px; padding: 62px 70px 66px; max-width: 800px; }
+  .hxl-cover h1 { font-size: 76px; }
+  .hxl-cover > img { display: block; width: 370px; height: auto; }
+  .hxl-album { padding: 44px 40px 90px; }
+  .hxl-team input { height: 76px; font-size: 36px; }
+  .hxl-reg h2, .hxl-squad-title h2 { font-size: 38px; }
+  .hxl-squad-title { margin: 48px 0 16px; }
+  .hxl-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .hxl-slots:not(.hxl-slots--done) > li { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 26px 34px; }
+  .hxl-reg:dir(rtl) .hxl-positions span { font-size: 12px; }
+  .hxl-sticker > span { font-size: 15px; padding: 9px 4px; }
+  .hxl-role { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; }
+  .hxl-reg:dir(rtl) .hxl-role { grid-template-columns: 42px minmax(0, 1fr); gap: 8px; }
+  .hxl-reg:dir(rtl) .hxl-positions { gap: 2px; grid-template-columns: 1fr 1fr 1fr 1fr 1.2fr; }
+  .hxl-slots > .hxl-empty button { flex-direction: column; justify-content: center; gap: 4px; height: 100%; min-height: 420px; text-align: center; }
+  .hxl-empty b { font-size: 130px; }
+  .hxl-album--sent > .hxl-send-button { margin-inline: auto; width: 340px; }
+  .hxl-back-page { grid-template-columns: 1fr 400px; gap: 70px; padding: 48px 56px 56px; }
+  .hxl-back-page .hxl-send-button { width: 100%; }
+}
