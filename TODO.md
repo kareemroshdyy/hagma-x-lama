@@ -75,8 +75,12 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
    Degrades gracefully with no session / no Supabase. Later: the design's extra
    games (fantasy, bracket challenge, leagues, badges), POTM 30-min window,
    realtime leaderboard, fan-games i18n polish.
-9. **Realtime live updates**: goal/card/correction on open pages within 5s with
-   no refresh (Supabase realtime subscriptions on public pages).
+9. ~~**Realtime live updates**~~ ✅ done (needs migration `0004_realtime.sql` +
+   Supabase configured). DataProvider subscribes to `matches`, `match_events`
+   and `articles` and does a debounced, quiet re-fetch (~0.8s) on any change, so
+   every public page (Home, Match, Table, Stats, Bracket…) updates with no
+   refresh. Exposes a `live` flag. No-op in seed mode. Later: targeted
+   per-match subscriptions, realtime in the console/dashboard and leaderboard.
 10. **Insight screens**: match facts ("unbeaten in 4" etc.), goal timing, goal
     involvement, Awards race, What-teams-need/Scenarios (route the built page),
     Insights, Compare, Team of the round, How-ratings-work, player ratings on
