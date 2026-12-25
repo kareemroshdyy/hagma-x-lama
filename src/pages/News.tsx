@@ -30,7 +30,7 @@ export default function News() {
         {cats.map((c) => (
           <button key={c} onClick={() => setCat(c)} className="rounded-full px-3.5 py-1.5 text-xs font-bold capitalize"
             style={{ background: cat === c ? "var(--orange)" : "var(--raised)", color: cat === c ? "var(--ink)" : "var(--muted-on-navy)" }}>
-            {c === "all" ? t("All") : c}
+            {c === "all" ? t("All") : t(c)}
           </button>
         ))}
       </div>
@@ -60,7 +60,7 @@ function ArticleCard({ a, lead }: { a: Article; lead?: boolean }) {
         <div className="flex-1 p-4 lg:p-5">
           <div className="flex items-center gap-2 text-[11px] font-bold" style={{ color: "var(--muted-on-navy)" }}>
             {a.pinned && <span className="rounded px-1.5 py-0.5" style={{ background: "var(--orange)", color: "var(--ink)" }}>{t("Pinned")}</span>}
-            <span className="uppercase tracking-wide">{a.category}</span>
+            <span className="uppercase tracking-wide">{t(a.category)}</span>
             <span>· {relativeTime(a.publishTime)}</span>
           </div>
           <h2 className="mt-1.5 font-black leading-snug" style={{ fontSize: lead ? 26 : 18 }}>{a.title}</h2>

@@ -619,8 +619,10 @@ function VerticalPitchLines() {
 }
 const ORD = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
 function TeamLineHead({ d, team, end }: { d: Dataset; team: Team; end?: boolean }) {
+  const { t, lang } = useLang();
   const rank = team.group ? standings(team.group, d.teams, d.matches, d.events, d.tournament.rules).find((r) => r.teamId === team.id)?.rank : undefined;
-  const sub = `2-2-1${rank ? `, ${ORD[rank] ?? `#${rank}`} in group` : ""}`;
+  const ord = rank ? t(ORD[rank] ?? `#${rank}`) : "";
+  const sub = rank ? `2-2-1${lang === "ar" ? "، " : ", "}${ord} ${t("in group")}` : "2-2-1";
   return (
     <div className={`flex items-center gap-2.5 font-bold ${end ? "flex-row-reverse text-end" : ""}`}>
       <Kit team={team} size={30} />
