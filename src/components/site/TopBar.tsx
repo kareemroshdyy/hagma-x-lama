@@ -23,7 +23,7 @@ export function TopBar({ app = false }: { app?: boolean }) {
       <header className="sticky top-0 z-40" style={{ background: "var(--orange)" }}>
         <div className="mx-auto flex items-center" style={{ maxWidth: 1280, padding: "6px 8px 6px 14px" }}>
           <Link to="/" aria-label="Hagma x Lama home" className="me-auto flex lg:me-6">
-            <img src={asset("brand/logos/block.svg")} alt="Hagma x Lama" style={{ height: 48, width: "auto", display: "block" }} />
+            <img src={asset("brand/logos/main-logo.webp")} alt="Hagma x Lama" style={{ height: 56, width: "auto", display: "block" }} />
           </Link>
 
           {/* Desktop nav */}
