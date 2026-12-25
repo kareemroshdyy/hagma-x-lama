@@ -11,6 +11,13 @@ function loadSponsors(): Promise<SponsorRow[]> {
   return inflight;
 }
 
+/** The main sponsor row, loaded once and shared. */
+export function useMainSponsor(): SponsorRow | null {
+  const [sponsors, setSponsors] = useState<SponsorRow[] | null>(cache);
+  useEffect(() => { loadSponsors().then(setSponsors); }, []);
+  return sponsors?.find((x) => x.slot === "Main sponsor") ?? null;
+}
+
 /** The main sponsor's logo where one is set, otherwise the dashed placeholder. */
 export function MainSponsor({ minHeight = 96, slot = "Main sponsor" }: { minHeight?: number; slot?: string }) {
   const { t } = useLang();
