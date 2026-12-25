@@ -330,6 +330,9 @@ html[dir="rtl"] .u-label { text-transform: none; letter-spacing: 0 !important; }
 html[data-theme="light"] .logo-dark { display: none; }
 html[data-theme="light"] .logo-light { display: inline-block; }
 
+/* Hide every scrollbar app-wide (scrolling still works). */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .pb-nav { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
