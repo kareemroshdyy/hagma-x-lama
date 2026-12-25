@@ -174,37 +174,124 @@ function Badge({ children, live }: { children: React.ReactNode; live?: boolean }
 }
 
 /* ---- Facts ---- */
+const HALF_MINUTES = 25; // six-a-side: two 25-minute halves
+
+const GoalMark = (
+  <svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Goal" style={{ flex: "none", display: "block" }}>
+    <circle cx="12" cy="12" r="10.5" fill="#fffef2" stroke="#1c3447" strokeWidth="2" />
+    <path d="M12 7l4.7 3.4-1.8 5.6H9.1l-1.8-5.6z" fill="#1c3447" />
+    <path d="M12 7V2.5M16.7 10.4l4.4-1.4M14.9 16l2.7 3.7M9.1 16l-2.7 3.7M7.3 10.4L2.9 9" stroke="#1c3447" strokeWidth="1.8" />
+  </svg>
+);
+function EventIcon({ type }: { type: MatchEvent["type"] }) {
+  if (type === "goal") return GoalMark;
+  if (type === "red_card") return <CardMark type="red" />;
+  return <CardMark type="yellow" />;
+}
+const isShown = (e: MatchEvent) =>
+  (e.type === "goal" && !e.cancelled) || e.type === "yellow_card" || e.type === "second_yellow" || e.type === "red_card";
+
 function Facts({ d, match, home, away, events, nameOf, slugOf }: {
   d: Dataset; match: MatchT; home: Team; away: Team; events: MatchEvent[];
   nameOf: (id: string | null) => string; slugOf: (id: string | null) => string;
 }) {
   const { t } = useLang();
   if (match.status === "scheduled") return <BeforeKickoff d={d} match={match} home={home} away={away} />;
-  // running score per goal
+
+  // running score after each counted goal (chronological)
   let h = 0, a = 0;
   const scoreAt = new Map<string, string>();
   for (const e of events) {
-    if (e.type === "goal") { if (e.teamId === home.id) h++; else a++; scoreAt.set(e.id, `${h} - ${a}`); }
+    if (e.type === "goal" && !e.cancelled) { if (e.teamId === home.id) h++; else a++; scoreAt.set(e.id, `${h} - ${a}`); }
   }
+
+  const shown = events.filter(isShown);
+  const firstHalf = shown.filter((e) => e.minute != null && (e.minute as number) <= HALF_MINUTES);
+  const secondHalf = shown.filter((e) => e.minute == null || (e.minute as number) > HALF_MINUTES);
+  const halves = [
+    { key: "h1", label: t("First half"), evs: firstHalf },
+    { key: "h2", label: t("Second half"), evs: secondHalf },
+  ].filter((x) => x.evs.length > 0);
+
+  const facts = worthKnowing(d, match, home, away, events, nameOf, t);
+
+  if (shown.length === 0) return <Panel><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("No events yet.")}</p></Panel>;
+
   return (
-    <Panel pad={false}>
-      <h3 className="m-0 font-bold" style={{ padding: "14px 16px 8px", fontSize: 16 }}>{t("Events")}</h3>
-      {events.length === 0 ? (
-        <p className="px-4 pb-4 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("No events yet.")}</p>
-      ) : [...events].reverse().map((e) => (
-        <div key={e.id} className="flex items-center gap-3 px-4" style={{ minHeight: 44, borderTop: "1px solid var(--navy-line)" }}>
-          <span className="tnum w-8 text-center text-xs font-bold" style={{ color: "var(--muted-on-navy)" }}>{e.minute}&apos;</span>
-          <span className="w-5 shrink-0 text-center">{e.type === "goal" ? "⚽" : e.type === "red_card" ? <CardMark type="red" /> : (e.type === "yellow_card" || e.type === "second_yellow") ? <CardMark type="yellow" /> : "•"}</span>
-          <span className="min-w-0 flex-1 text-sm">
-            <Link to={`/player/${slugOf(e.playerId)}`} className="font-bold" style={{ color: "var(--text)" }}>{nameOf(e.playerId)}</Link>
-            {e.type === "goal" && e.assistPlayerId && <span style={{ color: "var(--muted-on-navy)" }}> · {t("Assist by")} {nameOf(e.assistPlayerId)}</span>}
-            {e.type === "goal" && goalKindLabel(e.goalKind) && <span style={{ color: "var(--muted-on-navy)" }}> · {goalKindLabel(e.goalKind)}</span>}
-          </span>
-          {scoreAt.has(e.id) && <b className="tnum text-sm" style={{ color: "var(--orange)" }}>{scoreAt.get(e.id)}</b>}
-        </div>
+    <div className="flex flex-col gap-4">
+      {halves.map((half) => (
+        <Panel key={half.key}>
+          <h3 className="m-0 mb-3 font-black" style={{ fontSize: 18 }}>{half.label}</h3>
+          <HalfTimeline events={half.evs} home={home} />
+          <ol className="m-0 list-none p-0">
+            {[...half.evs].sort((x, y) => (y.minute ?? 999) - (x.minute ?? 999)).map((e) => (
+              <EventRow key={e.id} e={e} score={e.type === "goal" ? scoreAt.get(e.id) ?? null : null} home={home} nameOf={nameOf} slugOf={slugOf} />
+            ))}
+          </ol>
+        </Panel>
       ))}
-    </Panel>
+      {facts.length > 0 && (
+        <Panel>
+          <h3 className="m-0 mb-1 font-black" style={{ fontSize: 18 }}>{t("Worth knowing")}</h3>
+          {facts.map((f, i) => (
+            <p key={i} className="m-0 font-semibold" style={{ padding: "12px 0", borderTop: "1px solid var(--navy-line)" }}>{f}</p>
+          ))}
+        </Panel>
+      )}
+    </div>
   );
+}
+
+function HalfTimeline({ events, home }: { events: MatchEvent[]; home: Team }) {
+  const pts = events.filter((e) => e.minute != null);
+  if (pts.length === 0) return null;
+  const fill = Math.min(100, (Math.max(...pts.map((e) => e.minute as number)) / HALF_MINUTES) * 100);
+  return (
+    <div aria-hidden className="relative" style={{ height: 84, margin: "4px 10px 8px" }}>
+      <span className="absolute" style={{ insetInlineStart: 0, insetInlineEnd: 0, top: 40, height: 4, borderRadius: 2, background: "var(--raised)" }} />
+      <span className="absolute" style={{ insetInlineStart: 0, width: `${fill}%`, top: 40, height: 4, borderRadius: 2, background: "var(--orange)" }} />
+      {pts.map((e) => {
+        const pct = Math.min(96, Math.max(2, ((e.minute as number) / HALF_MINUTES) * 100));
+        const side = e.teamId === home.id ? { bottom: 46 } : { top: 48 };
+        return <span key={e.id} className="absolute" style={{ insetInlineStart: `${pct}%`, transform: "translateX(-50%)", ...side }}><EventIcon type={e.type} /></span>;
+      })}
+    </div>
+  );
+}
+
+function EventRow({ e, score, home, nameOf, slugOf }: {
+  e: MatchEvent; score: string | null; home: Team;
+  nameOf: (id: string | null) => string; slugOf: (id: string | null) => string;
+}) {
+  const { t } = useLang();
+  const isHome = e.teamId === home.id;
+  const detail = e.type === "goal"
+    ? (e.assistPlayerId ? `${t("Assist by")} ${nameOf(e.assistPlayerId)}` : (goalKindLabel(e.goalKind) || t("No assist")))
+    : (e.type === "red_card" ? t("Red card") : t("Yellow card"));
+  return (
+    <li className={`flex items-center gap-2.5 ${isHome ? "" : "flex-row-reverse"}`} style={{ minHeight: 62, borderTop: "1px solid var(--navy-line)" }}>
+      <span className="grid place-items-center tnum font-bold" style={{ width: 40, height: 32, borderRadius: 16, background: "var(--raised)", fontSize: 14, flex: "none" }}>{e.minute != null ? `${e.minute}'` : "—"}</span>
+      <EventIcon type={e.type} />
+      <span className="min-w-0" style={{ flex: 1, textAlign: isHome ? "start" : "end" }}>
+        <Link to={`/player/${slugOf(e.playerId)}`} className="font-bold" style={{ color: "var(--text)" }}>{nameOf(e.playerId)}</Link>
+        {e.type === "goal" && score && <> <b className="tnum" style={{ color: "var(--orange)", fontWeight: 900, whiteSpace: "nowrap" }}>{score}</b></>}
+        <span className="block text-sm" style={{ color: "var(--muted-on-navy)", lineHeight: "19px" }}>{detail}</span>
+      </span>
+      <span style={{ flex: ".35" }} />
+    </li>
+  );
+}
+
+function worthKnowing(d: Dataset, match: MatchT, home: Team, away: Team, events: MatchEvent[], nameOf: (id: string | null) => string, t: (s: string) => string): string[] {
+  const out: string[] = [];
+  const goals = new Map<string, number>();
+  for (const e of events) if (e.type === "goal" && !e.cancelled && e.goalKind !== "own_goal" && e.playerId) goals.set(e.playerId, (goals.get(e.playerId) ?? 0) + 1);
+  const top = [...goals.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (top && top[1] >= 2) out.push(`${nameOf(top[0])} — ${top[1]} ${t("goals tonight")}`);
+  const met = d.matches.some((m) => m.id !== match.id && m.status === "finished" && ((m.homeTeamId === home.id && m.awayTeamId === away.id) || (m.homeTeamId === away.id && m.awayTeamId === home.id)));
+  if (!met) out.push(t("This is the first meeting between the two teams."));
+  else out.push(`${events.filter((e) => e.type === "goal" && !e.cancelled).length} ${t("goals in this match so far.")}`);
+  return out;
 }
 
 /* ---- Sidebar (laptop right column / stacks on phone) ---- */
