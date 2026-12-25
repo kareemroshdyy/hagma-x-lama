@@ -37,11 +37,11 @@ export function PoweredBy() {
   const s = sponsors?.find((x) => x.slot === "Main sponsor");
   if (!s) return null;
   return (
-    <span className="inline-flex items-center gap-2" style={{ color: "var(--muted-on-navy)" }}>
-      {t("Powered by")}
+    <span className="inline-flex flex-col items-start gap-1" style={{ color: "var(--muted-on-navy)" }}>
+      <span className="text-xs font-bold uppercase tracking-wide">{t("Powered by")}</span>
       {s.logo
-        ? <img src={s.logo} alt={s.name} style={{ height: 22, maxWidth: 96, objectFit: "contain" }} />
-        : <b style={{ color: "var(--text)" }}>{s.name}</b>}
+        ? <img src={s.logo} alt={s.name} style={{ height: 32, maxWidth: 140, objectFit: "contain" }} />
+        : <b style={{ color: "var(--text)", fontSize: 18 }}>{s.name}</b>}
     </span>
   );
 }

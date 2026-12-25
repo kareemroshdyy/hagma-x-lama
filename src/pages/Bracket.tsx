@@ -35,7 +35,7 @@ export default function Bracket() {
       <div className="flex flex-col gap-6">
         {hasBracket ? (
           <div className="overflow-x-auto">
-            <div style={{ minWidth: 1120, minHeight: 620, display: "grid", gridTemplateColumns: "1.15fr .9fr .9fr 1.15fr .9fr .9fr 1.15fr", gap: 16 }}>
+            <div className="w-full" style={{ minWidth: 760, minHeight: 560, display: "grid", gridTemplateColumns: "1.15fr .9fr .9fr 1.15fr .9fr .9fr 1.15fr", gap: 10 }}>
               <Col title={t("Round of 16")}>{r16.slice(0, 4).map((m) => <R16Card key={m.id} m={m} d={d} seed={seed} />)}</Col>
               <Col title={t("Quarter-finals")}>{qf.slice(0, 2).map((m, i) => <FutureCard key={m.id} m={m} d={d} title={`${t("Quarter-final")} ${i + 1}`} />)}</Col>
               <Col title={t("Semi-finals")}>{semis[0] && <FutureCard m={semis[0]} d={d} title={`${t("Semi-final")} 1`} />}</Col>
