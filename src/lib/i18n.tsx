@@ -151,6 +151,9 @@ const EXTRA: Record<string, string> = {
   "Sign in to vote.": "سجّل دخول علشان تصوّت.",
   "Show all players": "اعرض كل اللاعبين",
   // account / help / search / insights / share — Egyptian Arabic
+  "Every player agrees to their name, photo, number and position being public on the site. Emails are not.": "كل لاعب موافق إن اسمه وصورته ورقمه ومركزه يظهروا على الموقع. الإيميلات لأ.",
+  "Sent for approval": "اتبعت للموافقة",
+  "The organizers will review your squad and get back to you by email.": "المنظّمين هيراجعوا الفريق ويردّوا عليك بالإيميل.",
   "About you": "عنك",
   "Based on the current table — not a prediction.": "على أساس الترتيب الحالي — مش توقّع.",
   "Change team": "غيّر الفريق",

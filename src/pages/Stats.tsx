@@ -50,6 +50,7 @@ function InsightLinks() {
     { to: "/awards", label: "Awards race" },
     { to: "/team-of-the-round", label: "Team of the round" },
     { to: "/insights", label: "Insights" },
+    { to: "/compare", label: "Compare" },
     { to: "/rating-rules", label: "How ratings work" },
   ];
   return (

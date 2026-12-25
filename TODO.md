@@ -88,7 +88,11 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
     How ratings work (`/rating-rules`), Insights hub (`/insights`: form, match
     facts, goal timing, goal involvement). Player ratings already on the lineup
     pitch; Scenarios already routed. Linked from the Home sidebar + Stats page.
-    Still to add: **Compare** (two players/teams side by side); insight i18n.
+    ~~**Compare**~~ ✅ (`/compare`: two players side by side — goals, assists,
+    matches, avg rating, yellows). Captain registration form ✅ (`/captains`).
+    Data-blocked, deferred: **Chances** (needs the real 40-team / 2×20-group
+    format — seed has 8 teams) and **Shots** (needs shot-tracking data; events
+    are goals/cards only).
 11. **Account/help screens** — ~~Fan account~~ ✅ (`/account`: name, email, language
     toggle, team, alerts, fan-games points/rank, sign out, delete account with
     confirm; signed-out → Join / staff sign-in) and ~~Help~~ ✅ (`/help`: reload,

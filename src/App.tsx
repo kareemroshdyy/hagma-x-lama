@@ -30,6 +30,8 @@ import Search from "@/pages/Search";
 import Following from "@/pages/Following";
 import Media from "@/pages/Media";
 import History from "@/pages/History";
+import Compare from "@/pages/Compare";
+import CaptainForm from "@/pages/CaptainForm";
 import NotFound from "@/pages/NotFound";
 import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
@@ -78,6 +80,8 @@ export default function App() {
           <Route path="/following" element={<Following />} />
           <Route path="/media" element={<Media />} />
           <Route path="/history" element={<History />} />
+          <Route path="/compare" element={<Compare />} />
+          <Route path="/captains" element={<CaptainForm />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 
