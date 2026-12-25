@@ -167,7 +167,7 @@ export default function Match() {
 
 function LapTeamCard({ d, team }: { d: Dataset; team: Team }) {
   return (
-    <Link to={`/team/${team.slug}`} className="mx-auto flex flex-col items-center gap-1.5 rounded-[20px]" style={{ color: "var(--text)", background: "var(--panel)", padding: "14px 18px", minWidth: 104 }}>
+    <Link to={`/team/${team.slug}`} className="relative flex flex-col items-center gap-1.5 rounded-[20px]" style={{ color: "var(--text)", background: "var(--panel)", padding: "14px 18px", minWidth: 104 }}>
       <Kit team={team} size={72} />
       <b className="text-center font-black leading-tight" style={{ fontSize: 20 }}>{team.name}</b>
       <FormBulbs form={formOf(d, team.id)} />
