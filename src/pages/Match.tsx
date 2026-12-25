@@ -6,8 +6,9 @@ import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
 import { Kit, clothFor } from "@/components/site/Kit";
 import { CardMark } from "@/components/ui";
-import { Panel, Tabs } from "@/components/site/web";
+import { Panel } from "@/components/site/web";
 import { buildMatchView, byKickoff } from "@/lib/views";
+import { avgRating } from "@/lib/insights";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
 import { matchScore, playerMatchRating, playerStats, shootoutKicks, shootoutScore, shootoutWinner, standings, topScorers } from "@/lib/compute";
@@ -52,8 +53,9 @@ export default function Match() {
     <div className="mx-auto w-full" style={{ maxWidth: 1280, padding: "20px 12px 48px" }}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
         <div className="flex min-w-0 flex-col gap-4" style={{ flex: "999 1 640px" }}>
-      {/* Header */}
-      <section className="relative overflow-hidden rounded-[20px]" style={{ background: "var(--panel)" }}>
+      {/* Scoreboard + attached tabs */}
+      <div>
+      <section className={`relative overflow-hidden rounded-t-[20px] ${special ? "rounded-b-[20px]" : ""}`} style={{ background: "var(--panel)" }}>
         <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ left: 0, width: "34%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 25%,88% 25%,88% 50%,76% 50%,76% 75%,64% 75%,64% 100%,0 100%)" }}>
           <img src={clothFor(home)} alt="" className="absolute" style={{ left: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
         </div>
@@ -91,17 +93,21 @@ export default function Match() {
         )}
       </div>
       </section>
+      {!special && (
+        <div className="flex flex-wrap items-center rounded-b-[20px] px-2.5" style={{ background: "var(--panel)", borderTop: "1px solid var(--navy-line)" }}>
+          {[...(hasSO ? [{ key: "shootout" as Tab, label: "Shoot-out" }] : []), { key: "facts" as Tab, label: "Facts" }, { key: "lineup" as Tab, label: "Lineup" }, { key: "stats" as Tab, label: "Stats" }, { key: "table" as Tab, label: "Table" }].map((tb) => {
+            const on = activeTab === tb.key;
+            return <button key={tb.key} onClick={() => setTab(tb.key)} aria-pressed={on} style={{ minHeight: 48, padding: "0 14px", fontWeight: 700, fontSize: 15, whiteSpace: "nowrap", color: on ? "var(--text)" : "var(--muted-on-navy)", borderBottom: `4px solid ${on ? "var(--orange)" : "transparent"}`, borderTop: "4px solid transparent" }}>{t(tb.label)}</button>;
+          })}
+          <Link to="/alerts" className="ms-auto my-1.5 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Follow match")}</Link>
+        </div>
+      )}
+      </div>
 
       {special ? (
         <SpecialView d={d} match={match} home={home} away={away} />
       ) : (
         <>
-          <Tabs<Tab> active={activeTab} onPick={setTab} tabs={[
-            ...(hasSO ? [{ key: "shootout" as Tab, label: "Shoot-out" }] : []),
-            { key: "facts", label: "Facts" }, { key: "lineup", label: "Lineup" },
-            { key: "stats", label: "Stats" }, { key: "table", label: "Table" },
-          ]} />
-
           {activeTab === "shootout" && <ShootoutView d={d} match={match} home={home} away={away} />}
           {activeTab === "facts" && <Facts d={d} match={match} home={home} away={away} events={events} nameOf={nameOf} slugOf={slugOf} />}
           {activeTab === "lineup" && <LineupTab d={d} match={match} home={home} away={away} lineups={lineups} events={events} slugOf={slugOf} />}
@@ -193,7 +199,11 @@ function MatchSidebar({ d, match, home, away, events, nameOf, slugOf }: {
 }) {
   const { t } = useLang();
   const potm = playerOfTheMatch(d, match);
-  const scorers = topScorers(playerStats(d.players, d.matches, d.events, lineupIndex(d)), d.players, d.teams, 5);
+  const stats = playerStats(d.players, d.matches, d.events, lineupIndex(d));
+  const topOf = (team: Team) => d.players.filter((p) => p.teamId === team.id)
+    .map((p) => ({ p, s: stats.get(p.id) }))
+    .sort((a, b) => (b.s?.goals ?? 0) - (a.s?.goals ?? 0) || (b.s?.assists ?? 0) - (a.s?.assists ?? 0))[0];
+  const hTop = topOf(home), aTop = topOf(away);
   const alsoToday = d.matches
     .filter((m) => m.id !== match.id && new Date(m.kickoff).toLocaleDateString("en-CA") === new Date(match.kickoff).toLocaleDateString("en-CA"))
     .sort(byKickoff).slice(0, 4);
@@ -202,23 +212,27 @@ function MatchSidebar({ d, match, home, away, events, nameOf, slugOf }: {
     <>
       <Panel>
         <h3 className="m-0 mb-2 font-black" style={{ fontSize: 16 }}>{t("Match info")}</h3>
-        <InfoRow label={t("Kick-off")} value={`${kickoffDay(match.kickoff)}, ${kickoffTime(match.kickoff)}`} />
-        <InfoRow label={t("Pitch")} value={match.pitch || "—"} />
-        <InfoRow label={t("Stage")} value={`${match.label}${match.group ? `, ${t("Group")} ${match.group}` : ""}`} />
+        <InfoRow icon="clock" label={t("Kick-off")} value={`${kickoffDay(match.kickoff)}, ${kickoffTime(match.kickoff)}`} />
+        <InfoRow icon="pin" label={t("Pitch")} value={match.pitch || "—"} />
+        <InfoRow icon="whistle" label={t("Referee")} value={match.officialName || "—"} />
       </Panel>
 
-      {scorers.length > 0 && (
-        <Panel pad={false}>
-          <div className="flex items-center px-4 pt-4"><h3 className="m-0 font-black" style={{ fontSize: 16 }}>{t("Top scorers")}</h3><Link to="/stats" className="ms-auto text-sm font-bold" style={{ color: "var(--orange)" }}>{t("All")}</Link></div>
-          <div className="mt-2">
-            {scorers.map((s, i) => (
-              <Link key={s.playerId} to={`/player/${slugOf(s.playerId)}`} className="flex items-center gap-2.5 px-4" style={{ minHeight: 42, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
-                <span className="tnum w-4 text-center text-xs font-black" style={{ color: "var(--muted-on-navy)" }}>{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{nameOf(s.playerId)}</span>
-                <b className="tnum text-sm" style={{ color: "var(--orange)" }}>{s.goals}</b>
-              </Link>
-            ))}
+      {hTop?.p && aTop?.p && (
+        <Panel>
+          <h3 className="m-0 mb-3 font-black" style={{ fontSize: 16 }}>{t("Top scorers")}</h3>
+          <div className="mb-1 flex justify-between text-center font-bold">
+            <Link to={`/player/${hTop.p.slug}`} className="grid w-[90px] justify-items-center gap-1" style={{ color: "var(--text)" }}>
+              <span className="grid place-items-center" style={{ width: 56, height: 56, borderRadius: "50%", background: "var(--paper)" }}><Kit team={home} size={40} /></span>
+              <span className="truncate text-sm">{hTop.p.displayName}</span>
+            </Link>
+            <Link to={`/player/${aTop.p.slug}`} className="grid w-[90px] justify-items-center gap-1" style={{ color: "var(--text)" }}>
+              <span className="grid place-items-center" style={{ width: 56, height: 56, borderRadius: "50%", background: "var(--paper)" }}><Kit team={away} size={40} /></span>
+              <span className="truncate text-sm">{aTop.p.displayName}</span>
+            </Link>
           </div>
+          <H2HRow h={hTop.s?.goals ?? 0} label={t("Goals")} a={aTop.s?.goals ?? 0} />
+          <H2HRow h={hTop.s?.assists ?? 0} label={t("Assists")} a={aTop.s?.assists ?? 0} />
+          <H2HRow h={avgRating(d, hTop.p).rating.toFixed(1)} label={t("Average rating")} a={avgRating(d, aTop.p).rating.toFixed(1)} />
         </Panel>
       )}
 
@@ -300,11 +314,25 @@ function PotmVote({ d, match, home, away }: { d: Dataset; match: MatchT; home: T
     </Panel>
   );
 }
-function InfoRow({ label, value }: { label: string; value: string }) {
+const INFO_ICON: Record<string, React.ReactNode> = {
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
+  pin: <><path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.5 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+  whistle: <><circle cx="9" cy="14" r="6" /><path d="M12 9h9v4h-6" /></>,
+};
+function InfoRow({ icon, label, value }: { icon?: string; label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between py-1.5 text-sm" style={{ borderTop: "1px solid var(--navy-line)" }}>
-      <span style={{ color: "var(--muted-on-navy)" }}>{label}</span>
-      <span className="font-semibold">{value}</span>
+    <div className="flex items-center gap-3 py-2" style={{ minHeight: 48, borderTop: "1px solid var(--navy-line)" }}>
+      {icon && <span style={{ color: "var(--orange)", flex: "none" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{INFO_ICON[icon]}</svg></span>}
+      <span style={{ lineHeight: "19px" }}><span className="block text-xs" style={{ color: "var(--muted-on-navy)" }}>{label}</span><b className="font-semibold">{value}</b></span>
+    </div>
+  );
+}
+function H2HRow({ h, label, a }: { h: number | string; label: string; a: number | string }) {
+  return (
+    <div className="flex items-center justify-between" style={{ minHeight: 38, borderTop: "1px solid var(--navy-line)", padding: "0 4px" }}>
+      <b className="tnum w-10 font-black">{h}</b>
+      <span className="text-sm" style={{ color: "var(--muted-on-navy)" }}>{label}</span>
+      <b className="tnum w-10 text-end font-black">{a}</b>
     </div>
   );
 }
@@ -369,9 +397,9 @@ function LineupTab({ d, match, home, away, lineups, events, slugOf }: {
           ))}
         </div>
         {/* team headers */}
-        <div className="flex items-center justify-between px-4 pb-2 text-sm font-bold">
-          <span className="flex items-center gap-2"><Kit team={home} size={26} />{home.shortName}</span>
-          <span className="flex items-center gap-2">{away.shortName}<Kit team={away} size={26} /></span>
+        <div className="flex items-start justify-between px-4 pb-2">
+          <TeamLineHead d={d} team={home} />
+          <TeamLineHead d={d} team={away} end />
         </div>
 
         {/* Laptop pitch */}
@@ -449,11 +477,23 @@ function PitchLines() {
     </svg>
   );
 }
+const ORD = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+function TeamLineHead({ d, team, end }: { d: Dataset; team: Team; end?: boolean }) {
+  const rank = team.group ? standings(team.group, d.teams, d.matches, d.events, d.tournament.rules).find((r) => r.teamId === team.id)?.rank : undefined;
+  const sub = `2-2-1${rank ? `, ${ORD[rank] ?? `#${rank}`} in group` : ""}`;
+  return (
+    <div className={`flex items-center gap-2.5 font-bold ${end ? "flex-row-reverse text-end" : ""}`}>
+      <Kit team={team} size={30} />
+      <span className="min-w-0">{team.name}<span className="block truncate text-[13px] font-normal" style={{ color: "var(--muted-on-navy)" }}>{sub}</span></span>
+    </div>
+  );
+}
 function PitchPlayer({ line, team, pos, mode, selected, onSelect }: { line: PlayerLine; team: Team; pos: { l: number; t: number }; mode: LineMode; selected: boolean; onSelect: () => void }) {
   return (
     <button onClick={onSelect} className="absolute flex flex-col items-center" style={{ left: `${pos.l}%`, top: `${pos.t}%`, transform: "translate(-50%,-50%)", width: 92, color: "var(--text)" }}>
       <span className="relative block" style={{ width: 54, height: 54, padding: 3, borderRadius: 18, border: `3px solid ${selected ? "var(--orange)" : "transparent"}` }}>
         <Kit team={team} size={48} />
+        <span aria-hidden className="absolute grid place-items-center" style={{ inset: "7px 0 0 0", fontWeight: 900, fontSize: 19, lineHeight: 1, color: "var(--text)", WebkitTextStroke: "5px #1c3447", paintOrder: "stroke fill" } as React.CSSProperties}>{line.player.shirtNumber}</span>
         <RatingPill line={line} mode={mode} corner />
         <span className="absolute left-1/2" style={{ bottom: -3, transform: "translateX(-50%)" }}><Markers line={line} /></span>
       </span>
