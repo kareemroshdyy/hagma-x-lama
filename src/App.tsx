@@ -52,7 +52,7 @@ import { Teams } from "@/pages/dashboard/Teams";
 import { Discipline } from "@/pages/dashboard/Discipline";
 import { DashNews } from "@/pages/dashboard/DashNews";
 import { ArticleEdit } from "@/pages/dashboard/ArticleEdit";
-import { DashPlaceholder } from "@/pages/dashboard/DashPlaceholder";
+import { DashSchedule, DashRegistrations, DashSquad, DashDraw, DashImport, DashSettings, DashSponsors, DashReports, DashAccounts, DashAudit, DashAlerts } from "@/pages/dashboard/extras";
 
 export default function App() {
   return (
@@ -123,19 +123,24 @@ export default function App() {
           }
         >
           <Route index element={<Overview />} />
+          <Route path="schedule" element={<DashSchedule />} />
           <Route path="fixtures" element={<Fixtures />} />
           <Route path="results" element={<Results />} />
+          <Route path="registrations" element={<DashRegistrations />} />
           <Route path="teams" element={<Teams />} />
+          <Route path="squad" element={<DashSquad />} />
+          <Route path="draw" element={<DashDraw />} />
           <Route path="discipline" element={<Discipline />} />
           <Route path="news" element={<DashNews />} />
           <Route path="news/new" element={<ArticleEdit />} />
           <Route path="news/:id" element={<ArticleEdit />} />
-          <Route path="alerts" element={<DashPlaceholder title="Alerts" note="Broadcast alerts to fans are coming in a later round. Match alerts already go out automatically from the events referees record." />} />
-          <Route path="sponsors" element={<DashPlaceholder title="Sponsors" note="Managing sponsor slots and logos is coming in a later round." />} />
-          <Route path="reports" element={<DashPlaceholder title="Reports" note="Exportable tournament reports are coming in a later round." />} />
-          <Route path="accounts" element={<DashPlaceholder title="Accounts" note="Managing staff accounts and roles is coming in a later round." />} />
-          <Route path="settings" element={<DashPlaceholder title="Settings" note="Tournament settings (points, walkover score, squad sizes) are coming in a later round." />} />
-          <Route path="audit" element={<DashPlaceholder title="Audit log" note="A full audit log of every change is coming in a later round." />} />
+          <Route path="alerts" element={<DashAlerts />} />
+          <Route path="sponsors" element={<DashSponsors />} />
+          <Route path="import" element={<DashImport />} />
+          <Route path="reports" element={<DashReports />} />
+          <Route path="accounts" element={<DashAccounts />} />
+          <Route path="settings" element={<DashSettings />} />
+          <Route path="audit" element={<DashAudit />} />
         </Route>
       </Routes>
     </AuthProvider>

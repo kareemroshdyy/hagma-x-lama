@@ -1,16 +1,22 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { DataProvider } from "@/components/DataProvider";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, isOrganizer, type AppRole } from "@/lib/roles";
 
 const NAV: { to: string; label: string; end?: boolean; orgOnly?: boolean }[] = [
   { to: "/dashboard", label: "Today", end: true },
+  { to: "/dashboard/schedule", label: "Schedule", orgOnly: true },
   { to: "/dashboard/fixtures", label: "Fixtures", orgOnly: true },
   { to: "/dashboard/results", label: "Results", orgOnly: true },
+  { to: "/dashboard/registrations", label: "Registrations", orgOnly: true },
   { to: "/dashboard/teams", label: "Teams", orgOnly: true },
+  { to: "/dashboard/squad", label: "Squads", orgOnly: true },
+  { to: "/dashboard/draw", label: "Draw", orgOnly: true },
   { to: "/dashboard/news", label: "News" },
   { to: "/dashboard/discipline", label: "Discipline", orgOnly: true },
   { to: "/dashboard/alerts", label: "Alerts", orgOnly: true },
   { to: "/dashboard/sponsors", label: "Sponsors", orgOnly: true },
+  { to: "/dashboard/import", label: "Import", orgOnly: true },
   { to: "/dashboard/reports", label: "Reports", orgOnly: true },
   { to: "/dashboard/accounts", label: "Accounts", orgOnly: true },
   { to: "/dashboard/settings", label: "Settings", orgOnly: true },
@@ -47,7 +53,7 @@ export function DashLayout() {
             ))}
           </nav>
         </aside>
-        <main className="min-w-0"><Outlet /></main>
+        <main className="min-w-0"><DataProvider><Outlet /></DataProvider></main>
       </div>
     </div>
   );
