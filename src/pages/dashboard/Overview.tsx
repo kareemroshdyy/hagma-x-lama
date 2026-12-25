@@ -72,7 +72,15 @@ export function Overview() {
     const scorers = topScorers(stats, d.players, d.teams, 6);
     const leaders = (["A", "B"] as const).map((g) => ({ g, rows: standings(g, d.teams, d.matches, d.events, d.tournament.rules).slice(0, 3) }));
     const played = d.matches.filter((m) => m.status === "finished").length;
-    return { score, liveMatches, nextMatches, results, scorers, leaders, totalGoals, played };
+    // Goals per matchday (group rounds).
+    const grp = d.matches.filter((m) => m.stage === "group");
+    const maxRound = grp.reduce((n, m) => Math.max(n, m.round), 0);
+    const matchRound = new Map(grp.map((m) => [m.id, m.round]));
+    const perRound = new Map<number, number>();
+    for (const e of d.events) if (e.type === "goal" && !e.cancelled) { const r = matchRound.get(e.matchId); if (r) perRound.set(r, (perRound.get(r) ?? 0) + 1); }
+    const chart = Array.from({ length: maxRound }, (_, i) => ({ round: i + 1, goals: perRound.get(i + 1) ?? 0 }));
+    const chartMax = Math.max(1, ...chart.map((c) => c.goals));
+    return { score, liveMatches, nextMatches, results, scorers, leaders, totalGoals, played, chart, chartMax };
   }, [d]);
 
   if (!d || !derived || !o) return <PageLoader />;
@@ -112,6 +120,24 @@ export function Overview() {
           {o.draftNews > 0 && <GhostBtn to="/dashboard/news">{o.draftNews} news in drafts</GhostBtn>}
         </div>
       )}
+
+      {/* Goals per matchday */}
+      <SectionCard title="Goals per matchday" action={<span className="text-xs" style={{ color: "var(--muted-on-navy)" }}>{derived.totalGoals} total</span>}>
+        <div className="flex items-end gap-2" style={{ minHeight: 130 }}>
+          {derived.chart.map((c) => {
+            const h = Math.max(3, Math.round((c.goals / derived.chartMax) * 110));
+            return (
+              <div key={c.round} className="flex flex-1 flex-col items-center justify-end gap-1">
+                <span className="tnum text-xs font-bold">{c.goals}</span>
+                <div title={`Matchday ${c.round}: ${c.goals} goals`} style={{ height: h, width: "100%", maxWidth: 44, background: "var(--orange)", borderRadius: "6px 6px 0 0" }} />
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-1.5 flex gap-2">
+          {derived.chart.map((c) => <div key={c.round} className="flex-1 text-center text-[11px] font-bold" style={{ color: "var(--muted-on-navy)" }}>MD{c.round}</div>)}
+        </div>
+      </SectionCard>
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Left: live/next + results (span 2) */}
