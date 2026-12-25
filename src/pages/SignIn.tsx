@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { homeForRole } from "@/lib/roles";
@@ -10,6 +10,7 @@ export default function SignIn() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const denied = params.get("denied");
+  const fan = useLocation().pathname === "/join";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,6 +21,12 @@ export default function SignIn() {
 
   // When a session appears (password sign-in, or returning from a magic link), route by role.
   useEffect(() => { if (user) navigate(homeForRole(user.role), { replace: true }); }, [user, navigate]);
+
+  const google = async () => {
+    setError(null);
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
+    if (error) setError(error.message);
+  };
 
   const sendLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,11 +54,21 @@ export default function SignIn() {
       </div>
 
       <div className="rounded-[20px] p-6" style={{ background: "var(--panel)" }}>
-        <h1 className="m-0 text-2xl font-black">Match officials</h1>
-        <p className="mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>Use the link your organizer sent, or sign in here.</p>
+        <h1 className="m-0 text-2xl font-black">{fan ? "Join the game" : "Match officials"}</h1>
+        <p className="mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>{fan ? "Sign in to predict, vote and follow teams." : "Use the link your organizer sent, or sign in here."}</p>
 
         {denied && <p className="mt-3 rounded-[14px] px-3 py-2.5 text-xs font-bold" style={{ background: "var(--orange)", color: "var(--ink)" }}>That account doesn&apos;t have access to this area.</p>}
         {error && <p className="mt-3 rounded-[14px] px-3 py-2.5 text-xs font-bold" style={{ background: "var(--live)", color: "var(--text)" }}>{error}</p>}
+
+        {fan && !sent && !usePassword && (
+          <>
+            <button onClick={google} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold" style={{ background: "var(--text)", color: "var(--ink)" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7C21.8 19 23 15.9 23 12.3z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.8H1.8v3C3.7 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.6 14.6a7.2 7.2 0 0 1 0-4.6v-3H1.8a12 12 0 0 0 0 10.6l3.8-3z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.2.6 4.4 1.7l3.3-3.3C17.7 1.2 15.1 0 12 0 7.5 0 3.7 2.7 1.8 6.6l3.8 3C6.5 6.8 9 4.8 12 4.8z"/></svg>
+              Continue with Google
+            </button>
+            <div className="my-3 flex items-center gap-3 text-[11px] font-bold" style={{ color: "var(--muted-on-navy)" }}><span className="h-px flex-1" style={{ background: "var(--navy-line)" }} />or<span className="h-px flex-1" style={{ background: "var(--navy-line)" }} /></div>
+          </>
+        )}
 
         {sent ? (
           <div className="mt-4 rounded-[16px] p-4 text-center" style={{ background: "var(--raised)" }}>
@@ -74,16 +91,18 @@ export default function SignIn() {
           </form>
         )}
 
-        <p className="mt-4 text-[12px]" style={{ color: "var(--muted-on-navy)" }}>Personal accounts only. Never share a login.</p>
+        <p className="mt-4 text-[12px]" style={{ color: "var(--muted-on-navy)" }}>{fan ? "One account per fan. Watching needs no account." : "Personal accounts only. Never share a login."}</p>
 
-        <div className="mt-4 pt-3" style={{ borderTop: "1px solid var(--navy-line)" }}>
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>Demo accounts (password Hagma2027!)</p>
-          <div className="flex flex-wrap gap-2">
-            <Demo onClick={() => fill("organizer@hagmalama.app")}>Organizer</Demo>
-            <Demo onClick={() => fill("ref1@hagmalama.app")}>Official 1</Demo>
-            <Demo onClick={() => fill("ref2@hagmalama.app")}>Official 2</Demo>
+        {!fan && (
+          <div className="mt-4 pt-3" style={{ borderTop: "1px solid var(--navy-line)" }}>
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>Demo accounts (password Hagma2027!)</p>
+            <div className="flex flex-wrap gap-2">
+              <Demo onClick={() => fill("organizer@hagmalama.app")}>Organizer</Demo>
+              <Demo onClick={() => fill("ref1@hagmalama.app")}>Official 1</Demo>
+              <Demo onClick={() => fill("ref2@hagmalama.app")}>Official 2</Demo>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <Link to="/" className="mt-4 text-center text-xs" style={{ color: "var(--muted-on-navy)" }}>← Back to the public site</Link>

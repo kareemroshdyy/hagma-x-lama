@@ -109,6 +109,15 @@ export function shootoutWinner(match: Match, events: MatchEvent[]): string | nul
   return s.home > s.away ? match.homeTeamId : match.awayTeamId;
 }
 
+/** Prediction scoring, mirroring score_match_predictions() in the database. */
+export function predictionPoints(predHome: number, predAway: number, home: number, away: number): number {
+  if (predHome === home && predAway === away) return 5;
+  const ps = Math.sign(predHome - predAway), rs = Math.sign(home - away);
+  if (ps === rs && predHome - predAway === home - away) return 3;
+  if (ps === rs) return 2;
+  return 0;
+}
+
 export function standings(
   group: Group,
   teams: Team[],

@@ -63,9 +63,18 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
    password fallback (keeps the demo/dev accounts working), role-based redirect
    once a session loads, and the "never share a login" note.
    Later: 2-step sign-in (MFA) for owner/organizers; sign-in i18n (English now).
-8. **Fan auth + fan games (R1)**: Fan sign-in (Google / email link), Score
-   predictions (functional, server-side lock), Leaderboard, Player-of-the-match
-   vote. (Currently "coming soon".)
+8. ~~**Fan auth + fan games (R1)**~~ ✅ done (needs migration `0003_fan_games.sql`
+   applied to Supabase to go live):
+   - Fan sign-in at `/join` ("Join the game" — Google + magic link).
+   - Predictions: functional on `/play` (score steppers, save/update, locked at
+     kick-off); the lock is enforced **server-side** by RLS (`can_predict`), and
+     scoring (5/3/2/0) runs automatically via a trigger when a match finishes.
+   - Leaderboard at `/leaderboard` via a security-definer RPC (aggregate only).
+   - Player-of-the-match fan vote on finished matches (own vote, after FT, with a
+     public tally RPC).
+   Degrades gracefully with no session / no Supabase. Later: the design's extra
+   games (fantasy, bracket challenge, leagues, badges), POTM 30-min window,
+   realtime leaderboard, fan-games i18n polish.
 9. **Realtime live updates**: goal/card/correction on open pages within 5s with
    no refresh (Supabase realtime subscriptions on public pages).
 10. **Insight screens**: match facts ("unbeaten in 4" etc.), goal timing, goal

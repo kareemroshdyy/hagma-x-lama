@@ -1,6 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
+import { useAuth } from "@/lib/auth";
+import { castVote } from "@/lib/fan-actions";
+import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
 import { Kit } from "@/components/site/Kit";
 import { CardMark } from "@/components/ui";
 import { WebPage, Panel, Tabs } from "@/components/site/web";
@@ -165,8 +168,60 @@ function Facts({ d, match, home, away, events, nameOf, slugOf }: {
           <p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Voting opens at full time and stays open for 30 minutes.")}</p>
         )}
       </Panel>
+
+      {match.status === "finished" && <PotmVote d={d} match={match} home={home} away={away} />}
       </div>
     </div>
+  );
+}
+
+/* ---- Fans' player of the match (vote) ---- */
+function PotmVote({ d, match, home, away }: { d: Dataset; match: MatchT; home: Team; away: Team }) {
+  const { t } = useLang();
+  const { user } = useAuth();
+  const [tally, setTally] = useState<Record<string, number>>({});
+  const [mine, setMine] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => { fetchPotmTally(match.id).then(setTally); }, [match.id]);
+  useEffect(() => { if (user) fetchMyVote(user.id, match.id).then(setMine); }, [user, match.id]);
+
+  const candidates = d.players.filter((p) => p.teamId === home.id || p.teamId === away.id)
+    .sort((a, b) => (tally[b.id] ?? 0) - (tally[a.id] ?? 0) || (a.shirtNumber ?? 99) - (b.shirtNumber ?? 99));
+  const total = Object.values(tally).reduce((n, v) => n + v, 0);
+
+  const vote = async (playerId: string) => {
+    if (!user) return;
+    setBusy(playerId);
+    const r = await castVote(user.id, match.id, playerId);
+    setBusy(null);
+    if (r.ok) { setMine(playerId); fetchPotmTally(match.id).then(setTally); }
+  };
+
+  return (
+    <Panel>
+      <div className="mb-1 flex items-center justify-between">
+        <h3 className="m-0 font-bold" style={{ fontSize: 16 }}>{t("Fans' player of the match")}</h3>
+        {total > 0 && <span className="text-xs font-bold" style={{ color: "var(--muted-on-navy)" }}>{total} {t("votes")}</span>}
+      </div>
+      {!user && <p className="m-0 mb-2 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Sign in to vote.")} <Link to="/join" className="font-bold" style={{ color: "var(--orange)" }}>{t("Join the game")}</Link></p>}
+      {(open ? candidates : candidates.slice(0, 3)).map((p) => {
+        const votes = tally[p.id] ?? 0;
+        const pct = total > 0 ? Math.round((votes / total) * 100) : 0;
+        const picked = mine === p.id;
+        return (
+          <button key={p.id} onClick={() => vote(p.id)} disabled={!user || busy != null}
+            className="relative mt-1.5 flex w-full items-center gap-2 overflow-hidden rounded-[12px] px-3 py-2 text-start text-sm"
+            style={{ background: picked ? "var(--orange)" : "var(--raised)", color: picked ? "var(--ink)" : "var(--text)" }}>
+            {total > 0 && <span aria-hidden style={{ position: "absolute", insetInlineStart: 0, top: 0, bottom: 0, width: `${pct}%`, background: picked ? "rgba(0,0,0,.12)" : "rgba(245,156,36,.18)" }} />}
+            <span className="relative flex-1 truncate font-semibold">{p.displayName}</span>
+            {total > 0 && <span className="relative tnum text-xs font-black">{pct}%</span>}
+          </button>
+        );
+      })}
+      {!open && candidates.length > 3 && <button onClick={() => setOpen(true)} className="mt-2 text-xs font-bold" style={{ color: "var(--orange)" }}>{t("Show all players")}</button>}
+    </Panel>
   );
 }
 function InfoRow({ label, value }: { label: string; value: string }) {

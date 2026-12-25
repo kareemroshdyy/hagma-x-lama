@@ -20,6 +20,7 @@ import Champion from "@/pages/Champion";
 import Scenarios from "@/pages/Scenarios";
 import MyTeam from "@/pages/MyTeam";
 import Alerts from "@/pages/Alerts";
+import Leaderboard from "@/pages/Leaderboard";
 import NotFound from "@/pages/NotFound";
 import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
@@ -58,10 +59,12 @@ export default function App() {
           <Route path="/scenarios" element={<Scenarios />} />
           <Route path="/my-team" element={<MyTeam />} />
           <Route path="/alerts" element={<Alerts />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 
         <Route path="/sign-in" element={<SignIn />} />
+        <Route path="/join" element={<SignIn />} />
 
         <Route
           path="/console"
