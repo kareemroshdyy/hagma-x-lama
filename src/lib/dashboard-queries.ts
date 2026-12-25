@@ -21,6 +21,34 @@ export async function fetchManualSuspensions(): Promise<ManualSuspension[]> {
   return (data ?? []).map((r) => ({ id: r.id, playerId: r.player_id, reason: r.reason, matchesBanned: r.matches_banned }));
 }
 
+export interface RegistrationRow { teamId: string; name: string; slug: string; captain: string | null; squad: number; status: string; }
+export async function fetchRegistrations(): Promise<RegistrationRow[]> {
+  const [{ data: ts }, { data: ps }] = await Promise.all([
+    supabase.from("teams").select("id, name, slug, registration_status, captain_id").order("name"),
+    supabase.from("players").select("id, team_id, display_name"),
+  ]);
+  const counts = new Map<string, number>();
+  const nameById = new Map<string, string>();
+  for (const p of ps ?? []) { if (p.team_id) counts.set(p.team_id, (counts.get(p.team_id) ?? 0) + 1); nameById.set(p.id, p.display_name); }
+  return (ts ?? []).map((t) => ({
+    teamId: t.id, name: t.name, slug: t.slug,
+    captain: t.captain_id ? nameById.get(t.captain_id) ?? null : null,
+    squad: counts.get(t.id) ?? 0, status: t.registration_status ?? "approved",
+  }));
+}
+
+export interface SponsorRow { slot: string; name: string; logo: string | null; }
+export async function fetchSponsors(): Promise<SponsorRow[]> {
+  const { data } = await supabase.from("sponsors").select("slot, name, logo");
+  return (data ?? []).map((r) => ({ slot: r.slot, name: r.name, logo: r.logo }));
+}
+
+export interface AlertRow { id: string; message: string; createdAt: string; }
+export async function fetchAlerts(): Promise<AlertRow[]> {
+  const { data } = await supabase.from("alerts").select("id, message, created_at").order("created_at", { ascending: false }).limit(30);
+  return (data ?? []).map((r) => ({ id: r.id, message: r.message, createdAt: r.created_at }));
+}
+
 export interface FixtureRow {
   match: Match & { officialId?: string | null };
   home: Team;

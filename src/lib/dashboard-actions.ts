@@ -126,5 +126,37 @@ export async function importRoster(tournamentId: string, rows: RosterRow[]): Pro
   return { ok: true, teams: newTeams, players: newPlayers };
 }
 
+// ---------------------------------------------------------------------------
+// Registration approval (organizer writes teams.registration_status).
+// ---------------------------------------------------------------------------
+export async function setRegistrationStatus(teamId: string, status: "pending" | "approved" | "changes_requested"): Promise<Result> {
+  const { error } = await supabase.from("teams").update({ registration_status: status }).eq("id", teamId);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Sponsors (organizer). One sponsor per named slot; upsert replaces it.
+// ---------------------------------------------------------------------------
+export async function saveSponsor(tournamentId: string, slot: string, name: string, logo: string | null): Promise<Result> {
+  const { error } = await supabase.from("sponsors").upsert({ tournament_id: tournamentId, slot, name, logo }, { onConflict: "tournament_id,slot" });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+export async function clearSponsor(tournamentId: string, slot: string): Promise<Result> {
+  const { error } = await supabase.from("sponsors").delete().eq("tournament_id", tournamentId).eq("slot", slot);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Fan alerts (organizer broadcasts a one-off message).
+// ---------------------------------------------------------------------------
+export async function sendAlert(tournamentId: string, message: string, createdBy: string | null): Promise<Result> {
+  const { error } = await supabase.from("alerts").insert({ tournament_id: tournamentId, message, created_by: createdBy });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+export async function deleteAlert(id: string): Promise<Result> {
+  const { error } = await supabase.from("alerts").delete().eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
 // re-export so editors can grab the author name
 export { useAuth };

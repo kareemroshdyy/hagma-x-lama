@@ -9,8 +9,8 @@ import { byKickoff } from "@/lib/views";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, type AppRole } from "@/lib/roles";
 import type { TournamentRules } from "@/lib/types";
-import { saveTournamentRules, setProfileRole, importRoster, type RosterRow } from "@/lib/dashboard-actions";
-import { fetchStaff, type StaffProfile } from "@/lib/dashboard-queries";
+import { saveTournamentRules, setProfileRole, importRoster, type RosterRow, setRegistrationStatus, saveSponsor, clearSponsor, sendAlert, deleteAlert } from "@/lib/dashboard-actions";
+import { fetchStaff, type StaffProfile, fetchRegistrations, type RegistrationRow, fetchSponsors, type SponsorRow, fetchAlerts, type AlertRow } from "@/lib/dashboard-queries";
 import { DashPage, DashCard, Table, Th, Td, Chip, PrimaryBtn, GhostBtn, Banner } from "./dash";
 
 const isoDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
@@ -44,30 +44,46 @@ export function DashSchedule() {
   );
 }
 
-/* ---------- Registrations: squads waiting for approval ---------- */
+/* ---------- Registrations: approve squads / ask for changes (teams.registration_status) ---------- */
+const REG_TONE: Record<string, "good" | "warn" | "live" | "mute"> = { approved: "good", pending: "warn", changes_requested: "live" };
+const REG_LABEL: Record<string, string> = { approved: "Approved", pending: "Pending", changes_requested: "Changes asked" };
 export function DashRegistrations() {
-  const { dataset: d } = useData();
-  if (!d) return <PageLoader />;
-  const rows = d.teams.map((team) => {
-    const squad = d.players.filter((p) => p.teamId === team.id).length;
-    const cap = team.captainPlayerId ? d.players.find((p) => p.id === team.captainPlayerId) : null;
-    const ready = squad >= d.tournament.rules.minPlayersToStart;
-    return { team, squad, cap, ready };
-  });
+  const { user } = useAuth();
+  const canManage = user?.role === "organizer" || user?.role === "owner";
+  const [rows, setRows] = useState<RegistrationRow[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => { fetchRegistrations().then(setRows); }, []);
+  if (!rows) return <PageLoader />;
+  const set = async (teamId: string, status: "approved" | "pending" | "changes_requested") => {
+    setBusy(teamId);
+    const res = await setRegistrationStatus(teamId, status);
+    setBusy(null);
+    if (res.ok) setRows((rs) => rs?.map((r) => (r.teamId === teamId ? { ...r, status } : r)) ?? rs);
+  };
   return (
-    <DashPage title="Registrations" subtitle="Squads sent by captains, waiting for approval.">
-      <Table head={<><Th>Team</Th><Th className="hidden sm:table-cell">Captain</Th><Th>Players</Th><Th>Status</Th><Th>Action</Th></>}>
-        {rows.map(({ team, squad, cap, ready }) => (
-          <tr key={team.id}>
-            <Td><div className="flex items-center gap-2"><Kit team={team} size={20} /><span className="font-semibold">{team.name}</span></div></Td>
-            <Td className="hidden sm:table-cell">{cap?.displayName ?? "—"}</Td>
-            <Td>{squad} of {d.tournament.rules.squadSize}</Td>
-            <Td>{ready ? <Chip tone="good">Approved</Chip> : <Chip tone="warn">Too few</Chip>}</Td>
-            <Td><GhostBtn>Review</GhostBtn></Td>
-          </tr>
-        ))}
-      </Table>
-      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Approving a squad and asking for changes write back once the registrations table is connected.</p>
+    <DashPage title="Registrations" subtitle="Squads sent by captains. Approve them or ask for changes.">
+      {rows.length === 0 ? (
+        <DashCard><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>No teams registered yet.</p></DashCard>
+      ) : (
+        <Table head={<><Th>Team</Th><Th className="hidden sm:table-cell">Captain</Th><Th>Players</Th><Th>Status</Th>{canManage && <Th className="text-end">Action</Th>}</>}>
+          {rows.map((r) => (
+            <tr key={r.teamId}>
+              <Td><div className="flex items-center gap-2"><Kit team={{ id: r.teamId, slug: r.slug }} size={20} /><span className="font-semibold">{r.name}</span></div></Td>
+              <Td className="hidden sm:table-cell">{r.captain ?? "—"}</Td>
+              <Td>{r.squad}</Td>
+              <Td><Chip tone={REG_TONE[r.status] ?? "mute"}>{REG_LABEL[r.status] ?? r.status}</Chip></Td>
+              {canManage && (
+                <Td>
+                  <div className="flex justify-end gap-2">
+                    {r.status !== "approved" && <GhostBtn disabled={busy === r.teamId} onClick={() => set(r.teamId, "approved")}>Approve</GhostBtn>}
+                    {r.status !== "changes_requested" && <GhostBtn danger disabled={busy === r.teamId} onClick={() => set(r.teamId, "changes_requested")}>Ask for changes</GhostBtn>}
+                  </div>
+                </Td>
+              )}
+            </tr>
+          ))}
+        </Table>
+      )}
     </DashPage>
   );
 }
@@ -223,20 +239,60 @@ export function DashSettings() {
   );
 }
 
-/* ---------- Sponsors: slots across the tournament ---------- */
+/* ---------- Sponsors: a named sponsor per slot (sponsors table) ---------- */
 const SPONSOR_SLOTS = ["Main sponsor", "Match ball", "Team kits", "Referee shirts", "Gate", "Backdrop", "Centre banner", "Trophy stage"];
 export function DashSponsors() {
+  const { dataset: d } = useData();
+  const { user } = useAuth();
+  const canEdit = user?.role === "organizer" || user?.role === "owner";
+  const [sponsors, setSponsors] = useState<SponsorRow[] | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => { fetchSponsors().then(setSponsors); }, []);
+  if (!sponsors) return <PageLoader />;
+  const bySlot = new Map(sponsors.map((s) => [s.slot, s]));
+  const save = async (slot: string) => {
+    if (!d) return;
+    const name = (draft[slot] ?? "").trim();
+    if (!name) return;
+    setBusy(slot);
+    const res = await saveSponsor(d.tournament.id, slot, name, null);
+    setBusy(null);
+    if (res.ok) { setSponsors((ss) => [...(ss ?? []).filter((x) => x.slot !== slot), { slot, name, logo: null }]); setDraft((dd) => ({ ...dd, [slot]: "" })); }
+  };
+  const clear = async (slot: string) => {
+    if (!d) return;
+    setBusy(slot);
+    const res = await clearSponsor(d.tournament.id, slot);
+    setBusy(null);
+    if (res.ok) setSponsors((ss) => (ss ?? []).filter((x) => x.slot !== slot));
+  };
   return (
-    <DashPage title="Sponsors" subtitle="Where sponsor logos appear. Dashed slots are empty.">
+    <DashPage title="Sponsors" subtitle="Where sponsor logos appear. Empty slots are dashed.">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {SPONSOR_SLOTS.map((s) => (
-          <DashCard key={s}>
-            <b className="block">{s}</b>
-            <div className="mt-2 grid place-items-center text-xs font-bold" style={{ minHeight: 72, border: "2px dashed var(--sky)", borderRadius: 14, color: "var(--sky)" }}>Add a logo</div>
-          </DashCard>
-        ))}
+        {SPONSOR_SLOTS.map((slot) => {
+          const cur = bySlot.get(slot);
+          return (
+            <DashCard key={slot}>
+              <b className="block">{slot}</b>
+              {cur ? (
+                <div className="mt-2 flex items-center justify-between gap-2 rounded-[14px] px-3" style={{ minHeight: 56, background: "var(--raised)" }}>
+                  <span className="truncate font-semibold">{cur.name}</span>
+                  {canEdit && <GhostBtn danger disabled={busy === slot} onClick={() => clear(slot)}>Remove</GhostBtn>}
+                </div>
+              ) : canEdit ? (
+                <div className="mt-2 flex items-center gap-2">
+                  <input value={draft[slot] ?? ""} onChange={(e) => setDraft((dd) => ({ ...dd, [slot]: e.target.value }))} placeholder="Sponsor name" className="rounded-[12px] px-3 py-2 text-sm" style={{ flex: 1, minWidth: 0, background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
+                  <PrimaryBtn disabled={busy === slot || !(draft[slot] ?? "").trim()} onClick={() => save(slot)}>Add</PrimaryBtn>
+                </div>
+              ) : (
+                <div className="mt-2 grid place-items-center text-xs font-bold" style={{ minHeight: 56, border: "2px dashed var(--sky)", borderRadius: 14, color: "var(--sky)" }}>Empty</div>
+              )}
+            </DashCard>
+          );
+        })}
       </div>
-      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Use one-colour logos in paper or ink. Uploading writes to the sponsors table once connected.</p>
+      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Use one-colour logos in paper or ink. Names save to the sponsors table; logo upload comes later.</p>
     </DashPage>
   );
 }
@@ -344,18 +400,51 @@ export function DashAudit() {
   );
 }
 
-/* ---------- Alerts: broadcast ---------- */
+/* ---------- Alerts: broadcast a one-off to fans (alerts table) ---------- */
 export function DashAlerts() {
+  const { dataset: d } = useData();
+  const { user } = useAuth();
+  const canSend = user?.role === "organizer" || user?.role === "owner";
   const [msg, setMsg] = useState("");
+  const [alerts, setAlerts] = useState<AlertRow[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  useEffect(() => { fetchAlerts().then(setAlerts); }, []);
+  const send = async () => {
+    if (!d || !msg.trim()) return;
+    setBusy(true); setStatus(null);
+    const res = await sendAlert(d.tournament.id, msg.trim(), user?.id ?? null);
+    setBusy(false);
+    if (res.ok) { setMsg(""); setStatus("Sent."); fetchAlerts().then(setAlerts); }
+    else setStatus(res.error ?? "Could not send.");
+  };
+  const remove = async (id: string) => {
+    const res = await deleteAlert(id);
+    if (res.ok) setAlerts((a) => a?.filter((x) => x.id !== id) ?? a);
+  };
   return (
     <DashPage title="Alerts" subtitle="Match alerts go out automatically; send a one-off here.">
       <Banner>Goal, kick-off and result alerts already go out from the events referees record.</Banner>
       <DashCard>
         <label className="mb-2 block text-sm font-semibold">Message to all fans</label>
         <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={4} className="w-full rounded-[14px] p-3 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} placeholder="Tonight's matches move to Pitch 2." />
-        <div className="mt-3"><PrimaryBtn disabled={!msg.trim()}>Send alert</PrimaryBtn></div>
+        <div className="mt-3 flex items-center gap-3">
+          <PrimaryBtn disabled={!msg.trim() || busy || !canSend} onClick={send}>{busy ? "Sending…" : "Send alert"}</PrimaryBtn>
+          {status && <span className="text-sm font-semibold" style={{ color: status === "Sent." ? "#5fbf6a" : "var(--live)" }}>{status}</span>}
+        </div>
+        {!canSend && <p className="m-0 mt-2 text-xs" style={{ color: "var(--muted-on-navy)" }}>Organizers only.</p>}
       </DashCard>
-      <p className="m-0 text-xs" style={{ color: "var(--muted-on-navy)" }}>Broadcasts send once the alerts channel is connected.</p>
+      {alerts && alerts.length > 0 && (
+        <DashCard>
+          <h2 className="m-0 mb-1 text-lg font-black">Sent alerts</h2>
+          {alerts.map((a) => (
+            <div key={a.id} className="flex items-start justify-between gap-3 py-2" style={{ borderTop: "1px solid var(--navy-line)" }}>
+              <div><div className="font-semibold">{a.message}</div><div className="text-xs" style={{ color: "var(--muted-on-navy)" }}>{new Date(a.createdAt).toLocaleString("en-GB")}</div></div>
+              {canSend && <GhostBtn danger onClick={() => remove(a.id)}>Delete</GhostBtn>}
+            </div>
+          ))}
+        </DashCard>
+      )}
     </DashPage>
   );
 }
