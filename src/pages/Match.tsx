@@ -6,11 +6,12 @@ import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
 import { Kit } from "@/components/site/Kit";
 import { CardMark } from "@/components/ui";
-import { WebPage, Panel, Tabs } from "@/components/site/web";
+import { Panel, Tabs } from "@/components/site/web";
+import { buildMatchView, byKickoff } from "@/lib/views";
 import { PageLoader } from "@/components/site/PageLoader";
 import { Placeholder } from "@/components/site/Placeholder";
-import { matchScore, playerMatchRating, shootoutKicks, shootoutScore, shootoutWinner, standings } from "@/lib/compute";
-import { eventsForMatch, lineupsForMatch, matchById, playerById, teamById, type Dataset } from "@/lib/dataset";
+import { matchScore, playerMatchRating, playerStats, shootoutKicks, shootoutScore, shootoutWinner, standings, topScorers } from "@/lib/compute";
+import { eventsForMatch, lineupIndex, lineupsForMatch, matchById, playerById, teamById, type Dataset } from "@/lib/dataset";
 import { goalKindLabel, kickoffDay, kickoffTime } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import type { Lineup, MatchEvent, Match as MatchT, Player, Team } from "@/lib/types";
@@ -48,14 +49,16 @@ export default function Match() {
   const activeTab: Tab = tab ?? (hasSO ? "shootout" : "facts");
 
   return (
-    <WebPage>
+    <div className="mx-auto w-full" style={{ maxWidth: 1280, padding: "20px 12px 48px" }}>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
+        <div className="flex min-w-0 flex-col gap-4" style={{ flex: "999 1 640px" }}>
       {/* Header */}
       <Panel>
         <div className="mb-1 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
           {match.label}{match.group ? ` · ${t("Group")} ${match.group}` : ""}
         </div>
         <div className="grid items-end" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
-          <TeamCol team={home} />
+          <TeamCol d={d} team={home} />
           <div className="px-2 text-center">
             {headerScore ? (
               <div dir="ltr" className="font-black" style={{ fontSize: 44, lineHeight: 1 }}>{headerScore.home}<span style={{ color: "var(--muted-on-navy)", margin: "0 6px" }}>-</span>{headerScore.away}</div>
@@ -72,7 +75,7 @@ export default function Match() {
                 : <Badge>{match.status}</Badge>}
             </div>
           </div>
-          <TeamCol team={away} />
+          <TeamCol d={d} team={away} />
         </div>
         {hasSO && soScore && (
           <div className="mt-2 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
@@ -98,16 +101,43 @@ export default function Match() {
           {activeTab === "table" && <TableTab d={d} match={match} home={home} away={away} />}
         </>
       )}
-    </WebPage>
+        </div>
+
+        <aside className="flex flex-col gap-4" style={{ flex: "1 1 290px" }}>
+          <MatchSidebar d={d} match={match} home={home} away={away} events={events} nameOf={nameOf} slugOf={slugOf} />
+        </aside>
+      </div>
+    </div>
   );
 }
 
-function TeamCol({ team }: { team: Team }) {
+function TeamCol({ d, team }: { d: Dataset; team: Team }) {
   return (
     <Link to={`/team/${team.slug}`} className="flex flex-col items-center gap-2" style={{ color: "var(--text)" }}>
       <span className="grid place-items-center" style={{ width: 60, height: 60, borderRadius: "50%", background: "var(--paper)" }}><Kit team={team} size={42} /></span>
       <span className="text-center text-sm font-bold leading-tight">{team.name}</span>
+      <FormBulbs form={formOf(d, team.id)} />
     </Link>
+  );
+}
+
+function formOf(d: Dataset, teamId: string, n = 4): ("W" | "D" | "L")[] {
+  return recentResults(d, teamId, n).map((m) => {
+    const s = matchScore(m, d.events, d.tournament.rules);
+    const my = m.homeTeamId === teamId ? s.home : s.away;
+    const opp = m.homeTeamId === teamId ? s.away : s.home;
+    return my > opp ? "W" : my < opp ? "L" : "D";
+  }).reverse();
+}
+function FormBulbs({ form }: { form: ("W" | "D" | "L")[] }) {
+  if (form.length === 0) return null;
+  const col = { W: "#0a9a48", D: "#4f8099", L: "var(--live)" };
+  return (
+    <span className="flex gap-1">
+      {form.map((r, i) => (
+        <span key={i} className="grid place-items-center text-[10px] font-black" style={{ width: 18, height: 18, borderRadius: "50%", background: col[r], color: "#0d1214" }}>{r}</span>
+      ))}
+    </span>
   );
 }
 function Badge({ children, live }: { children: React.ReactNode; live?: boolean }) {
@@ -127,51 +157,89 @@ function Facts({ d, match, home, away, events, nameOf, slugOf }: {
   for (const e of events) {
     if (e.type === "goal") { if (e.teamId === home.id) h++; else a++; scoreAt.set(e.id, `${h} - ${a}`); }
   }
+  return (
+    <Panel pad={false}>
+      <h3 className="m-0 font-bold" style={{ padding: "14px 16px 8px", fontSize: 16 }}>{t("Events")}</h3>
+      {events.length === 0 ? (
+        <p className="px-4 pb-4 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("No events yet.")}</p>
+      ) : [...events].reverse().map((e) => (
+        <div key={e.id} className="flex items-center gap-3 px-4" style={{ minHeight: 44, borderTop: "1px solid var(--navy-line)" }}>
+          <span className="tnum w-8 text-center text-xs font-bold" style={{ color: "var(--muted-on-navy)" }}>{e.minute}&apos;</span>
+          <span className="w-5 shrink-0 text-center">{e.type === "goal" ? "⚽" : e.type === "red_card" ? <CardMark type="red" /> : (e.type === "yellow_card" || e.type === "second_yellow") ? <CardMark type="yellow" /> : "•"}</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <Link to={`/player/${slugOf(e.playerId)}`} className="font-bold" style={{ color: "var(--text)" }}>{nameOf(e.playerId)}</Link>
+            {e.type === "goal" && e.assistPlayerId && <span style={{ color: "var(--muted-on-navy)" }}> · {t("Assist by")} {nameOf(e.assistPlayerId)}</span>}
+            {e.type === "goal" && goalKindLabel(e.goalKind) && <span style={{ color: "var(--muted-on-navy)" }}> · {goalKindLabel(e.goalKind)}</span>}
+          </span>
+          {scoreAt.has(e.id) && <b className="tnum text-sm" style={{ color: "var(--orange)" }}>{scoreAt.get(e.id)}</b>}
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
+/* ---- Sidebar (laptop right column / stacks on phone) ---- */
+function MatchSidebar({ d, match, home, away, events, nameOf, slugOf }: {
+  d: Dataset; match: MatchT; home: Team; away: Team; events: MatchEvent[];
+  nameOf: (id: string | null) => string; slugOf: (id: string | null) => string;
+}) {
+  const { t } = useLang();
   const potm = playerOfTheMatch(d, match);
+  const scorers = topScorers(playerStats(d.players, d.matches, d.events, lineupIndex(d)), d.players, d.teams, 5);
+  const alsoToday = d.matches
+    .filter((m) => m.id !== match.id && new Date(m.kickoff).toLocaleDateString("en-CA") === new Date(match.kickoff).toLocaleDateString("en-CA"))
+    .sort(byKickoff).slice(0, 4);
 
   return (
-    <div className="lg:grid lg:items-start lg:gap-4" style={{ gridTemplateColumns: "1fr 320px" }}>
-      <Panel pad={false}>
-        <h3 className="m-0 font-bold" style={{ padding: "14px 16px 8px", fontSize: 16 }}>{t("Events")}</h3>
-        {events.length === 0 ? (
-          <p className="px-4 pb-4 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("No events yet.")}</p>
-        ) : [...events].reverse().map((e) => (
-          <div key={e.id} className="flex items-center gap-3 px-4" style={{ minHeight: 44, borderTop: "1px solid var(--navy-line)" }}>
-            <span className="tnum w-8 text-center text-xs font-bold" style={{ color: "var(--muted-on-navy)" }}>{e.minute}&apos;</span>
-            <span className="w-5 shrink-0 text-center">{e.type === "goal" ? "⚽" : e.type === "red_card" ? <CardMark type="red" /> : (e.type === "yellow_card" || e.type === "second_yellow") ? <CardMark type="yellow" /> : "•"}</span>
-            <span className="min-w-0 flex-1 text-sm">
-              <Link to={`/player/${slugOf(e.playerId)}`} className="font-bold" style={{ color: "var(--text)" }}>{nameOf(e.playerId)}</Link>
-              {e.type === "goal" && e.assistPlayerId && <span style={{ color: "var(--muted-on-navy)" }}> · {t("Assist by")} {nameOf(e.assistPlayerId)}</span>}
-              {e.type === "goal" && goalKindLabel(e.goalKind) && <span style={{ color: "var(--muted-on-navy)" }}> · {goalKindLabel(e.goalKind)}</span>}
-            </span>
-            {scoreAt.has(e.id) && <b className="tnum text-sm" style={{ color: "var(--orange)" }}>{scoreAt.get(e.id)}</b>}
-          </div>
-        ))}
-      </Panel>
-
-      <div className="mt-4 flex flex-col gap-4 lg:mt-0">
+    <>
       <Panel>
-        <h3 className="m-0 mb-2 font-bold" style={{ fontSize: 16 }}>{t("Match info")}</h3>
+        <h3 className="m-0 mb-2 font-black" style={{ fontSize: 16 }}>{t("Match info")}</h3>
         <InfoRow label={t("Kick-off")} value={`${kickoffDay(match.kickoff)}, ${kickoffTime(match.kickoff)}`} />
         <InfoRow label={t("Pitch")} value={match.pitch || "—"} />
         <InfoRow label={t("Stage")} value={`${match.label}${match.group ? `, ${t("Group")} ${match.group}` : ""}`} />
       </Panel>
 
-      <Panel>
-        <h3 className="m-0 mb-2 font-bold" style={{ fontSize: 16 }}>{t("Player of the match")}</h3>
-        {potm ? (
-          <Link to={`/player/${slugOf(potm.playerId)}`} className="flex items-center gap-2" style={{ color: "var(--text)" }}>
-            <span className="flex-1 font-bold">{nameOf(potm.playerId)}</span>
-            <b className="rounded-full px-2 py-0.5 text-sm" style={{ background: "var(--orange)", color: "var(--ink)" }}>{potm.rating.toFixed(1)}</b>
-          </Link>
-        ) : (
-          <p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Voting opens at full time and stays open for 30 minutes.")}</p>
-        )}
-      </Panel>
+      {scorers.length > 0 && (
+        <Panel pad={false}>
+          <div className="flex items-center px-4 pt-4"><h3 className="m-0 font-black" style={{ fontSize: 16 }}>{t("Top scorers")}</h3><Link to="/stats" className="ms-auto text-sm font-bold" style={{ color: "var(--orange)" }}>{t("All")}</Link></div>
+          <div className="mt-2">
+            {scorers.map((s, i) => (
+              <Link key={s.playerId} to={`/player/${slugOf(s.playerId)}`} className="flex items-center gap-2.5 px-4" style={{ minHeight: 42, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
+                <span className="tnum w-4 text-center text-xs font-black" style={{ color: "var(--muted-on-navy)" }}>{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{nameOf(s.playerId)}</span>
+                <b className="tnum text-sm" style={{ color: "var(--orange)" }}>{s.goals}</b>
+              </Link>
+            ))}
+          </div>
+        </Panel>
+      )}
 
-      {match.status === "finished" && <PotmVote d={d} match={match} home={home} away={away} />}
-      </div>
-    </div>
+      {alsoToday.length > 0 && (
+        <Panel pad={false}>
+          <div className="flex items-center px-4 pt-4"><h3 className="m-0 font-black" style={{ fontSize: 16 }}>{t("Also tonight")}</h3><Link to="/matches" className="ms-auto text-sm font-bold" style={{ color: "var(--orange)" }}>{t("All")}</Link></div>
+          <div className="mt-2">
+            {alsoToday.map((m) => { const v = buildMatchView(d, m); return v ? (
+              <Link key={m.id} to={`/match/${m.id}`} className="flex items-center gap-2 px-4 text-sm" style={{ minHeight: 44, borderTop: "1px solid var(--navy-line)", color: "var(--text)" }}>
+                <Kit team={v.home} size={22} /><span className="min-w-0 flex-1 truncate font-semibold">{v.home.shortName}<br />{v.away.shortName}</span><Kit team={v.away} size={22} />
+                <b className="tnum w-12 text-end text-xs font-bold">{v.isLive ? t("Live") : v.showScore && v.score ? `${v.score.home}-${v.score.away}` : kickoffTime(m.kickoff)}</b>
+              </Link>
+            ) : null; })}
+          </div>
+        </Panel>
+      )}
+
+      {match.status === "finished"
+        ? <PotmVote d={d} match={match} home={home} away={away} />
+        : (
+          <div className="rounded-[20px] p-[18px]" style={{ background: "var(--orange)", color: "var(--ink)" }}>
+            <h3 className="m-0 mb-1 font-black" style={{ fontSize: 18 }}>{t("Player of the match")}</h3>
+            {potm ? <p className="m-0 text-sm font-semibold">{nameOf(potm.playerId)} · {potm.rating.toFixed(1)}</p>
+              : <p className="m-0 text-sm font-semibold">{t("Voting opens at full time and stays open for 30 minutes.")}</p>}
+          </div>
+        )}
+
+      <div className="grid place-items-center text-sm font-bold" style={{ minHeight: 96, border: "2px dashed var(--sky)", borderRadius: 20, color: "var(--sky)" }}>{t("MAIN SPONSOR")}</div>
+    </>
   );
 }
 

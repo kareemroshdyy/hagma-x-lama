@@ -107,6 +107,7 @@ const EXTRA: Record<string, string> = {
   "Live rating": "التقييم المباشر",
   "Full profile": "الملف الكامل",
   "On the bench": "على الدكة",
+  "Also tonight": "الليلة كمان",
   "Sent off": "طُرد",
   "Substitute": "بديل",
   // shoot-out
