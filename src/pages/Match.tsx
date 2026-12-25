@@ -669,31 +669,31 @@ function StatsTab({ d, match, home, away, events, score }: {
   d: Dataset; match: MatchT; home: Team; away: Team; events: MatchEvent[]; score: { home: number; away: number } | null;
 }) {
   const { t } = useLang();
-  const c = (tid: string, type: string) => events.filter((e) => e.teamId === tid && e.type === type).length;
-  const rows = [
+  const cnt = (tid: string, type: string) => events.filter((e) => e.teamId === tid && e.type === type && !e.cancelled).length;
+  const assists = (tid: string) => events.filter((e) => e.teamId === tid && e.type === "goal" && !e.cancelled && e.assistPlayerId).length;
+  const pens = (tid: string) => events.filter((e) => e.teamId === tid && e.type === "goal" && !e.cancelled && e.goalKind === "penalty").length;
+  const tonight = [
     { label: "Goals", h: score?.home ?? 0, a: score?.away ?? 0 },
-    { label: "Yellow cards", h: c(home.id, "yellow_card"), a: c(away.id, "yellow_card") },
-    { label: "Red cards", h: c(home.id, "red_card"), a: c(away.id, "red_card") },
+    { label: "Assists", h: assists(home.id), a: assists(away.id) },
+    { label: "Penalty goals", h: pens(home.id), a: pens(away.id) },
+    { label: "Yellow cards", h: cnt(home.id, "yellow_card"), a: cnt(away.id, "yellow_card") },
+    { label: "Red cards", h: cnt(home.id, "red_card"), a: cnt(away.id, "red_card") },
   ];
+  const table = match.group ? standings(match.group, d.teams, d.matches, d.events, d.tournament.rules) : [];
+  const hRow = table.find((r) => r.teamId === home.id);
+  const aRow = table.find((r) => r.teamId === away.id);
+  const perMatch = (r?: { goalsFor: number; played: number }) => (r && r.played > 0 ? (r.goalsFor / r.played).toFixed(1) : "0");
+  const tournament = hRow && aRow ? [
+    { label: "Points", h: hRow.points, a: aRow.points },
+    { label: "Goals scored", h: hRow.goalsFor, a: aRow.goalsFor },
+    { label: "Goals conceded", h: hRow.goalsAgainst, a: aRow.goalsAgainst },
+    { label: "Goals per match", h: perMatch(hRow), a: perMatch(aRow) },
+  ] : [];
   const h2h = d.matches.filter((m) => m.id !== match.id && m.status === "finished" && ((m.homeTeamId === home.id && m.awayTeamId === away.id) || (m.homeTeamId === away.id && m.awayTeamId === home.id)));
   return (
     <>
-      <Panel>
-        <div className="mb-3 flex items-center justify-between text-sm font-bold">
-          <span className="flex items-center gap-2"><Kit team={home} size={22} />{home.shortName}</span>
-          <span className="flex items-center gap-2">{away.shortName}<Kit team={away} size={22} /></span>
-        </div>
-        {rows.map((r) => (
-          <div key={r.label} className="mb-2.5">
-            <div className="mb-1 flex items-center justify-between text-xs"><b className="tnum">{r.h}</b><span style={{ color: "var(--muted-on-navy)" }}>{t(r.label)}</span><b className="tnum">{r.a}</b></div>
-            <div className="flex h-2 overflow-hidden rounded-full" style={{ background: "var(--raised)" }}>
-              <span style={{ width: `${(r.h / (r.h + r.a || 1)) * 100}%`, background: "var(--orange)" }} />
-              <span style={{ width: `${(r.a / (r.h + r.a || 1)) * 100}%`, background: "var(--sky)" }} />
-            </div>
-          </div>
-        ))}
-        <p className="mt-2 text-[11px]" style={{ color: "var(--muted-on-navy)" }}>{t("From recorded events only — no possession, passes or expected goals.")}</p>
-      </Panel>
+      <StatBlock title={t("Tonight")} home={home} away={away} rows={tonight} note={t("From recorded events only — no possession, passes or expected goals.")} />
+      {tournament.length > 0 && <StatBlock title={t("In the tournament")} home={home} away={away} rows={tournament} />}
       {h2h.length > 0 && (
         <Panel pad={false}>
           <h3 className="m-0 font-bold" style={{ padding: "14px 16px 8px", fontSize: 16 }}>{t("Earlier meetings")}</h3>
@@ -710,6 +710,35 @@ function StatsTab({ d, match, home, away, events, score }: {
         </Panel>
       )}
     </>
+  );
+}
+
+function StatBlock({ title, home, away, rows, note }: {
+  title: string; home: Team; away: Team;
+  rows: { label: string; h: number | string; a: number | string }[]; note?: string;
+}) {
+  const { t } = useLang();
+  return (
+    <Panel>
+      <h3 className="m-0 mb-3 font-black" style={{ fontSize: 16 }}>{title}</h3>
+      <div className="mb-3 flex items-center justify-between text-sm font-bold">
+        <span className="flex items-center gap-2"><Kit team={home} size={22} />{home.shortName}</span>
+        <span className="flex items-center gap-2">{away.shortName}<Kit team={away} size={22} /></span>
+      </div>
+      {rows.map((r) => {
+        const hn = Number(r.h), an = Number(r.a), tot = hn + an || 1;
+        return (
+          <div key={r.label} className="mb-2.5">
+            <div className="mb-1 flex items-center justify-between text-xs"><b className="tnum">{r.h}</b><span style={{ color: "var(--muted-on-navy)" }}>{t(r.label)}</span><b className="tnum">{r.a}</b></div>
+            <div className="flex h-2 overflow-hidden rounded-full" style={{ background: "var(--raised)" }}>
+              <span style={{ width: `${(hn / tot) * 100}%`, background: "var(--orange)" }} />
+              <span style={{ width: `${(an / tot) * 100}%`, background: "var(--sky)" }} />
+            </div>
+          </div>
+        );
+      })}
+      {note && <p className="mt-2 text-[11px]" style={{ color: "var(--muted-on-navy)" }}>{note}</p>}
+    </Panel>
   );
 }
 

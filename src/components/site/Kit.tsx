@@ -26,13 +26,14 @@ export function kitNumber(team: TeamLike): number {
   return (h % 40) + 1;
 }
 
-// Only these khayameya cloths ship as assets; each team maps to a stable one.
+// Only these khayameya cloths ship as assets (same patterns as the matching
+// kits). Each team's cloth is derived from its shirt so the backdrop matches the
+// kit: the exact cloth when it exists, otherwise the nearest of the five.
 const CLOTHS = [1, 9, 16, 17, 25];
 function clothFor(team: TeamLike): string {
-  const key = team.slug || team.id || "";
-  let h = 0;
-  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return asset(`kits/cloth${String(CLOTHS[h % CLOTHS.length]).padStart(2, "0")}.svg`);
+  const n = kitNumber(team);
+  const best = CLOTHS.includes(n) ? n : CLOTHS.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
+  return asset(`kits/cloth${String(best).padStart(2, "0")}.svg`);
 }
 
 /** The decorative khayameya strip behind two crests (home start side, away end
