@@ -5,6 +5,8 @@ import { useAuth } from "@/lib/auth";
 import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
 import { Kit, clothFor } from "@/components/site/Kit";
+import { ShareCard } from "@/components/site/ShareCard";
+import type { ShareData } from "@/lib/shareCard";
 import { CardMark } from "@/components/ui";
 import { Panel } from "@/components/site/web";
 import { buildMatchView, byKickoff } from "@/lib/views";
@@ -24,6 +26,7 @@ export default function Match() {
   const { dataset: d } = useData();
   const { t } = useLang();
   const [tab, setTab] = useState<Tab | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const match = d ? matchById(d, id) : undefined;
 
   const events = useMemo(() => (d && match ? eventsForMatch(d, match.id) : []), [d, match]);
@@ -48,6 +51,20 @@ export default function Match() {
   const soWinnerId = hasSO ? shootoutWinner(match, d.events) : null;
   const soWinner = soWinnerId ? teamById(d, soWinnerId) : null;
   const activeTab: Tab = tab ?? (hasSO ? "shootout" : "facts");
+
+  const canShare = played && headerScore != null;
+  const shareData: ShareData | null = canShare ? {
+    label: `${match.label}${match.group ? ` · ${t("Group")} ${match.group}` : ""}`,
+    home: { id: home.id, slug: home.slug, name: home.name },
+    away: { id: away.id, slug: away.slug, name: away.name },
+    homeScore: headerScore.home, awayScore: headerScore.away,
+    statusLine: isLive ? `LIVE ${match.clockMinute ?? ""}`.trim() : "FULL TIME",
+    scorers: (() => {
+      const by = new Map<string, number[]>();
+      for (const e of events) { if (e.type !== "goal" || e.cancelled || !e.playerId) continue; const a = by.get(e.playerId) ?? []; if (e.minute != null) a.push(e.minute); by.set(e.playerId, a); }
+      return [...by.entries()].map(([pid, mins]) => `${nameOf(pid)} ${mins.sort((x, y) => x - y).map((m) => `${m}'`).join(", ")}`.trim());
+    })(),
+  } : null;
 
   return (
     <div className="mx-auto w-full" style={{ maxWidth: 1280, padding: "20px 12px 48px" }}>
@@ -99,7 +116,10 @@ export default function Match() {
             const on = activeTab === tb.key;
             return <button key={tb.key} onClick={() => setTab(tb.key)} aria-pressed={on} style={{ minHeight: 48, padding: "0 14px", fontWeight: 700, fontSize: 15, whiteSpace: "nowrap", color: on ? "var(--text)" : "var(--muted-on-navy)", borderBottom: `4px solid ${on ? "var(--orange)" : "transparent"}`, borderTop: "4px solid transparent" }}>{t(tb.label)}</button>;
           })}
-          <Link to="/alerts" className="ms-auto my-1.5 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Follow match")}</Link>
+          <span className="ms-auto my-1.5 flex items-center gap-2">
+            {shareData && <button onClick={() => setShareOpen(true)} className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Share")}</button>}
+            <Link to="/alerts" className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Follow match")}</Link>
+          </span>
         </div>
       )}
       </div>
@@ -121,6 +141,7 @@ export default function Match() {
           <MatchSidebar d={d} match={match} home={home} away={away} events={events} nameOf={nameOf} slugOf={slugOf} />
         </aside>
       </div>
+      {shareOpen && shareData && <ShareCard data={shareData} onClose={() => setShareOpen(false)} />}
     </div>
   );
 }

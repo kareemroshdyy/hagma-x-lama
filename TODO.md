@@ -98,7 +98,11 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
     placeholder gallery by match), ~~History~~ ✅ (`/history`: champion, awards,
     records, Volume-1 note). Still to do: real (owner-approved) Privacy +
     Game-rules text (that's #14 content).
-12. **Share image** per match (1080×1920, both languages, auto at full time).
+12. ~~**Share image** per match~~ ✅ done — a 1080×1920 card drawn client-side on a
+    canvas (`src/lib/shareCard.ts`): header, kits, score, status, scorers, and
+    the bilingual footer. A Share button on played matches opens a preview with
+    Download + Web-Share. Later: a fully-Arabic variant and auto-generation /
+    posting at full time.
 13. **Finish Arabic**: Account/SignIn + any remaining labels; Egyptian-Arabic
     review of every screen; Arabic article fields in the editor.
 14. **Real content/data**: 40 teams (EN+AR names, short names, kits, captains),
