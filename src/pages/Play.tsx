@@ -33,7 +33,7 @@ export default function Play() {
   const myPoints = Object.values(preds).reduce((n, p) => n + (p.points ?? 0), 0);
 
   return (
-    <WebPage title="Play" subtitle="Free to play · no stakes.">
+    <WebPage title="Play" subtitle="Free to play · no stakes." wide>
       {!user && (
         <Panel>
           <h2 className="m-0 text-lg font-black">{t("Call the score")}</h2>
@@ -51,7 +51,7 @@ export default function Play() {
         {open.length === 0 ? (
           <Panel><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("No open fixtures right now. Check back before the next round.")}</p></Panel>
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div className="grid gap-2.5 lg:grid-cols-2">
             {open.map((m) => (
               <PredRow key={m.id} d={d} match={m} saved={preds[m.id]} canEdit={!!user}
                 onSaved={(row) => setPreds((p) => ({ ...p, [m.id]: row }))} userId={user?.id ?? null} />

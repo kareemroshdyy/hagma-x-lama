@@ -108,6 +108,11 @@ const EXTRA: Record<string, string> = {
   "Full profile": "الملف الكامل",
   "On the bench": "على الدكة",
   "Also tonight": "الليلة كمان",
+  "Road to the final": "الطريق للنهائي",
+  "The path to the final. Fixtures fill in as teams qualify.": "الطريق للنهائي. المباريات بتتملّى لما الفرق تتأهل.",
+  "Semi-finals": "نصف النهائي",
+  "Third-place play-off": "تحديد المركز التالت",
+  "To be decided": "لسه متحدّدش",
   "Sent off": "طُرد",
   "Substitute": "بديل",
   // shoot-out

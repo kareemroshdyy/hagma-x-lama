@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useLang } from "@/lib/i18n";
 
-/** Centred phone-website column with an optional page heading. */
-export function WebPage({ title, subtitle, children }: { title?: string; subtitle?: string; children: ReactNode }) {
+/** Centred phone-website column with an optional page heading. `wide` widens
+ *  the laptop column for grid / multi-column pages. */
+export function WebPage({ title, subtitle, children, wide }: { title?: string; subtitle?: string; children: ReactNode; wide?: boolean }) {
   const { t } = useLang();
   return (
-    <div className="mx-auto flex w-full max-w-[440px] flex-col gap-4 lg:max-w-[760px] lg:gap-5 lg:py-8" style={{ padding: "16px 12px 28px" }}>
+    <div className={`mx-auto flex w-full max-w-[440px] flex-col gap-4 lg:gap-5 lg:py-8 ${wide ? "lg:max-w-[1120px]" : "lg:max-w-[760px]"}`} style={{ padding: "16px 12px 28px" }}>
       {title && (
         <div>
           <h1 className="m-0" style={{ fontSize: 26, lineHeight: "32px", fontWeight: 900 }}>{t(title)}</h1>
