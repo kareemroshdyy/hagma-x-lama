@@ -103,8 +103,12 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
     the bilingual footer. A Share button on played matches opens a preview with
     Download + Web-Share. Later: a fully-Arabic variant and auto-generation /
     posting at full time.
-13. **Finish Arabic**: Account/SignIn + any remaining labels; Egyptian-Arabic
-    review of every screen; Arabic article fields in the editor.
+13. **Finish Arabic** — ✅ every fan-facing screen now translates (added ~67
+    missing strings: account, help, search, following, insights, awards, share,
+    etc.). Still English (use literal strings, not `t()`): the staff **sign-in**,
+    **referee console** and **organizer dashboard**; plus team/player **names**
+    come from the data (Arabic names are #14). Egyptian-Arabic review of the new
+    strings + Arabic article fields in the editor still pending.
 14. **Real content/data**: 40 teams (EN+AR names, short names, kits, captains),
     8 players each (+ photos + consent), fixtures/schedule/pitches/officials,
     ≥5 news articles (covers), sponsors. Assign real kit numbers per team.
