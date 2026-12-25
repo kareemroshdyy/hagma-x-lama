@@ -36,7 +36,7 @@ export function HeaderSearch() {
   const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
   const Dropdown = (
-    <div className="absolute z-50 mt-1 w-full overflow-y-auto rounded-[16px]" style={{ background: "var(--panel)", border: "1px solid var(--navy-line)", maxHeight: 380 }}>
+    <div className="no-scrollbar absolute z-50 mt-1 w-full overflow-y-auto rounded-[16px]" style={{ background: "var(--panel)", border: "1px solid var(--navy-line)", maxHeight: 380 }}>
       {total === 0 ? (
         <p className="m-0 p-4 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Nothing matches")} “{q}”.</p>
       ) : (
