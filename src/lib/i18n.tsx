@@ -489,6 +489,8 @@ const EXTRA: Record<string, string> = {
   "What happens next": "هيحصل إيه بعد كده",
   "Table": "الترتيب",
   "Knockouts": "الإقصائيات",
+  "Register": "التسجيل",
+  "Register your team": "سجّل فريقك",
   "FT": "خلص",
   "vs": "ضد",
   // footer / legal / help
