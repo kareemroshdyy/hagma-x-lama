@@ -13,6 +13,13 @@ import Player from "@/pages/Player";
 import News from "@/pages/News";
 import Article from "@/pages/Article";
 import Play from "@/pages/Play";
+import Predictions from "@/pages/Predictions";
+import Fantasy from "@/pages/Fantasy";
+import BracketChallenge from "@/pages/BracketChallenge";
+import Leagues from "@/pages/Leagues";
+import Votes from "@/pages/Votes";
+import Supporters from "@/pages/Supporters";
+import Badges from "@/pages/Badges";
 import Account from "@/pages/Account";
 import Privacy from "@/pages/Privacy";
 import GameRules from "@/pages/GameRules";
@@ -63,6 +70,13 @@ export default function App() {
           <Route path="/news" element={<News />} />
           <Route path="/news/:slug" element={<Article />} />
           <Route path="/play" element={<Play />} />
+          <Route path="/predictions" element={<Predictions />} />
+          <Route path="/fantasy" element={<Fantasy />} />
+          <Route path="/bracket-challenge" element={<BracketChallenge />} />
+          <Route path="/leagues" element={<Leagues />} />
+          <Route path="/votes" element={<Votes />} />
+          <Route path="/supporters" element={<Supporters />} />
+          <Route path="/badges" element={<Badges />} />
           <Route path="/account" element={<Account />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/rules" element={<GameRules />} />
