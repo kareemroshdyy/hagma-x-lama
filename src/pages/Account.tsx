@@ -66,26 +66,17 @@ export default function Account() {
   return (
     <WebPage title="Your account">
       <Panel>
-        <h2 className="m-0 mb-3 font-black" style={{ fontSize: 16 }}>{t("About you")}</h2>
-        <label className="block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>{t("Name on leaderboards")}</label>
-        <input value={name} onChange={(e) => { setName(e.target.value); setSavedMsg(false); }} className="mt-1 h-12 w-full rounded-[12px] px-3 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
-        <p className="mt-1 text-xs" style={{ color: "var(--muted-on-navy)" }}>{t("Other fans see this name.")}</p>
-        <label className="mt-3 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>{t("Email address")}</label>
-        <div className="mt-1 flex h-12 items-center rounded-[12px] px-3 text-sm" style={{ background: "var(--raised)", color: "var(--muted-on-navy)", border: "1px solid var(--navy-line)" }}>{user.email ?? "—"}</div>
-        <p className="mt-1 text-xs" style={{ color: "var(--muted-on-navy)" }}>{t("Only you and the organizers can see it.")}</p>
-        <div className="mt-3 flex items-center gap-3">
-          <button onClick={saveName} disabled={saving} className="rounded-full px-5 py-2.5 text-sm font-black disabled:opacity-60" style={{ background: "var(--orange)", color: "var(--ink)" }}>{saving ? t("Saving…") : t("Save changes")}</button>
-          {savedMsg && <span className="text-sm font-bold" style={{ color: "#6fd79a" }}>{t("Saved")}</span>}
-        </div>
-      </Panel>
-
-      <Panel>
-        <h2 className="m-0 mb-2 font-black" style={{ fontSize: 16 }}>{t("Language")}</h2>
-        <div className="flex gap-1.5">
-          {(["en", "ar"] as const).map((l) => (
-            <button key={l} onClick={() => setLang(l)} className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: lang === l ? "var(--orange)" : "var(--raised)", color: lang === l ? "var(--ink)" : "var(--muted-on-navy)", fontFamily: l === "ar" ? "var(--font-ar)" : "var(--font-sans)" }}>{l === "en" ? "English" : "العربية"}</button>
-          ))}
-        </div>
+        <h2 className="m-0 mb-3 font-black" style={{ fontSize: 18 }}>{t("About you")}</h2>
+        <label className="block text-sm font-semibold">{t("Name on leaderboards")}
+          <input value={name} onChange={(e) => { setName(e.target.value); setSavedMsg(false); }} className="mt-1.5 w-full rounded-[16px] px-4 text-base font-normal" style={{ minHeight: 50, background: "var(--raised)", color: "var(--text)", border: "2px solid var(--sky)" }} />
+        </label>
+        <p className="mt-1 text-[13px]" style={{ color: "var(--muted-on-navy)" }}>{t("Other fans see this name.")}</p>
+        <label className="mt-3 block text-sm font-semibold">{t("Email address")}
+          <div className="mt-1.5 flex items-center rounded-[16px] px-4 text-base font-normal" style={{ minHeight: 50, background: "var(--raised)", color: "var(--muted-on-navy)", border: "2px solid var(--sky)" }}>{user.email ?? "—"}</div>
+        </label>
+        <p className="mt-1 text-[13px]" style={{ color: "var(--muted-on-navy)" }}>{t("Only you and the organizers can see it.")}</p>
+        <button onClick={saveName} disabled={saving} className="mt-4 w-full rounded-full text-base font-bold disabled:opacity-60" style={{ minHeight: 50, background: "var(--orange)", color: "var(--ink)" }}>{saving ? t("Saving…") : t("Save changes")}</button>
+        {savedMsg && <p className="mt-2 text-sm font-bold" style={{ color: "#6fd79a" }}>{t("Saved")}</p>}
       </Panel>
 
       <Panel pad={false}>
@@ -96,16 +87,27 @@ export default function Account() {
       </Panel>
 
       <Panel>
-        <h2 className="m-0 mb-1 font-black" style={{ fontSize: 16 }}>{t("Signed in on this phone or laptop")}</h2>
-        <button onClick={async () => { await signOut(); navigate("/"); }} className="mt-1 rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--raised)", color: "var(--text)" }}>{t("Sign out")}</button>
+        <h2 className="m-0 mb-2 font-black" style={{ fontSize: 18 }}>{t("Language")}</h2>
+        <div className="flex gap-2">
+          {(["en", "ar"] as const).map((l) => (
+            <button key={l} onClick={() => setLang(l)} className="flex-1 rounded-full text-base font-bold" style={{ minHeight: 48, background: lang === l ? "var(--orange)" : "var(--raised)", color: lang === l ? "var(--ink)" : "var(--text)", fontFamily: l === "ar" ? "var(--font-ar)" : "var(--font-sans)" }}>{l === "en" ? "English" : "العربية"}</button>
+          ))}
+        </div>
       </Panel>
 
       <Panel>
-        <h2 className="m-0 mb-1 font-black" style={{ fontSize: 16, color: "var(--live)" }}>{t("Delete account")}</h2>
+        <div className="flex items-center gap-3">
+          <span className="flex-1 font-semibold">{t("Signed in on this phone or laptop")}</span>
+          <button onClick={async () => { await signOut(); navigate("/"); }} className="rounded-full px-5 text-sm font-bold" style={{ minHeight: 44, background: "var(--raised)", color: "var(--text)" }}>{t("Sign out")}</button>
+        </div>
+      </Panel>
+
+      <Panel>
+        <h2 className="m-0 mb-1 font-black" style={{ fontSize: 18 }}>{t("Delete account")}</h2>
         {!confirming ? (
           <>
-            <p className="m-0 mb-2 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Your name, email, picks and votes are removed.")}</p>
-            <button onClick={() => setConfirming(true)} className="rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "var(--live)", color: "var(--text)" }}>{t("Delete my account")}</button>
+            <p className="m-0 mb-3 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Your name, email, picks and votes are removed.")}</p>
+            <button onClick={() => setConfirming(true)} className="w-full rounded-full text-sm font-bold" style={{ minHeight: 50, background: "transparent", color: "var(--text)", border: "2px solid var(--live)" }}>{t("Delete my account")}</button>
           </>
         ) : (
           <>
