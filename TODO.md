@@ -92,8 +92,9 @@ laptop,web-app,referee-console,organizer-dashboard}`, `public/kits`,
 11. **Account/help screens** — ~~Fan account~~ ✅ (`/account`: name, email, language
     toggle, team, alerts, fan-games points/rank, sign out, delete account with
     confirm; signed-out → Join / staff sign-in) and ~~Help~~ ✅ (`/help`: reload,
-    how-it-works links, contact); both linked in the footer. Still to do: Search
-    (players/teams/news, ≥2 letters, AR+EN), Following, Media, History, and real
+    how-it-works links, contact); both linked in the footer. ~~Search~~ ✅
+    (`/search`: teams/players/news, ≥2 letters, grouped with empty hints; wired
+    to the top-bar field). Still to do: Following, Media, History, and real
     (owner-approved) Privacy + Game-rules text.
 12. **Share image** per match (1080×1920, both languages, auto at full time).
 13. **Finish Arabic**: Account/SignIn + any remaining labels; Egyptian-Arabic

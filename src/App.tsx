@@ -26,6 +26,7 @@ import TeamRound from "@/pages/TeamRound";
 import RatingRules from "@/pages/RatingRules";
 import Insights from "@/pages/Insights";
 import Help from "@/pages/Help";
+import Search from "@/pages/Search";
 import NotFound from "@/pages/NotFound";
 import SignIn from "@/pages/SignIn";
 import { ConsoleLayout } from "@/pages/console/ConsoleLayout";
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/rating-rules" element={<RatingRules />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/help" element={<Help />} />
+          <Route path="/search" element={<Search />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 
