@@ -14,7 +14,7 @@ export default function Search() {
   const setQ = (v: string) => { const n = new URLSearchParams(params); if (v) n.set("q", v); else n.delete("q"); setParams(n, { replace: true }); };
 
   const query = q.trim().toLowerCase();
-  const ready = query.length >= 2;
+  const ready = query.length >= 1;
   const match = (s: string | undefined | null) => (s ?? "").toLowerCase().includes(query);
 
   const teams = ready && d ? d.teams.filter((tm) => match(tm.name) || match(tm.shortName)).slice(0, 8) : [];

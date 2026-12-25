@@ -4,7 +4,8 @@ import { useData } from "@/components/DataProvider";
 import { useAuth } from "@/lib/auth";
 import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote, fetchPotmTally } from "@/lib/fan-queries";
-import { Kit, ClothStrip } from "@/components/site/Kit";
+import { Kit, ClothStrip, ClothSides } from "@/components/site/Kit";
+import { BackButton } from "@/components/site/BackButton";
 import { ShareCard } from "@/components/site/ShareCard";
 import type { ShareData } from "@/lib/shareCard";
 import { CardMark } from "@/components/ui";
@@ -76,6 +77,7 @@ export default function Match() {
 
   return (
     <div className="mx-auto w-full" style={{ maxWidth: 1280, padding: "20px 12px 48px" }}>
+      <div className="mb-3"><BackButton /></div>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
         <div className="flex min-w-0 flex-col gap-4" style={{ flex: "999 1 640px" }}>
       {/* Scoreboard + attached tabs */}
@@ -97,22 +99,21 @@ export default function Match() {
             <PhoneCrest team={away} />
           </div>
         </div>
-        {/* Laptop header: crests with form, centred score */}
-        <div className="relative hidden p-4 lg:block">
-          <div className="mb-1 text-center text-[13px]" style={{ color: "var(--muted-on-navy)" }}>
-            {match.label}{match.group ? ` · ${t("Group")} ${match.group}` : ""}
-          </div>
-          <div className="grid items-end" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
-            <TeamCol d={d} team={home} />
-            <div className="px-2 text-center">
+        {/* Laptop header: khayameya sides, team cards, big score (LapMatch) */}
+        <div className="relative hidden overflow-hidden lg:block">
+          <ClothSides home={home} away={away} />
+          <div className="relative flex items-center" style={{ padding: "24px 28px", minHeight: 176 }}>
+            <div className="flex flex-1 items-center gap-4"><LapTeamCard d={d} team={home} /></div>
+            <div className="px-3 text-center">
+              <div className="mb-2 flex justify-center">{statusBadge}</div>
               {headerScore ? (
-                <div dir="ltr" className="font-black" style={{ fontSize: 56, lineHeight: 1 }}>{headerScore.home}<span style={{ color: "var(--muted-on-navy)", margin: "0 8px" }}>-</span>{headerScore.away}</div>
+                <div dir="ltr" className="flex justify-center font-black" style={{ gap: 13, fontSize: 84, lineHeight: 1, letterSpacing: "-0.03em" }}><span>{headerScore.home}</span><span style={{ color: "var(--muted-on-navy)" }}>-</span><span>{headerScore.away}</span></div>
               ) : (
-                <div className="font-bold" style={{ fontSize: 24 }}>{kickoffTime(match.kickoff)}</div>
+                <div className="font-bold" style={{ fontSize: 28 }}>{kickoffTime(match.kickoff)}</div>
               )}
-              <div className="mt-1.5 flex justify-center">{statusBadge}</div>
+              <div className="mt-2 text-[14px]" style={{ color: "var(--muted-on-navy)" }}>{match.label}{match.group ? ` · ${t("Group")} ${match.group}` : ""}</div>
             </div>
-            <TeamCol d={d} team={away} />
+            <div className="flex flex-1 flex-row-reverse items-center gap-4"><LapTeamCard d={d} team={away} /></div>
           </div>
         </div>
         {hasSO && soScore && (
@@ -164,11 +165,11 @@ export default function Match() {
   );
 }
 
-function TeamCol({ d, team }: { d: Dataset; team: Team }) {
+function LapTeamCard({ d, team }: { d: Dataset; team: Team }) {
   return (
-    <Link to={`/team/${team.slug}`} className="mx-auto flex flex-col items-center gap-2 rounded-[20px]" style={{ color: "var(--text)", background: "var(--panel)", padding: "12px 16px", maxWidth: 150 }}>
-      <span className="grid place-items-center" style={{ width: 60, height: 60, borderRadius: "50%", background: "var(--paper)" }}><Kit team={team} size={42} /></span>
-      <span className="text-center text-sm font-bold leading-tight">{team.name}</span>
+    <Link to={`/team/${team.slug}`} className="mx-auto flex flex-col items-center gap-1.5 rounded-[20px]" style={{ color: "var(--text)", background: "var(--panel)", padding: "14px 18px", minWidth: 104 }}>
+      <Kit team={team} size={72} />
+      <b className="text-center font-black leading-tight" style={{ fontSize: 20 }}>{team.name}</b>
       <FormBulbs form={formOf(d, team.id)} />
     </Link>
   );

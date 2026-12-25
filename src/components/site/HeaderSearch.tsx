@@ -20,7 +20,7 @@ export function HeaderSearch() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const query = q.trim().toLowerCase();
-  const ready = query.length >= 2 && !!d;
+  const ready = query.length >= 1 && !!d;
   const results = useMemo(() => {
     if (!ready || !d) return { teams: [], players: [], news: [] };
     const m = (s?: string | null) => (s ?? "").toLowerCase().includes(query);

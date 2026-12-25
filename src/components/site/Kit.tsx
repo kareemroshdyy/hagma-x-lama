@@ -36,6 +36,21 @@ function clothFor(team: TeamLike): string {
   return asset(`kits/cloth${String(best).padStart(2, "0")}.svg`);
 }
 
+/** Laptop match header khayameya: two clipped cloth panels on the left and right
+ *  behind the team cards, as in LapMatch. */
+export function ClothSides({ home, away }: { home: TeamLike; away: TeamLike }) {
+  return (
+    <>
+      <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ insetInlineStart: 0, width: "34%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 25%,88% 25%,88% 50%,76% 50%,76% 75%,64% 75%,64% 100%,0 100%)" }}>
+        <img src={clothFor(home)} alt="" className="absolute" style={{ insetInlineStart: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
+      </div>
+      <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ insetInlineEnd: 0, width: "34%", overflow: "hidden", clipPath: "polygon(0 0,100% 0,100% 100%,36% 100%,36% 75%,24% 75%,24% 50%,12% 50%,12% 25%,0 25%)" }}>
+        <img src={clothFor(away)} alt="" className="absolute" style={{ insetInlineEnd: 0, top: "50%", transform: "translateY(-50%)", width: "100%", minWidth: 300, height: "auto", display: "block" }} />
+      </div>
+    </>
+  );
+}
+
 /** The decorative khayameya strip behind two crests (home start side, away end
  *  side), as in the WebMatch/WebHome headers. Sits 84px tall with the crest row
  *  pulled up over it via marginBottom: -48. */

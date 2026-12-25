@@ -22,7 +22,7 @@ export function TopBar({ app = false }: { app?: boolean }) {
   return (
     <>
       <header className="sticky top-0 z-40" style={{ background: "var(--orange)" }}>
-        <div className="mx-auto flex items-center" style={{ maxWidth: 1280, padding: "6px 8px 6px 14px" }}>
+        <div className="mx-auto flex items-center gap-x-3" style={{ maxWidth: 1280, padding: "6px 8px 6px 14px" }}>
           <Link to="/" aria-label="Hagma x Lama home" className="me-auto flex lg:me-6">
             <img src={asset("brand/logos/main-logo.webp")} alt="Hagma x Lama" style={{ height: 56, width: "auto", display: "block" }} />
           </Link>
@@ -42,7 +42,7 @@ export function TopBar({ app = false }: { app?: boolean }) {
 
           <div className="hidden items-center gap-3 lg:flex">
             <button onClick={() => setLang(lang === "en" ? "ar" : "en")} style={{ color: "var(--ink)", fontWeight: 700, fontFamily: lang === "en" ? "var(--font-ar)" : "var(--font-sans)" }}>{lang === "en" ? "عربي" : "EN"}</button>
-            <Link to="/sign-in" className="rounded-full px-5 py-2 text-sm font-bold" style={{ background: "var(--ink)", color: "var(--text)" }}>{t("Sign in")}</Link>
+            <Link to="/sign-in" className="whitespace-nowrap rounded-full px-5 py-2 text-sm font-bold" style={{ background: "var(--ink)", color: "var(--text)" }}>{t("Sign in")}</Link>
           </div>
 
           {/* Mobile controls */}

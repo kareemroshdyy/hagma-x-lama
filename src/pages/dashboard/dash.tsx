@@ -1,9 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { BackButton } from "@/components/site/BackButton";
 
 export function DashPage({ title, subtitle, actions, children }: { title: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-4">
+      <BackButton className="mb-1" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="m-0 text-2xl font-black">{title}</h1>
