@@ -40,8 +40,6 @@ export default function Fantasy() {
   return (
     <WebPage title="My six" subtitle="Pick six players for the knockouts. Captain scores double.">
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-5">
-        <Link to="/play" className="inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>← {t("Play")}</Link>
-
         <div className="grid grid-cols-3 gap-2">
           <Tile v={FANTASY_BUDGET} l={t("Budget")} />
           <Tile v={left} l={t("Credits left")} hi={left < 0} />

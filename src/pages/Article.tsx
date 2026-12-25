@@ -36,8 +36,6 @@ export default function Article() {
 
   return (
     <WebPage>
-      <Link to="/news" className="inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>← {t("News")}</Link>
-
       {/* Cover: cream khayameya, with the score for a match report */}
       <div className="grid w-full place-items-center" style={{ height: 200, borderRadius: 16, overflow: "hidden", background: `url(${asset("brand/graphics/pattern-cream.svg")}) center / 150px, var(--cream)` }}>
         {score && (

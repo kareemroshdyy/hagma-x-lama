@@ -43,8 +43,6 @@ export default function Votes() {
   return (
     <WebPage title="Votes" subtitle="Have your say on the night's best.">
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6">
-        <Link to="/play" className="inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>← {t("Play")}</Link>
-
         <section className="flex flex-col gap-3">
           <h2 className="m-0 text-xl font-black">{t("Player of the match")}</h2>
           {!match ? <Panel><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Voting opens at full time.")}</p></Panel> : (

@@ -44,8 +44,6 @@ export default function BracketChallenge() {
   return (
     <WebPage title="Bracket challenge" subtitle="Pick who goes through in every knockout tie.">
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-5">
-        <Link to="/play" className="inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>← {t("Play")}</Link>
-
         {rounds.length > 1 && (
           <div className="flex gap-1 overflow-x-auto" style={{ borderBottom: "1px solid var(--navy-line)" }}>
             {rounds.map((s) => {

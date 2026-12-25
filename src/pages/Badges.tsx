@@ -35,8 +35,6 @@ export default function Badges() {
   return (
     <WebPage title="Badges" subtitle={`${earnedCount} ${t("of")} ${badges.length} ${t("earned")}`}>
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-5">
-        <Link to="/play" className="inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>← {t("Play")}</Link>
-
         <div className="rounded-[24px] p-6" style={{ background: "var(--brick)", color: "var(--text)" }}>
           <div className="font-semibold">{t("Your streak")}</div>
           <div className="font-black" style={{ fontSize: 30, lineHeight: "40px" }}>{correct} {t("right results so far")}</div>

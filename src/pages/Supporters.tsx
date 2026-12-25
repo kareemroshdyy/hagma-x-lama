@@ -32,8 +32,6 @@ export default function Supporters() {
   return (
     <WebPage title="Supporter battle" subtitle="Average prediction points of each team's fans.">
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-5">
-        <Link to="/play" className="inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>← {t("Play")}</Link>
-
         <Panel>
           <div className="flex flex-col gap-3">
             {rows.map((r, i) => {

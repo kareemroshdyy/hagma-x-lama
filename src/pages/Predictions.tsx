@@ -34,7 +34,6 @@ export default function Predictions() {
 
   return (
     <WebPage title="Score predictions" subtitle="Call every scoreline. The closer you are, the more points you score." wide>
-      <Link to="/play" className="inline-block text-sm font-bold" style={{ color: "var(--orange)" }}>← {t("Play")}</Link>
       {!user && (
         <Panel>
           <p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>{t("Sign in to save predictions and climb the fan leaderboard.")}</p>
