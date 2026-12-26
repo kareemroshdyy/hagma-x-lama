@@ -87,7 +87,7 @@ async function main() {
   await client.query(sql);
 
   // A real team for the demo captain to manage.
-  const demoTeam = (await client.query(`select id, name from teams where "group" = 'A' order by name limit 1`)).rows[0] as { id: string; name: string } | undefined;
+  const demoTeam = (await client.query(`select id, name from teams order by group_label, name limit 1`)).rows[0] as { id: string; name: string } | undefined;
 
   console.log("Creating staff accounts…");
   const ids: Record<string, string> = {};
@@ -103,10 +103,8 @@ async function main() {
     console.log(`  ${s.email} → ${s.role}${teamId ? ` (team: ${demoTeam?.name})` : ""}`);
   }
 
-  // Make the demo captain their team's captain, so /captain shows a full squad.
-  if (demoTeam && ids["captain@hagmalama.app"]) {
-    await client.query(`update teams set captain_id = $1::uuid where id = $2::uuid`, [ids["captain@hagmalama.app"], demoTeam.id]);
-  }
+  // The demo captain manages their team via profiles.team_id (set above); teams.captain_id
+  // is a squad player, not an account, so it is left alone.
 
   console.log("Assigning officials to matches…");
   const ref1 = ids["ref1@hagmalama.app"];
