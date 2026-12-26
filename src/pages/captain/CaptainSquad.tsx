@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
+import { asset } from "@/lib/asset";
 import { PageLoader } from "@/components/site/PageLoader";
 import { addPlayer, updatePlayer, removePlayer, setTeamCaptain, submitRegistration, fetchCaptainTeam, type CaptainTeam } from "@/lib/captain-actions";
+import "@/components/team-registration.css";
 
 const POSITIONS = ["GK", "DEF", "MID", "FWD"];
-const field = "rounded-[10px] px-2.5 py-2 text-sm outline-none";
-const fieldStyle = { background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" } as const;
 const STATUS: Record<string, { label: string; tone: string }> = {
-  approved: { label: "Approved", tone: "#5fbf6a" }, pending: { label: "Waiting for approval", tone: "var(--orange)" }, changes_requested: { label: "Changes asked", tone: "var(--live)" },
+  approved: { label: "Approved", tone: "#1f7a3d" },
+  pending: { label: "Waiting for approval", tone: "#063e5e" },
+  changes_requested: { label: "Changes asked", tone: "#a81f27" },
+};
+
+// The cover's night-sky background, with base-aware asset paths (the CSS hardcodes /footer/).
+const coverBg = {
+  background: `url(${asset("footer/lights.svg")}) top center / 265px 60px repeat-x, linear-gradient(#0a3247 0 0) top / 100% 64px no-repeat, url(${asset("footer/pattern.svg")}) center / 150px 150px, #0a3247`,
 };
 
 export default function CaptainSquad() {
@@ -43,84 +50,110 @@ export default function CaptainSquad() {
     if (r.ok) { reload(); setStatus("Sent to the organizers for approval."); } else setStatus(r.error ?? "Could not submit.");
   };
 
+  const st = team ? STATUS[team.status] : undefined;
+
   return (
-    <div className="min-h-screen" style={{ background: "var(--ground)", color: "var(--text)" }}>
+    <div className="hxl-reg" style={{ minHeight: "100vh" }}>
       <header className="sticky top-0 z-30" style={{ background: "var(--orange)" }}>
-        <div className="mx-auto flex h-14 max-w-[820px] items-center gap-3 px-4">
-          <span className="text-sm font-black" style={{ color: "var(--ink)" }}>Team area</span>
-          <Link to="/" className="rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: "rgba(28,52,71,.14)", color: "var(--ink)" }}>See the site</Link>
+        <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-3 px-4">
+          <span className="text-sm font-black" style={{ color: "#0c2636" }}>Team area</span>
+          <Link to="/" className="rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: "rgba(12,38,54,.14)", color: "#0c2636" }}>See the site</Link>
           <div className="ms-auto flex items-center gap-3">
-            {user && <span className="hidden text-xs font-bold sm:inline" style={{ color: "var(--ink)" }}>{user.displayName}</span>}
-            <button onClick={async () => { await signOut(); navigate("/sign-in"); }} className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: "var(--ink)", color: "var(--text)" }}>Sign out</button>
+            {user && <span className="hidden text-xs font-bold sm:inline" style={{ color: "#0c2636" }}>{user.displayName}</span>}
+            <button onClick={async () => { await signOut(); navigate("/sign-in"); }} className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: "#0c2636", color: "#fff" }}>Sign out</button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[820px] px-4 py-6">
-        {loading ? <PageLoader /> : !teamId || !team ? (
-          <div className="rounded-[18px] p-6" style={{ background: "var(--panel)" }}>
-            <h1 className="m-0 text-xl font-black">No team linked yet</h1>
-            <p className="mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>Your account isn't linked to a team. Ask the organizers to invite you as a captain for your team.</p>
+      {loading ? (
+        <div className="hxl-album"><PageLoader /></div>
+      ) : !teamId || !team ? (
+        <div className="hxl-cover" style={coverBg}>
+          <div className="hxl-title-block">
+            <h1>No team yet</h1>
+            <p>Your account isn&apos;t linked to a team. Ask the organizers to invite you as a captain.</p>
           </div>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 className="m-0 text-2xl font-black">{team.name}</h1>
-                <p className="mt-1 text-sm" style={{ color: "var(--muted-on-navy)" }}>Your squad, {team.players.length} player{team.players.length === 1 ? "" : "s"}.</p>
-              </div>
-              <span className="rounded-full px-3 py-1.5 text-xs font-black" style={{ background: "var(--panel)", color: STATUS[team.status]?.tone ?? "var(--text)" }}>{STATUS[team.status]?.label ?? team.status}</span>
+        </div>
+      ) : (
+        <>
+          <div className="hxl-cover" style={coverBg}>
+            <div className="hxl-title-block">
+              <h1>{team.name}</h1>
+              <p>Your squad — {team.players.length} player{team.players.length === 1 ? "" : "s"}. {st?.label ?? team.status}.</p>
+            </div>
+          </div>
+
+          <div className="hxl-album">
+            <div className="hxl-squad-title">
+              <h2>The squad</h2>
+              <span>{team.players.length} player{team.players.length === 1 ? "" : "s"}</span>
             </div>
 
-            {/* add a player */}
-            <div className="mt-4 rounded-[18px] p-4" style={{ background: "var(--panel)" }}>
-              <h2 className="m-0 mb-2 text-base font-black">Add a player</h2>
-              <div className="flex flex-wrap items-end gap-2">
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Player name" className={field} style={{ ...fieldStyle, flex: "1 1 180px" }} />
-                <input value={num} onChange={(e) => setNum(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" placeholder="#" className={field} style={{ ...fieldStyle, width: 64 }} />
-                <select value={pos} onChange={(e) => setPos(e.target.value)} className={field} style={fieldStyle}>{POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}</select>
-                <button onClick={add} disabled={busy || !name.trim()} className="rounded-full px-4 py-2 text-sm font-black disabled:opacity-60" style={{ background: "var(--orange)", color: "var(--ink)" }}>Add</button>
-              </div>
-            </div>
-
-            {/* squad */}
-            <div className="mt-4 overflow-hidden rounded-[18px]" style={{ background: "var(--panel)" }}>
-              {team.players.length === 0 ? (
-                <p className="m-0 p-5 text-sm" style={{ color: "var(--muted-on-navy)" }}>No players yet. Add your squad above.</p>
-              ) : team.players.map((p, i) => (
-                <PlayerRow key={p.id} p={p} isCaptain={team.captainId === p.id} top={i > 0} onSaved={reload} onRemove={() => remove(p.id)} onCaptain={() => makeCaptain(p.id)} />
+            <ol className="hxl-slots">
+              {team.players.map((p, i) => (
+                <PlayerSlot key={p.id} p={p} index={i} isCaptain={team.captainId === p.id} onSaved={reload} onRemove={() => remove(p.id)} onCaptain={() => makeCaptain(p.id)} />
               ))}
-            </div>
 
-            {status && <p className="mt-3 text-sm font-semibold" style={{ color: status.startsWith("Sent") ? "#5fbf6a" : "var(--live)" }}>{status}</p>}
+              {/* Add a player */}
+              <li className="hxl-empty" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
+                <div style={{ display: "grid", gap: 10 }}>
+                  <div className="hxl-slot-title"><h3 style={{ color: "#fff" }}>Add a player</h3></div>
+                  <div className="hxl-role">
+                    <div className="hxl-field"><label style={{ color: "#fff" }}>No.</label><input value={num} onChange={(e) => setNum(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" /></div>
+                    <div className="hxl-field"><label style={{ color: "#fff" }}>Name</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Player name" /></div>
+                  </div>
+                  <div className="hxl-positions" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
+                    {POSITIONS.map((x) => (
+                      <label key={x}><input type="radio" name="add-pos" checked={pos === x} onChange={() => setPos(x)} /><span>{x}</span></label>
+                    ))}
+                  </div>
+                  <button onClick={add} disabled={busy || !name.trim()} className="mt-1 rounded-full px-4 py-2 text-sm font-black disabled:opacity-60" style={{ background: "var(--orange)", color: "#0c2636", justifySelf: "start" }}>Add player</button>
+                </div>
+              </li>
+            </ol>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button onClick={submit} disabled={busy || team.players.length === 0} className="rounded-full px-5 py-2.5 text-sm font-black disabled:opacity-60" style={{ background: "var(--orange)", color: "var(--ink)" }}>Submit for approval</button>
-              <Link to={`/team/${team.slug}`} className="text-sm font-bold" style={{ color: "var(--muted-on-navy)" }}>View our public page →</Link>
+            {status && <p className="mt-4 text-sm font-bold" style={{ color: status.startsWith("Sent") ? "#6fd79a" : "#f59c24" }}>{status}</p>}
+
+            <div className="mt-6 flex flex-col items-center gap-3">
+              <button onClick={submit} disabled={busy || team.players.length === 0} className="hxl-send-button">Submit for approval</button>
+              <Link to={`/team/${team.slug}`} className="text-sm font-bold" style={{ color: "var(--mustard)" }}>View our public page →</Link>
             </div>
-          </>
-        )}
-      </main>
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
-function PlayerRow({ p, isCaptain, top, onSaved, onRemove, onCaptain }: {
+function PlayerSlot({ p, index, isCaptain, onSaved, onRemove, onCaptain }: {
   p: { id: string; displayName: string; shirtNumber: number | null; position: string };
-  isCaptain: boolean; top: boolean; onSaved: () => void; onRemove: () => void; onCaptain: () => void;
+  index: number; isCaptain: boolean; onSaved: () => void; onRemove: () => void; onCaptain: () => void;
 }) {
   const [name, setName] = useState(p.displayName);
   const [num, setNum] = useState(p.shirtNumber?.toString() ?? "");
   const [pos, setPos] = useState(p.position);
   const dirty = name.trim() !== p.displayName || num !== (p.shirtNumber?.toString() ?? "") || pos !== p.position;
-  const save = async () => { if (!dirty || !name.trim()) return; const r = await updatePlayer(p.id, { displayName: name, shirtNumber: num ? Number(num) : null, position: pos }); if (r.ok) onSaved(); };
+  const save = () => { if (!dirty || !name.trim()) return; updatePlayer(p.id, { displayName: name, shirtNumber: num ? Number(num) : null, position: pos }).then((r) => { if (r.ok) onSaved(); }); };
+  const savePos = (x: string) => { setPos(x); updatePlayer(p.id, { displayName: name, shirtNumber: num ? Number(num) : null, position: x }).then((r) => { if (r.ok) onSaved(); }); };
+
   return (
-    <div className="flex flex-wrap items-center gap-2 p-3" style={{ borderTop: top ? "1px solid var(--navy-line)" : undefined }}>
-      <input value={num} onChange={(e) => setNum(e.target.value.replace(/[^0-9]/g, ""))} onBlur={save} inputMode="numeric" className={field} style={{ ...fieldStyle, width: 52, textAlign: "center" }} />
-      <input value={name} onChange={(e) => setName(e.target.value)} onBlur={save} className={field} style={{ ...fieldStyle, flex: "1 1 160px" }} />
-      <select value={pos} onChange={(e) => setPos(e.target.value)} onBlur={save} className={field} style={fieldStyle}>{POSITIONS.map((x) => <option key={x} value={x}>{x}</option>)}</select>
-      <button onClick={onCaptain} className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: isCaptain ? "var(--orange)" : "var(--raised)", color: isCaptain ? "var(--ink)" : "var(--muted-on-navy)" }}>{isCaptain ? "Captain" : "Make captain"}</button>
-      <button onClick={onRemove} className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: "var(--raised)", color: "var(--live)" }}>Remove</button>
-    </div>
+    <li style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
+      <div className="hxl-slot-title">
+        <h3>{isCaptain ? "Captain" : `Player ${index + 1}`}</h3>
+        <button onClick={onRemove} style={{ color: "#a81f27" }}>Remove</button>
+      </div>
+      <div className="hxl-role">
+        <div className="hxl-field"><label>No.</label><input value={num} onChange={(e) => setNum(e.target.value.replace(/[^0-9]/g, ""))} onBlur={save} inputMode="numeric" /></div>
+        <div className="hxl-field"><label>Name</label><input value={name} onChange={(e) => setName(e.target.value)} onBlur={save} /></div>
+      </div>
+      <div className="hxl-positions" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
+        {POSITIONS.map((x) => (
+          <label key={x}><input type="radio" name={`pos-${p.id}`} checked={pos === x} onChange={() => savePos(x)} /><span>{x}</span></label>
+        ))}
+      </div>
+      <button onClick={onCaptain} className="mt-1 rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: isCaptain ? "var(--orange)" : "#063e5e", color: isCaptain ? "#0c2636" : "#fff", justifySelf: "start" }}>
+        {isCaptain ? "Captain ★" : "Make captain"}
+      </button>
+    </li>
   );
 }
