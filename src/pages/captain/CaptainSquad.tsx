@@ -97,21 +97,19 @@ export default function CaptainSquad() {
                 <PlayerSlot key={p.id} p={p} index={i} isCaptain={team.captainId === p.id} onSaved={reload} onRemove={() => remove(p.id)} onCaptain={() => makeCaptain(p.id)} />
               ))}
 
-              {/* Add a player */}
-              <li className="hxl-empty" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
-                <div style={{ display: "grid", gap: 10 }}>
-                  <div className="hxl-slot-title"><h3 style={{ color: "#fff" }}>Add a player</h3></div>
-                  <div className="hxl-role">
-                    <div className="hxl-field"><label style={{ color: "#fff" }}>No.</label><input value={num} onChange={(e) => setNum(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" /></div>
-                    <div className="hxl-field"><label style={{ color: "#fff" }}>Name</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Player name" /></div>
-                  </div>
-                  <div className="hxl-positions" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
-                    {POSITIONS.map((x) => (
-                      <label key={x}><input type="radio" name="add-pos" checked={pos === x} onChange={() => setPos(x)} /><span>{x}</span></label>
-                    ))}
-                  </div>
-                  <button onClick={add} disabled={busy || !name.trim()} style={{ ...pill("var(--orange)", "#0c2636"), padding: "9px 20px", fontSize: 15, fontWeight: 900, justifySelf: "start", marginTop: 4, opacity: busy || !name.trim() ? 0.6 : 1 }}>Add player</button>
+              {/* Add a player — a normal orange slot (not hxl-empty, whose `button` rule balloons) */}
+              <li style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
+                <div className="hxl-slot-title"><h3>Add a player</h3></div>
+                <div className="hxl-role">
+                  <div className="hxl-field"><label>No.</label><input value={num} onChange={(e) => setNum(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" /></div>
+                  <div className="hxl-field"><label>Name</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Player name" /></div>
                 </div>
+                <div className="hxl-positions" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
+                  {POSITIONS.map((x) => (
+                    <label key={x}><input type="radio" name="add-pos" checked={pos === x} onChange={() => setPos(x)} /><span>{x}</span></label>
+                  ))}
+                </div>
+                <button onClick={add} disabled={busy || !name.trim()} style={{ ...pill("#063e5e", "#fff"), padding: "9px 20px", fontSize: 15, fontWeight: 900, justifySelf: "start", marginTop: 4, opacity: busy || !name.trim() ? 0.6 : 1 }}>Add player</button>
               </li>
             </ol>
 
