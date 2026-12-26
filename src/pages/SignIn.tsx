@@ -51,7 +51,7 @@ export default function SignIn() {
   return (
     <div className="mx-auto flex min-h-screen max-w-[420px] flex-col justify-center px-5" style={{ background: "var(--ground)" }}>
       <div className="mb-6 flex justify-center">
-        <img src={asset("brand/logos/main-logo.webp")} alt="Hagma x Lama" className="w-auto" style={{ height: 72 }} />
+        <img src={asset("brand/logos/full-badge-night.svg")} alt="Hagma x Lama" className="w-auto" style={{ height: 84 }} />
       </div>
 
       <div className="rounded-[20px] p-6" style={{ background: "var(--panel)" }}>
@@ -83,8 +83,8 @@ export default function SignIn() {
               {pending ? (mode === "signup" ? "Creating…" : "Signing in…") : (mode === "signup" ? "Create account" : "Sign in")}
             </button>
             {mode === "signin" && (
-              <div className="flex items-center justify-between">
-                <button type="button" onClick={() => { setMode("signup"); setError(null); }} className="text-sm font-bold" style={{ color: "var(--muted-on-navy)" }}>New here? Create an account</button>
+              <div className="flex flex-col items-center gap-2 pt-1">
+                <button type="button" onClick={() => { setMode("signup"); setError(null); }} className="text-sm font-bold" style={{ color: "var(--text)" }}>New here? Create an account</button>
                 <button type="button" onClick={resetPw} className="text-sm font-bold" style={{ color: "var(--orange)" }}>Forgot password?</button>
               </div>
             )}
