@@ -60,15 +60,19 @@ Demo staff (password `Hagma2027!`): `organizer@hagmalama.app` (owner),
 ## Sign-in (Supabase Auth)
 
 Audiences: **fans** (predict/vote/follow), **captains** (manage their team's
-squad at `/captain`), and **staff** (console/dashboard). Methods: magic link,
-password, and Google.
+squad at `/captain`), and **staff** (console/dashboard). Sign-in is **email +
+password only**: `/sign-in` and `/join` let anyone create an account or sign in,
+with a "Forgot password?" reset link.
 
 Onboarding uses an **email allowlist** (no server): the owner adds an email +
-role (+ team for a captain) in Dashboard → Accounts. On that person's first
-sign-in, `handle_new_user` reads `access_invites` and applies the role/team.
+role (+ team for a captain) in Dashboard → Accounts. When that person creates
+their account, `handle_new_user` reads `access_invites` and applies the role/team
+(everyone else defaults to `fan`).
 
-To make the methods work, configure in the Supabase dashboard:
-- **Auth → Email**: enable (default sender or SMTP) for magic links + password reset.
-- **Auth → Providers → Google**: enable with a Client ID/secret.
+Configure in the Supabase dashboard:
+- **Auth → Providers → Email**: enabled (it is by default). Turn **Confirm email**
+  **off** if you want new accounts to sign in immediately; leave it on to require
+  the confirmation link (needs working email — default sender or SMTP).
 - **Auth → URL Configuration**: Site URL + redirect allowlist must include
-  `https://kareemroshdyy.github.io/hagma-x-lama/` and `http://localhost:3000`.
+  `https://kareemroshdyy.github.io/hagma-x-lama/` and `http://localhost:3000`
+  (used by the password-reset link).
