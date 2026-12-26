@@ -7,6 +7,9 @@ import { addPlayer, updatePlayer, removePlayer, setTeamCaptain, submitRegistrati
 import "@/components/team-registration.css";
 
 const POSITIONS = ["GK", "DEF", "MID", "FWD"];
+// Inline button styles — team-registration.css resets buttons inside .hxl-reg with
+// unlayered rules that would otherwise override Tailwind's (layered) utilities.
+const pill = (bg: string, fg: string): React.CSSProperties => ({ background: bg, color: fg, padding: "7px 16px", borderRadius: 9999, fontSize: 13, fontWeight: 800, lineHeight: 1.1, border: 0, cursor: "pointer" });
 const STATUS: Record<string, { label: string; tone: string }> = {
   approved: { label: "Approved", tone: "#1f7a3d" },
   pending: { label: "Waiting for approval", tone: "#063e5e" },
@@ -57,10 +60,10 @@ export default function CaptainSquad() {
       <header className="sticky top-0 z-30" style={{ background: "var(--orange)" }}>
         <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-3 px-4">
           <span className="text-sm font-black" style={{ color: "#0c2636" }}>Team area</span>
-          <Link to="/" className="rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: "rgba(12,38,54,.14)", color: "#0c2636" }}>See the site</Link>
+          <Link to="/" style={{ ...pill("rgba(12,38,54,.14)", "#0c2636"), fontSize: 11, padding: "5px 11px" }}>See the site</Link>
           <div className="ms-auto flex items-center gap-3">
             {user && <span className="hidden text-xs font-bold sm:inline" style={{ color: "#0c2636" }}>{user.displayName}</span>}
-            <button onClick={async () => { await signOut(); navigate("/sign-in"); }} className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: "#0c2636", color: "#fff" }}>Sign out</button>
+            <button onClick={async () => { await signOut(); navigate("/sign-in"); }} style={pill("#0c2636", "#fff")}>Sign out</button>
           </div>
         </div>
       </header>
@@ -107,7 +110,7 @@ export default function CaptainSquad() {
                       <label key={x}><input type="radio" name="add-pos" checked={pos === x} onChange={() => setPos(x)} /><span>{x}</span></label>
                     ))}
                   </div>
-                  <button onClick={add} disabled={busy || !name.trim()} className="mt-1 rounded-full px-4 py-2 text-sm font-black disabled:opacity-60" style={{ background: "var(--orange)", color: "#0c2636", justifySelf: "start" }}>Add player</button>
+                  <button onClick={add} disabled={busy || !name.trim()} style={{ ...pill("var(--orange)", "#0c2636"), padding: "9px 20px", fontSize: 15, fontWeight: 900, justifySelf: "start", marginTop: 4, opacity: busy || !name.trim() ? 0.6 : 1 }}>Add player</button>
                 </div>
               </li>
             </ol>
@@ -151,7 +154,7 @@ function PlayerSlot({ p, index, isCaptain, onSaved, onRemove, onCaptain }: {
           <label key={x}><input type="radio" name={`pos-${p.id}`} checked={pos === x} onChange={() => savePos(x)} /><span>{x}</span></label>
         ))}
       </div>
-      <button onClick={onCaptain} className="mt-1 rounded-full px-3 py-1.5 text-xs font-bold" style={{ background: isCaptain ? "var(--orange)" : "#063e5e", color: isCaptain ? "#0c2636" : "#fff", justifySelf: "start" }}>
+      <button onClick={onCaptain} style={{ ...pill(isCaptain ? "var(--orange)" : "#063e5e", isCaptain ? "#0c2636" : "#fff"), justifySelf: "start", marginTop: 4 }}>
         {isCaptain ? "Captain ★" : "Make captain"}
       </button>
     </li>
