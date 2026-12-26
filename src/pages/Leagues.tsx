@@ -4,20 +4,23 @@ import { WebPage, Panel } from "@/components/site/web";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchLeaderboard } from "@/lib/fan-queries";
-import { loadFan, saveFan, type League } from "@/lib/fan-games";
+import { useFan } from "@/lib/fan-store";
+import { type League } from "@/lib/fan-games";
 
 const code = () => Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 
 export default function Leagues() {
   const { user } = useAuth();
   const { t } = useLang();
-  const [leagues, setLeagues] = useState<League[]>(() => loadFan().leagues);
+  const { store, update } = useFan();
+  const [leagues, setLeagues] = useState<League[]>(store.leagues);
+  useEffect(() => { setLeagues(store.leagues); }, [store.leagues]);
   const [name, setName] = useState("");
   const [join, setJoin] = useState("");
   const [points, setPoints] = useState(0);
 
   useEffect(() => { if (user) fetchLeaderboard().then((r) => { const i = r.findIndex((x) => x.userId === user.id); setPoints(i >= 0 ? r[i].points : 0); }); }, [user]);
-  const persist = (next: League[]) => { setLeagues(next); saveFan({ ...loadFan(), leagues: next }); };
+  const persist = (next: League[]) => { setLeagues(next); update({ leagues: next }); };
 
   const create = () => { if (!name.trim()) return; persist([...leagues, { name: name.trim(), code: code(), founder: true }]); setName(""); };
   const joinLeague = () => { const c = join.trim().toUpperCase(); if (!c) return; if (leagues.some((l) => l.code === c)) { setJoin(""); return; } persist([...leagues, { name: t("Friends league"), code: c, founder: false }]); setJoin(""); };

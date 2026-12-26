@@ -4,15 +4,14 @@ import { WebPage, Panel } from "@/components/site/web";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchLeaderboard } from "@/lib/fan-queries";
-import { loadFan } from "@/lib/fan-games";
+import { useFan } from "@/lib/fan-store";
 
 export default function Play() {
   const { user } = useAuth();
   const { t } = useLang();
+  const { store } = useFan();
   const [rank, setRank] = useState<{ points: number; place: number; total: number } | null>(null);
-  const [leagues, setLeagues] = useState(0);
-
-  useEffect(() => { setLeagues(loadFan().leagues.length); }, []);
+  const leagues = store.leagues.length;
   useEffect(() => {
     if (!user) return;
     fetchLeaderboard().then((rows) => {

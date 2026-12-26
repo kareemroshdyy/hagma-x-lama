@@ -4,17 +4,17 @@ import { WebPage, Panel } from "@/components/site/web";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyPredictions, type PredictionRow } from "@/lib/fan-queries";
-import { loadFan } from "@/lib/fan-games";
+import { useFan } from "@/lib/fan-store";
 
 const COLORS = ["var(--mustard)", "var(--orange)", "var(--live)", "var(--win)"];
 
 export default function Badges() {
   const { user } = useAuth();
   const { t } = useLang();
+  const { store: fan } = useFan();
   const [preds, setPreds] = useState<PredictionRow[]>([]);
   useEffect(() => { if (user) fetchMyPredictions(user.id).then((p) => setPreds(Object.values(p))); }, [user]);
 
-  const fan = loadFan();
   const settled = preds.filter((p) => p.points != null);
   const fives = settled.filter((p) => p.points === 5).length;
   const correct = settled.filter((p) => (p.points ?? 0) > 0).length;

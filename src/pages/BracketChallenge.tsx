@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { Kit } from "@/components/site/Kit";
@@ -6,7 +6,7 @@ import { WebPage, Panel } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
 import { teamById } from "@/lib/dataset";
 import { useLang } from "@/lib/i18n";
-import { loadFan, saveFan } from "@/lib/fan-games";
+import { useFan } from "@/lib/fan-store";
 import type { Match, Team } from "@/lib/types";
 
 const STAGES: { key: string; label: string }[] = [
@@ -19,7 +19,9 @@ const STAGES: { key: string; label: string }[] = [
 export default function BracketChallenge() {
   const { dataset: d } = useData();
   const { t } = useLang();
-  const [picks, setPicks] = useState<Record<string, string>>(() => loadFan().bracket);
+  const { store, update } = useFan();
+  const [picks, setPicks] = useState<Record<string, string>>(store.bracket);
+  useEffect(() => { setPicks(store.bracket); }, [store.bracket]);
   const [tab, setTab] = useState<string | null>(null);
 
   const byStage = useMemo(() => {
@@ -38,7 +40,7 @@ export default function BracketChallenge() {
   const pick = (matchId: string, teamId: string) => {
     const next = { ...picks, [matchId]: teamId };
     setPicks(next);
-    const s = loadFan(); saveFan({ ...s, bracket: next });
+    update({ bracket: next });
   };
 
   return (

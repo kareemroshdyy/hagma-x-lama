@@ -9,16 +9,18 @@ import { playerById, teamById } from "@/lib/dataset";
 import { useLang } from "@/lib/i18n";
 import { castVote } from "@/lib/fan-actions";
 import { fetchMyVote } from "@/lib/fan-queries";
-import { loadFan, saveFan } from "@/lib/fan-games";
+import { useFan } from "@/lib/fan-store";
 import { byKickoff } from "@/lib/views";
 
 export default function Votes() {
   const { dataset: d } = useData();
   const { user } = useAuth();
   const { t } = useLang();
+  const { store, update } = useFan();
   const [mine, setMine] = useState<string | null>(null);
   const [pick, setPick] = useState<string | null>(null);
-  const [gotr, setGotr] = useState<string | null>(() => loadFan().gotr["latest"] ?? null);
+  const [gotr, setGotr] = useState<string | null>(store.gotr["latest"] ?? null);
+  useEffect(() => { setGotr(store.gotr["latest"] ?? null); }, [store.gotr]);
 
   const match = useMemo(() => { const arr = d?.matches.filter((m) => m.status === "finished").sort(byKickoff) ?? []; return arr[arr.length - 1]; }, [d]);
   useEffect(() => { if (user && match) fetchMyVote(user.id, match.id).then(setMine); }, [user, match]);
@@ -38,7 +40,7 @@ export default function Votes() {
   const roundGoals = match ? d.events.filter((e) => e.type === "goal" && !e.cancelled && e.playerId)
     .filter((e) => { const m = d.matches.find((x) => x.id === e.matchId); return m && m.status === "finished" && m.round === match.round; })
     .slice(0, 6) : [];
-  const pickGoal = (id: string) => { setGotr(id); const s = loadFan(); saveFan({ ...s, gotr: { ...s.gotr, latest: id } }); };
+  const pickGoal = (id: string) => { setGotr(id); update({ gotr: { ...store.gotr, latest: id } }); };
 
   return (
     <WebPage title="Votes" subtitle="Have your say on the night's best.">

@@ -17,7 +17,7 @@ export interface FanStore {
   gotr: Record<string, string>; // round key -> eventId
 }
 
-const EMPTY: FanStore = { bracket: {}, squad: { players: [], captain: null }, leagues: [], gotr: {} };
+export const EMPTY: FanStore = { bracket: {}, squad: { players: [], captain: null }, leagues: [], gotr: {} };
 
 export function loadFan(): FanStore {
   try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { ...EMPTY }; }

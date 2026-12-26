@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth";
+import { FanProvider } from "@/lib/fan-store";
 import { RequireRole } from "@/components/RequireRole";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import ResetPassword from "@/pages/ResetPassword";
@@ -61,6 +62,7 @@ import { DashSchedule, DashRegistrations, DashSignups, DashSquad, DashDraw, Dash
 export default function App() {
   return (
     <AuthProvider>
+      <FanProvider>
       <ScrollToTop />
       <Routes>
         <Route element={<SiteLayout />}>
@@ -160,6 +162,7 @@ export default function App() {
           <Route path="audit" element={<DashAudit />} />
         </Route>
       </Routes>
+      </FanProvider>
     </AuthProvider>
   );
 }

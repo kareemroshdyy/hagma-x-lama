@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useData } from "@/components/DataProvider";
 import { Kit } from "@/components/site/Kit";
@@ -6,12 +6,15 @@ import { WebPage, Panel } from "@/components/site/web";
 import { PageLoader } from "@/components/site/PageLoader";
 import { teamById } from "@/lib/dataset";
 import { useLang } from "@/lib/i18n";
-import { loadFan, saveFan, playerCosts, FANTASY_BUDGET, FANTASY_SIZE, FANTASY_MAX_PER_TEAM, FANTASY_POINTS, type Squad } from "@/lib/fan-games";
+import { useFan } from "@/lib/fan-store";
+import { playerCosts, FANTASY_BUDGET, FANTASY_SIZE, FANTASY_MAX_PER_TEAM, FANTASY_POINTS, type Squad } from "@/lib/fan-games";
 
 export default function Fantasy() {
   const { dataset: d } = useData();
   const { t } = useLang();
-  const [squad, setSquad] = useState<Squad>(() => loadFan().squad);
+  const { store, update } = useFan();
+  const [squad, setSquad] = useState<Squad>(store.squad);
+  useEffect(() => { setSquad(store.squad); }, [store.squad]);
   const [savedMsg, setSavedMsg] = useState(false);
   const [q, setQ] = useState("");
   const costs = useMemo(() => (d ? playerCosts(d) : new Map<string, number>()), [d]);
@@ -29,7 +32,7 @@ export default function Fantasy() {
     setSquad((s) => ({ ...s, players: [...s.players, id] })); setSavedMsg(false);
   };
   const remove = (id: string) => setSquad((s) => ({ players: s.players.filter((x) => x !== id), captain: s.captain === id ? null : s.captain }));
-  const save = () => { saveFan({ ...loadFan(), squad }); setSavedMsg(true); };
+  const save = () => { update({ squad }); setSavedMsg(true); };
 
   const pool = d.players
     .filter((p) => !squad.players.includes(p.id))
