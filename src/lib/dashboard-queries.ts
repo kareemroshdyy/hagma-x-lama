@@ -43,6 +43,38 @@ export async function fetchRegistrations(): Promise<RegistrationRow[]> {
   }));
 }
 
+export interface SignupPlayer { slot: number; isCaptain: boolean; nameEn: string; nameAr: string; number: number; position: string; photoUrl: string | null; }
+export interface SignupRow {
+  id: string; reference: string; nameEn: string; nameAr: string; phone: string; email: string;
+  status: string; message: string | null; createdAt: string; players: SignupPlayer[];
+}
+/** Public team sign-ups (team_registrations) for the organizer review screen. Photos are
+ *  in a private bucket, so each is handed back as a short-lived signed URL. */
+export async function fetchTeamRegistrations(): Promise<SignupRow[]> {
+  const { data } = await supabase
+    .from("team_registrations")
+    .select("id, reference, name_en, name_ar, phone, email, status, message, created_at, team_registration_players(slot, is_captain, name_en, name_ar, shirt_number, position, photo_path)")
+    .order("created_at", { ascending: false });
+  const rows = (data ?? []) as Array<Record<string, unknown> & { team_registration_players?: Array<Record<string, unknown>> }>;
+  const paths = rows.flatMap((r) => (r.team_registration_players ?? []).map((p) => p.photo_path as string));
+  const signed = new Map<string, string>();
+  if (paths.length) {
+    const { data: urls } = await supabase.storage.from("player-photos").createSignedUrls(paths, 3600);
+    for (const u of urls ?? []) if (u.signedUrl && u.path) signed.set(u.path, u.signedUrl);
+  }
+  return rows.map((r) => ({
+    id: r.id as string, reference: r.reference as string, nameEn: r.name_en as string, nameAr: r.name_ar as string,
+    phone: r.phone as string, email: r.email as string, status: r.status as string,
+    message: (r.message as string) ?? null, createdAt: r.created_at as string,
+    players: (r.team_registration_players ?? [])
+      .slice().sort((a, b) => (a.slot as number) - (b.slot as number))
+      .map((p) => ({
+        slot: p.slot as number, isCaptain: p.is_captain as boolean, nameEn: p.name_en as string, nameAr: p.name_ar as string,
+        number: p.shirt_number as number, position: p.position as string, photoUrl: signed.get(p.photo_path as string) ?? null,
+      })),
+  }));
+}
+
 export interface SponsorRow { slot: string; name: string; logo: string | null; }
 export async function fetchSponsors(): Promise<SponsorRow[]> {
   const { data } = await supabase.from("sponsors").select("slot, name, logo");

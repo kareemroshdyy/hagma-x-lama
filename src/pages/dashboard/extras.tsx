@@ -9,8 +9,8 @@ import { byKickoff } from "@/lib/views";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, type AppRole } from "@/lib/roles";
 import type { TournamentRules } from "@/lib/types";
-import { saveTournamentRules, setProfileRole, importRoster, type RosterRow, setRegistrationStatus, saveSponsor, clearSponsor, sendAlert, deleteAlert, shiftSchedule, addInvite, removeInvite } from "@/lib/dashboard-actions";
-import { fetchStaff, type StaffProfile, fetchRegistrations, type RegistrationRow, fetchSponsors, type SponsorRow, fetchAlerts, type AlertRow, fetchInvites, type InviteRow } from "@/lib/dashboard-queries";
+import { saveTournamentRules, setProfileRole, importRoster, type RosterRow, setRegistrationStatus, setTeamRegistrationStatus, saveSponsor, clearSponsor, sendAlert, deleteAlert, shiftSchedule, addInvite, removeInvite } from "@/lib/dashboard-actions";
+import { fetchStaff, type StaffProfile, fetchRegistrations, type RegistrationRow, fetchTeamRegistrations, type SignupRow, fetchSponsors, type SponsorRow, fetchAlerts, type AlertRow, fetchInvites, type InviteRow } from "@/lib/dashboard-queries";
 import { ImageUpload } from "@/components/site/ImageUpload";
 import { DashPage, DashCard, Table, Th, Td, Chip, PrimaryBtn, GhostBtn, Banner } from "./dash";
 
@@ -117,6 +117,94 @@ export function DashRegistrations() {
         </Table>
       )}
     </DashPage>
+  );
+}
+
+/* ---------- Sign-ups: review public team registrations ---------- */
+const SIGNUP_TONE: Record<string, "warn" | "good" | "mute" | "live"> = { waiting: "warn", approved: "good", changes: "mute", rejected: "live" };
+const SIGNUP_LABEL: Record<string, string> = { waiting: "Waiting", approved: "Approved", changes: "Changes asked", rejected: "Rejected" };
+const POS_SHORT: Record<string, string> = { goalkeeper: "GK", defender: "DF", midfielder: "MF", winger: "WG", forward: "FW" };
+
+export function DashSignups() {
+  const { user } = useAuth();
+  const canManage = user?.role === "organizer" || user?.role === "owner";
+  const [rows, setRows] = useState<SignupRow[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => { fetchTeamRegistrations().then(setRows); }, []);
+  if (!rows) return <PageLoader />;
+  const set = async (id: string, status: "approved" | "changes" | "rejected", message?: string) => {
+    setBusy(id);
+    const res = await setTeamRegistrationStatus(id, status, message);
+    setBusy(null);
+    if (res.ok) setRows((rs) => rs?.map((r) => (r.id === id ? { ...r, status, message: message ?? r.message } : r)) ?? rs);
+  };
+  const waiting = rows.filter((r) => r.status === "waiting").length;
+  return (
+    <DashPage title="Sign-ups" subtitle={`Teams that registered through the public form.${waiting ? ` ${waiting} waiting.` : ""}`}>
+      {rows.length === 0 ? (
+        <DashCard><p className="m-0 text-sm" style={{ color: "var(--muted-on-navy)" }}>No teams have signed up yet.</p></DashCard>
+      ) : (
+        rows.map((r) => <SignupCard key={r.id} r={r} canManage={canManage} busy={busy === r.id} onSet={set} />)
+      )}
+    </DashPage>
+  );
+}
+
+function SignupCard({ r, canManage, busy, onSet }: {
+  r: SignupRow; canManage: boolean; busy: boolean;
+  onSet: (id: string, status: "approved" | "changes" | "rejected", message?: string) => void;
+}) {
+  const [note, setNote] = useState(r.message ?? "");
+  return (
+    <DashCard>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 className="m-0 text-lg font-black">{r.nameEn}</h2>
+            <Chip tone={SIGNUP_TONE[r.status] ?? "mute"}>{SIGNUP_LABEL[r.status] ?? r.status}</Chip>
+          </div>
+          <p className="m-0 text-sm" dir="rtl" style={{ color: "var(--muted-on-navy)" }}>{r.nameAr}</p>
+        </div>
+        <div className="text-end text-[11px]" style={{ color: "var(--muted-on-navy)" }}>
+          <div className="font-black" style={{ color: "var(--text)" }}>{r.reference}</div>
+          <div>{new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</div>
+        </div>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+        <a href={`tel:${r.phone}`} style={{ color: "var(--orange)" }}>{r.phone}</a>
+        <a href={`mailto:${r.email}`} style={{ color: "var(--orange)" }}>{r.email}</a>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {r.players.map((p) => (
+          <div key={p.slot} className="rounded-[12px] p-2" style={{ background: "var(--raised)" }}>
+            <div className="aspect-[4/5] overflow-hidden rounded-[8px]" style={{ background: "var(--ground)" }}>
+              {p.photoUrl && <img src={p.photoUrl} alt={p.nameEn} className="h-full w-full object-cover" loading="lazy" />}
+            </div>
+            <div className="mt-1 flex items-center gap-1.5">
+              <span className="text-xs font-black">#{p.number}</span>
+              <span className="text-[10px] font-bold" style={{ color: "var(--orange)" }}>{POS_SHORT[p.position] ?? p.position}</span>
+              {p.isCaptain && <span className="ms-auto text-[10px] font-black" style={{ color: "var(--mustard)" }}>CAPTAIN</span>}
+            </div>
+            <div className="truncate text-xs font-semibold" title={p.nameEn}>{p.nameEn}</div>
+            <div dir="rtl" className="truncate text-[11px]" style={{ color: "var(--muted-on-navy)" }} title={p.nameAr}>{p.nameAr}</div>
+          </div>
+        ))}
+      </div>
+      {canManage ? (
+        <div className="mt-3 flex flex-col gap-2">
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2}
+            placeholder="Note to the captain (optional — sent with Ask for changes or Reject)"
+            className="no-scrollbar w-full rounded-[12px] px-3 py-2 text-sm" style={{ background: "var(--raised)", color: "var(--text)", border: "1px solid var(--navy-line)" }} />
+          <div className="flex flex-wrap gap-2">
+            {r.status !== "approved" && <PrimaryBtn disabled={busy} onClick={() => onSet(r.id, "approved")}>Approve</PrimaryBtn>}
+            {r.status !== "changes" && <GhostBtn disabled={busy} onClick={() => onSet(r.id, "changes", note.trim() || undefined)}>Ask for changes</GhostBtn>}
+            {r.status !== "rejected" && <GhostBtn danger disabled={busy} onClick={() => onSet(r.id, "rejected", note.trim() || undefined)}>Reject</GhostBtn>}
+          </div>
+        </div>
+      ) : (
+        r.message && <p className="mt-3 text-xs" style={{ color: "var(--muted-on-navy)" }}>{r.message}</p>
+      )}
+    </DashCard>
   );
 }
 

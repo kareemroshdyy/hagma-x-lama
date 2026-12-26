@@ -180,6 +180,16 @@ export async function setRegistrationStatus(teamId: string, status: "pending" | 
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
+/** Review a public team sign-up (team_registrations): set its status and an optional note. */
+export async function setTeamRegistrationStatus(
+  id: string,
+  status: "waiting" | "approved" | "changes" | "rejected",
+  message?: string,
+): Promise<Result> {
+  const { error } = await supabase.from("team_registrations").update({ status, message: message ?? null }).eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
 // ---------------------------------------------------------------------------
 // Sponsors (organizer). One sponsor per named slot; upsert replaces it.
 // ---------------------------------------------------------------------------

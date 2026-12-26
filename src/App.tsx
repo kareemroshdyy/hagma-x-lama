@@ -56,7 +56,7 @@ import { Teams } from "@/pages/dashboard/Teams";
 import { Discipline } from "@/pages/dashboard/Discipline";
 import { DashNews } from "@/pages/dashboard/DashNews";
 import { ArticleEdit } from "@/pages/dashboard/ArticleEdit";
-import { DashSchedule, DashRegistrations, DashSquad, DashDraw, DashImport, DashSettings, DashSponsors, DashReports, DashAccounts, DashAudit, DashAlerts } from "@/pages/dashboard/extras";
+import { DashSchedule, DashRegistrations, DashSignups, DashSquad, DashDraw, DashImport, DashSettings, DashSponsors, DashReports, DashAccounts, DashAudit, DashAlerts } from "@/pages/dashboard/extras";
 
 export default function App() {
   return (
@@ -143,6 +143,7 @@ export default function App() {
           <Route path="fixtures" element={<Fixtures />} />
           <Route path="results" element={<Results />} />
           <Route path="registrations" element={<DashRegistrations />} />
+          <Route path="signups" element={<DashSignups />} />
           <Route path="teams" element={<Teams />} />
           <Route path="squad" element={<DashSquad />} />
           <Route path="draw" element={<DashDraw />} />

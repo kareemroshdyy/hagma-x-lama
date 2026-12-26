@@ -9,6 +9,7 @@ const NAV: { to: string; label: string; end?: boolean; orgOnly?: boolean }[] = [
   { to: "/dashboard/fixtures", label: "Fixtures", orgOnly: true },
   { to: "/dashboard/results", label: "Results", orgOnly: true },
   { to: "/dashboard/registrations", label: "Registrations", orgOnly: true },
+  { to: "/dashboard/signups", label: "Sign-ups", orgOnly: true },
   { to: "/dashboard/teams", label: "Teams", orgOnly: true },
   { to: "/dashboard/squad", label: "Squads", orgOnly: true },
   { to: "/dashboard/draw", label: "Draw", orgOnly: true },
