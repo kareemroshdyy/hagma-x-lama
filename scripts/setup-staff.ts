@@ -27,6 +27,8 @@ const STAFF = [
   { email: "organizer@hagmalama.app", name: "Tournament Organizer", role: "owner" },
   { email: "ref1@hagmalama.app", name: "Hesham Awad", role: "match_official" },
   { email: "ref2@hagmalama.app", name: "Nader Fouad", role: "match_official" },
+  { email: "captain@hagmalama.app", name: "Demo Captain", role: "captain", captainTeam: true },
+  { email: "fan@hagmalama.app", name: "Demo Fan", role: "fan" },
 ] as const;
 
 const admin = createClient(url, serviceKey, {
@@ -84,17 +86,26 @@ async function main() {
   `);
   await client.query(sql);
 
+  // A real team for the demo captain to manage.
+  const demoTeam = (await client.query(`select id, name from teams where "group" = 'A' order by name limit 1`)).rows[0] as { id: string; name: string } | undefined;
+
   console.log("Creating staff accounts…");
   const ids: Record<string, string> = {};
   for (const s of STAFF) {
     const id = await ensureUser(s.email, s.name);
     ids[s.email] = id;
+    const teamId = "captainTeam" in s && s.captainTeam ? demoTeam?.id ?? null : null;
     await client.query(
-      `insert into profiles (id, display_name, role) values ($1,$2,$3)
-       on conflict (id) do update set display_name = excluded.display_name, role = excluded.role`,
-      [id, s.name, s.role],
+      `insert into profiles (id, display_name, role, team_id) values ($1,$2,$3,$4)
+       on conflict (id) do update set display_name = excluded.display_name, role = excluded.role, team_id = excluded.team_id`,
+      [id, s.name, s.role, teamId],
     );
-    console.log(`  ${s.email} → ${s.role}`);
+    console.log(`  ${s.email} → ${s.role}${teamId ? ` (team: ${demoTeam?.name})` : ""}`);
+  }
+
+  // Make the demo captain their team's captain, so /captain shows a full squad.
+  if (demoTeam && ids["captain@hagmalama.app"]) {
+    await client.query(`update teams set captain_id = $1::uuid where id = $2::uuid`, [ids["captain@hagmalama.app"], demoTeam.id]);
   }
 
   console.log("Assigning officials to matches…");

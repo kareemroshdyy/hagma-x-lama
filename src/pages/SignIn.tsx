@@ -96,16 +96,16 @@ export default function SignIn() {
 
         <p className="mt-4 text-[12px]" style={{ color: "var(--muted-on-navy)" }}>{fan ? "One account per fan. Watching needs no account." : "Personal accounts only. Never share a login."}</p>
 
-        {!fan && (
-          <div className="mt-4 pt-3" style={{ borderTop: "1px solid var(--navy-line)" }}>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>Demo accounts (password Hagma2027!)</p>
-            <div className="flex flex-wrap gap-2">
-              <Demo onClick={() => fill("organizer@hagmalama.app")}>Organizer</Demo>
-              <Demo onClick={() => fill("ref1@hagmalama.app")}>Official 1</Demo>
-              <Demo onClick={() => fill("ref2@hagmalama.app")}>Official 2</Demo>
-            </div>
+        <div className="mt-4 pt-3" style={{ borderTop: "1px solid var(--navy-line)" }}>
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--muted-on-navy)" }}>Demo accounts (password Hagma2027!)</p>
+          <div className="flex flex-wrap gap-2">
+            <Demo onClick={() => fill("organizer@hagmalama.app")}>Organizer</Demo>
+            <Demo onClick={() => fill("ref1@hagmalama.app")}>Ref 1</Demo>
+            <Demo onClick={() => fill("ref2@hagmalama.app")}>Ref 2</Demo>
+            <Demo onClick={() => fill("captain@hagmalama.app")}>Captain</Demo>
+            <Demo onClick={() => fill("fan@hagmalama.app")}>Fan</Demo>
           </div>
-        )}
+        </div>
       </div>
 
       <Link to="/" className="mt-4 text-center text-xs" style={{ color: "var(--muted-on-navy)" }}>← Back to the public site</Link>
