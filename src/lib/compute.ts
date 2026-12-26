@@ -124,7 +124,7 @@ export function standings(
   matches: Match[],
   events: MatchEvent[],
   rules: TournamentRules,
-  qualifyCount = 2,
+  qualifyCount = 8, // top 8 of each group reach the Round of 16
 ): StandingRow[] {
   const groupTeams = teams.filter((t) => t.group === group);
   const groupMatches = matches.filter(
